@@ -180,7 +180,28 @@ details[open]>summary::after{content:"\2212"}
 var LC=["","#f2f2f0","#1b1b1b","#e2382f","#2a6fd6","#f2c200","#1f9a55"],LT=["","#111","#fff","#fff","#fff","#111","#fff"];
 var D=null,J=null,R=null,MK=null;
 var SL=null;
-function paintSl(){var cv=document.getElementById("slc");if(!cv||!SL)return;var dpr=Math.min(3,window.devicePixelRatio||1),m=SL;cv.width=Math.round(m.w*dpr);cv.height=Math.round(m.h*dpr);var img=new Image();img.onload=function(){var ctx=cv.getContext("2d");ctx.drawImage(img,0,0,cv.width,cv.height)};img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(m.svg);SL=null}
+/* スリットの動き：艇は .40 の側から基準の位置へ1コースから順に滑り込み（スタッガー＋イーズアウト）、今節の点は艇のあとにフェードイン。
+   画面に入ったら1回だけ動く（IntersectionObserver）。「もう一度見る」で再生。動きを減らす設定では動かさず、最後の絵だけ描く。最後の1コマは静止版と同じ絵 */
+var SLA=null,SLO=null;
+function paintSl(){var cv=document.getElementById("slc");if(!cv||!SL)return;var dpr=Math.min(3,window.devicePixelRatio||1),m=SL;SL=null;cv.width=Math.round(m.w*dpr);cv.height=Math.round(m.h*dpr);var ctx=cv.getContext("2d");
+  if(SLA){cancelAnimationFrame(SLA);SLA=null}if(SLO){SLO.disconnect();SLO=null}
+  function ld(s){return new Promise(function(ok,ng){var i=new Image();i.onload=function(){ok(i)};i.onerror=ng;i.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(s)})}
+  var full=ld(m.svg);
+  function still(){full.then(function(im){ctx.clearRect(0,0,cv.width,cv.height);ctx.drawImage(im,0,0,cv.width,cv.height)}).catch(function(){})}
+  if(!m.mv||!window.requestAnimationFrame)return still();
+  Promise.all([full,ld(m.bg)].concat(m.boats.map(function(b){return ld(b.svg)}),m.dots.map(ld))).then(function(a){
+    var fi=a[0],bi=a[1],nb=m.boats.length,bo=a.slice(2,2+nb),di=a.slice(2+nb),sx=cv.width/m.w,G=70,D=600,F=260,end=(nb-1)*G+D+di.length*60+F;
+    function play(){if(SLA)cancelAnimationFrame(SLA);var t0=null;
+      function st(ts){if(t0==null)t0=ts;var t=ts-t0;ctx.clearRect(0,0,cv.width,cv.height);ctx.drawImage(bi,0,0,cv.width,cv.height);
+        bo.forEach(function(im,i){var p=Math.max(0,Math.min(1,(t-i*G)/D)),e=1-Math.pow(1-p,3);ctx.drawImage(im,m.boats[i].dx0*(1-e)*sx,0,cv.width,cv.height)});
+        di.forEach(function(im,i){var p=Math.max(0,Math.min(1,(t-(nb-1)*G-D+i*60)/F));if(p>0){ctx.globalAlpha=p;ctx.drawImage(im,0,0,cv.width,cv.height);ctx.globalAlpha=1}});
+        if(t<end)SLA=requestAnimationFrame(st);else{SLA=null;ctx.clearRect(0,0,cv.width,cv.height);ctx.drawImage(fi,0,0,cv.width,cv.height)}}
+      SLA=requestAnimationFrame(st)}
+    ctx.drawImage(bi,0,0,cv.width,cv.height);bo.forEach(function(im,i){ctx.drawImage(im,m.boats[i].dx0*sx,0,cv.width,cv.height)});
+    var bt=document.getElementById("slr");if(bt)bt.onclick=play;
+    if(window.IntersectionObserver){SLO=new IntersectionObserver(function(es){if(es.some(function(e){return e.isIntersecting})){SLO.disconnect();SLO=null;play()}},{threshold:.35,rootMargin:"0px 0px -25% 0px"});SLO.observe(cv)}else play();
+  }).catch(still);
+}
 function paintMk(){var cv=document.getElementById("mkc");if(!cv||!MK)return;var dpr=Math.min(3,window.devicePixelRatio||1),m=MK;cv.width=Math.round(m.w*dpr);cv.height=Math.round(m.h*dpr);var img=new Image();img.onload=function(){var ctx=cv.getContext("2d");ctx.drawImage(img,0,0,cv.width,cv.height)};img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(m.svg);MK=null}
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -386,26 +407,30 @@ function slitMae(bs){
   if(!bs.some(function(b){return num(pos(b))}))return "";
   var W=340,RH=34,T=22,H=T+RH*6+8,SX=W-30,L=34,K=(SX-L-40)/.40;
   function X(v){return SX-Math.max(0,Math.min(.40,v))*K}
-  var s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" font-family="-apple-system,Hiragino Sans,Hiragino Kaku Gothic ProN,Noto Sans JP,Noto Sans CJK JP,Meiryo,sans-serif">'
-    +'<rect width="'+W+'" height="'+H+'" fill="#08121c"/>';
+  var head='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" font-family="-apple-system,Hiragino Sans,Hiragino Kaku Gothic ProN,Noto Sans JP,Noto Sans CJK JP,Meiryo,sans-serif">';
+  var bg='<rect width="'+W+'" height="'+H+'" fill="#08121c"/>',boats=[],dots=[],x0=X(.40);
   [0,.05,.1,.15,.2,.25,.3,.35,.4].forEach(function(v){var x=X(v);
-    s+='<line x1="'+x.toFixed(1)+'" y1="'+(T-4)+'" x2="'+x.toFixed(1)+'" y2="'+(H-6)+'" stroke="'+(v?'rgba(232,236,239,'+(Math.round(v*100)%10?'.05':'.10')+')':'#dcbd78')+'" stroke-width="'+(v?1:1.6)+'"/>';
-    if(Math.round(v*100)%10===0)s+='<text x="'+x.toFixed(1)+'" y="'+(T-8)+'" text-anchor="middle" font-size="11" fill="'+(v?'#8a96a3':'#dcbd78')+'">'+(v?'.'+Math.round(v*100):'0')+'</text>'});
-  bs.forEach(function(b){var c=b.course,w=b.waku,y=T+(c-1)*RH+RH/2-4;
-    s+='<line x1="0" y1="'+(T+c*RH)+'" x2="'+W+'" y2="'+(T+c*RH)+'" stroke="rgba(232,236,239,.05)"/>'
+    bg+='<line x1="'+x.toFixed(1)+'" y1="'+(T-4)+'" x2="'+x.toFixed(1)+'" y2="'+(H-6)+'" stroke="'+(v?'rgba(232,236,239,'+(Math.round(v*100)%10?'.05':'.10')+')':'#dcbd78')+'" stroke-width="'+(v?1:1.6)+'"/>';
+    if(Math.round(v*100)%10===0)bg+='<text x="'+x.toFixed(1)+'" y="'+(T-8)+'" text-anchor="middle" font-size="11" fill="'+(v?'#8a96a3':'#dcbd78')+'">'+(v?'.'+Math.round(v*100):'0')+'</text>'});
+  bs.forEach(function(b){var c=b.course,w=b.waku,y=T+(c-1)*RH+RH/2-4,d='';
+    bg+='<line x1="0" y1="'+(T+c*RH)+'" x2="'+W+'" y2="'+(T+c*RH)+'" stroke="rgba(232,236,239,.05)"/>'
       +'<text x="12" y="'+(y+5)+'" text-anchor="middle" font-size="14" font-weight="700" fill="#cdd7e0">'+c+'</text>';
     if(num(pos(b))){var x=X(pos(b));
-      s+='<path d="M'+(x-70).toFixed(1)+' '+(y-3)+' L'+(x-30).toFixed(1)+' '+(y-6)+' L'+(x-30).toFixed(1)+' '+(y+6)+' L'+(x-70).toFixed(1)+' '+(y+3)+' Z" fill="rgba(232,240,246,.16)"/>'
+      boats.push({svg:'<path d="M'+(x-70).toFixed(1)+' '+(y-3)+' L'+(x-30).toFixed(1)+' '+(y-6)+' L'+(x-30).toFixed(1)+' '+(y+6)+' L'+(x-70).toFixed(1)+' '+(y+3)+' Z" fill="rgba(232,240,246,.16)"/>'
         +'<path d="M'+x.toFixed(1)+' '+y+' L'+(x-9).toFixed(1)+' '+(y-7)+' L'+(x-30).toFixed(1)+' '+(y-7)+' L'+(x-30).toFixed(1)+' '+(y+7)+' L'+(x-9).toFixed(1)+' '+(y+7)+' Z" fill="'+LC[w]+'"'+(w===2?' stroke="#8a96a3"':'')+'/>'
-        +'<text x="'+(x-17).toFixed(1)+'" y="'+(y+4.5)+'" text-anchor="middle" font-size="12" font-weight="700" fill="'+LT[w]+'">'+w+'</text>'}
-    else s+='<text x="'+(L+4)+'" y="'+(y+4)+'" font-size="11" fill="#8a96a3">STの記録なし</text>';
+        +'<text x="'+(x-17).toFixed(1)+'" y="'+(y+4.5)+'" text-anchor="middle" font-size="12" font-weight="700" fill="'+LT[w]+'">'+w+'</text>',dx0:x0-x})}
+    else bg+='<text x="'+(L+4)+'" y="'+(y+4)+'" font-size="11" fill="#8a96a3">STの記録なし</text>';
     (Array.isArray(b.setsuSts)?b.setsuSts.filter(num).slice(-8):[]).forEach(function(v){var f=v<0,x=f?SX+12:X(v);
-      s+=f?'<text x="'+x+'" y="'+(y+18)+'" text-anchor="middle" font-size="10" font-weight="700" fill="#f0a9a0">F</text>'
+      d+=f?'<text x="'+x+'" y="'+(y+18)+'" text-anchor="middle" font-size="10" font-weight="700" fill="#f0a9a0">F</text>'
           :'<circle cx="'+x.toFixed(1)+'" cy="'+(y+13)+'" r="2.6" fill="'+LC[w]+'" stroke="'+(w===2?'#8a96a3':'rgba(255,255,255,.45)')+'" stroke-width=".7"/>'});
+    if(d)dots.push(d);
   });
-  SL={svg:s+'</svg>',w:W,h:H};
+  var mv=!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+  SL={svg:head+bg+boats.map(function(o){return o.svg}).join('')+dots.join('')+'</svg>',w:W,h:H,mv:mv,
+      bg:head+bg+'</svg>',boats:boats.map(function(o){return {svg:head+o.svg+'</svg>',dx0:o.dx0}}),dots:dots.map(function(s){return head+s+'</svg>'})};
   return '<div class="cap"><h2>スリット</h2><span>ふだんの並び</span></div>'
     +'<canvas id="slc" class="mkc" role="img" aria-label="スリットのふだんの並び" style="aspect-ratio:'+W+'/'+H+'"></canvas>'
+    +(mv?'<button type="button" id="slr" style="min-height:44px;margin-top:6px;padding:0 16px;background:transparent;border:1px solid rgba(232,236,239,.28);border-radius:8px;color:#cdd7e0;font-size:13px">もう一度見る</button>':'')
     +'<div class="tnote">艇＝'+esc(typeof D.slitLabel==='string'&&D.slitLabel?D.slitLabel:'出走表の平均ST')+'の位置、下の点＝今節の本番ST（同じ場の直前6日・Fは右端に「F」）。横は時間で、細い線は0.05秒ごと。進入は枠なりと仮定しています。予想ではなく、ふだんの数字の並びです。</div>';
 }
 /* 1マーク：ブイを中心に寄せた描き方。スタートの瞬間の隊形（横一線＋ST差。展示Fの艇は本番の平均STの位置に輪郭だけで）と、決まり手の型で描いた航跡。
