@@ -81,6 +81,7 @@
     var a = e.target.closest && e.target.closest("a[href]");
     if (!a || reduce || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     if (a.target && a.target !== "_self") return;
+    if (a.hasAttribute("data-ug-hero")) return; // 第3版⑱ 共有要素の拡大で移るリンクは、ページ送りを重ねない
     var url; try { url = new URL(a.href, location.href); } catch (x) { return; }
     if (url.origin !== location.origin) return;
     if (url.pathname === location.pathname && url.search === location.search) return; // 同じページ内
@@ -248,7 +249,7 @@
     var pend = [], t = null;
     new MutationObserver(function(ms){
       if (Date.now() - lastTap > 700) return;
-      ms.forEach(function(m){ m.addedNodes.forEach(function(n){ if (n.nodeType === 1 && !n.classList.contains("ugSwCover") && !n.classList.contains("ugBoard") && !n.classList.contains("ugTabBar") && !n.closest(".ugBoard,.kataNote")) pend.push(n); }); });
+      ms.forEach(function(m){ m.addedNodes.forEach(function(n){ if (n.nodeType === 1 && !n.classList.contains("ugSwCover") && !n.classList.contains("ugBoard") && !n.classList.contains("ugTabBar") && !n.classList.contains("ugDots") && !n.classList.contains("ugChk") && !n.closest(".ugBoard,.kataNote")) pend.push(n); }); });
       if (!t) t = setTimeout(function(){
         t = null; var set = new Set(pend); pend = [];
         var list = Array.from(set).filter(function(n){ if (!n.isConnected) return false; for (var a = n.parentElement; a; a = a.parentElement) if (set.has(a)) return false; return true; }); // 祖先が入っていれば子は要らない（集合でたどる）
@@ -314,5 +315,110 @@
       if (s.display.indexOf("inline") === 0 && !a.querySelector("img,svg,div") && (a.textContent || "").trim().length > 0 && !(parseFloat(s.paddingTop) > 4)) a.classList.add("ugTxtLink");
     }
     document.addEventListener("pointerover", function(e){ var a = e.target.closest && e.target.closest("a[href]"); if (a) markLink(a); }, { passive: true });
+  })();
+
+  // ===== 第3版（2026-11-29 けん「UIアニメ20選を適切な箇所全てに」→ 仕分けで6つ：⑥スケルトン・⑦知らせ・⑧完了チェック・⑬ページの点・⑮下から出る窓・⑱共有要素の拡大） =====
+  // 入れ済みの 01・03・11・14・19（第2版②③②①③）と、該当の無い・二重になる 02・04・05・09・10・16・20 は入れない
+  (function(){
+    // ⑥ スケルトン：読み込みの文言が 0.5秒たっても残っていたら、文言を見えなくして行の形の線を出す（短い待ちでは出さない・文言は読み上げに残す）
+    var SKSEL = ".empty,.dzf-ld,.bp-top,.kz-m,.loading";
+    var SKTX = /^(データを)?読み込(み中|んでいます)(です)?[…。.]*$/;
+    function skOk(el){ return !el.children.length && SKTX.test((el.textContent || "").trim()); }
+    function skFind(root){
+      var els = [];
+      if (root.matches && root.matches(SKSEL)) els.push(root);
+      if (root.querySelectorAll) els = els.concat(Array.prototype.slice.call(root.querySelectorAll(SKSEL)));
+      els = els.filter(skOk);
+      if (els.length) setTimeout(function(){ els.forEach(function(el){ if (el.isConnected && skOk(el)) el.classList.add("ugSk"); }); }, 500);
+    }
+    function skFix(){ // 中身が入れ替わった（文言が変わった）部品から骨組みを外す
+      var s = document.querySelectorAll(".ugSk");
+      for (var i = 0; i < s.length; i++) if (!skOk(s[i])) s[i].classList.remove("ugSk");
+    }
+
+    // ⑬ ページの点：横に送る列（トップの .hl-r・.ch-rail、アナウンサーの .feat-scroll）の下に、今どのあたりかを点で出す。押せない飾り（読み上げない）
+    var DSEL = ".hl-r,.ch-rail,.feat-scroll";
+    function dotsFor(r){
+      var n = r.clientWidth ? Math.ceil(r.scrollWidth / r.clientWidth - 0.05) : 0;
+      if (n < 2) n = 0; if (n > 8) n = 8;
+      var d = r.__ugD;
+      if (!n) { if (d) { d.remove(); r.__ugD = null; } return; }
+      if (!d || !d.isConnected || d.children.length !== n) {
+        if (d) d.remove();
+        d = document.createElement("div"); d.className = "ugDots"; d.setAttribute("aria-hidden", "true");
+        for (var i = 0; i < n; i++) d.appendChild(document.createElement("i"));
+        r.insertAdjacentElement("afterend", d); d.__r = r; r.__ugD = d; d.__on = -1;
+      }
+      var max = r.scrollWidth - r.clientWidth;
+      var on = max > 0 ? Math.round(r.scrollLeft / max * (n - 1)) : 0;
+      if (on !== d.__on) { for (var j = 0; j < n; j++) d.children[j].classList.toggle("ugOn", j === on); d.__on = on; }
+      if (!r.__ugS) {
+        r.__ugS = 1; var raf = 0;
+        r.addEventListener("scroll", function(){ if (!raf) raf = requestAnimationFrame(function(){ raf = 0; dotsFor(r); }); }, { passive: true });
+      }
+    }
+    function dotsAll(){
+      var o = document.querySelectorAll(".ugDots");
+      for (var i = 0; i < o.length; i++) if (!o[i].__r || !o[i].__r.isConnected) o[i].remove();
+      var rs = document.querySelectorAll(DSEL);
+      for (var j = 0; j < rs.length; j++) dotsFor(rs[j]);
+    }
+
+    // ⑧ 完了チェック：「保存しました」「コピーしました」の文の頭に、丸とチェックを描く（買い目の記録の窓・控えのページ）
+    var CHK = '<svg viewBox="0 0 20 20" width="18" height="18" focusable="false"><circle cx="10" cy="10" r="8.5"/><path d="M6 10.4l2.8 2.8L14.2 7.6"/></svg>';
+    function chk(el){
+      if (!el || el.querySelector(".ugChk")) return;
+      var s = document.createElement("span"); s.className = "ugChk"; s.setAttribute("aria-hidden", "true"); s.innerHTML = CHK;
+      el.insertBefore(s, el.firstChild);
+    }
+    window.addEventListener("dzbets", function(){
+      setTimeout(function(){
+        var m = document.querySelectorAll("dialog.kz .kz-m");
+        for (var i = 0; i < m.length; i++) if (/^保存しました/.test((m[i].textContent || "").trim())) chk(m[i]);
+      }, 0);
+    });
+    function hikae(){
+      var om = document.getElementById("outMsg"); if (!om || om.__ugC) return; om.__ugC = 1;
+      new MutationObserver(function(){ if (/^コピーしました/.test((om.textContent || "").trim())) chk(om); }).observe(om, { childList: true, characterData: true, subtree: true });
+    }
+
+    // 部品が後から出るページ（JSON を読んでから描く）にも効かせる。足された部品だけを見る
+    var dt = 0;
+    function boot(){
+      skFind(document.body); dotsAll(); hikae();
+      new MutationObserver(function(ms){
+        var any = false;
+        ms.forEach(function(m){ m.addedNodes.forEach(function(n){ if (n.nodeType === 1 && !n.classList.contains("ugDots") && !n.classList.contains("ugChk") && !n.classList.contains("ugSwCover")) { skFind(n); any = true; } }); });
+        skFix();
+        if (any) dotsAll(); // 横の列が描かれた同じ描画のうちに点を足す（後から足して下がずれないように）
+      }).observe(document.body, { childList: true, subtree: true });
+      window.addEventListener("resize", function(){ clearTimeout(dt); dt = setTimeout(dotsAll, 200); });
+    }
+    if (document.body) boot(); else document.addEventListener("DOMContentLoaded", boot);
+
+    // ⑱ 共有要素の拡大：選手の一覧・出走表から選手カードへ移るとき、押した札がカードの枠まで広がる（View Transitions。対応していないブラウザ・動きを減らす設定では普通に移る）
+    // 移った先の枠（選手カードの #card）の名前は ugoki.css で付ける。このファイルは本文の最後に読まれ、移った先の最初の描画（pagereveal）に間に合わないため
+    try { sessionStorage.removeItem("ugHero"); } catch (x) {} // 移り終えたページでは印を消す（次のほかの移動で動かさない）
+    if (reduce || !("onpageswap" in window)) return;
+    var HERO = /\/players\/card\.html$/;
+    function heroOn(){ try { var t = +sessionStorage.getItem("ugHero"); return t > 0 && Date.now() - t < 4000; } catch (x) { return false; } }
+    document.addEventListener("click", function(e){
+      var a = e.target.closest && e.target.closest('a[href*="card.html?toban="]');
+      if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || (a.target && a.target !== "_self")) return;
+      var u; try { u = new URL(a.href, location.href); } catch (x) { return; }
+      if (u.origin !== location.origin || !HERO.test(u.pathname) || u.pathname === location.pathname) return;
+      a.setAttribute("data-ug-hero", ""); a.style.viewTransitionName = "ugHero";
+      try { sessionStorage.setItem("ugHero", String(Date.now())); } catch (x) {}
+    }, true);
+    // 選手カードへの移動のほかは、ここで取り消す（第2版③ページ送りと重ねない・戻るでも動かさない）
+    window.addEventListener("pageswap", function(e){
+      var vt = e.viewTransition; if (!vt) return;
+      try { vt.ready.catch(function(){}); vt.updateCallbackDone.catch(function(){}); } catch (x) {} // 取り消したときの拒否をページのエラーにしない
+      if (!heroOn()) vt.skipTransition();
+    });
+    window.addEventListener("pageshow", function(){ // 戻るで帰ってきたときに印を残さない
+      var h = document.querySelectorAll("[data-ug-hero]");
+      for (var i = 0; i < h.length; i++) { h[i].removeAttribute("data-ug-hero"); h[i].style.viewTransitionName = ""; }
+    });
   })();
 })();
