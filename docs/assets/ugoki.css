@@ -80,3 +80,42 @@ html.ugLeave,html.ugEnter,html.ugLeave body,html.ugEnter body{overflow-x:clip}
   .ugDrop,.ugFade,.ugPop,.ugGrow,a.ugTxtLink:hover{animation:none !important}
   .ugTabBar{display:none !important}
 }
+
+/* ---- 第3版で足した動き（2026-11-29）。説明は ugoki.js の「第3版」。長さは 小さい変化 150ms 前後・下から出る窓 280ms・画面をつなぐ 320ms（proWebKiyaku 1章） ---- */
+/* ⑥ スケルトン：0.5秒たっても読み込みの文言が残っていたら、文言を見えなくして行の形の線を出す。高さは元の部品のまま（下がずれない）。動き続ける光は入れない */
+@keyframes ugSkIn{from{opacity:0}to{opacity:1}}
+.ugSk{color:transparent !important;background-image:repeating-linear-gradient(to bottom,rgba(255,255,255,.12) 0 12px,transparent 12px 24px) !important;background-repeat:no-repeat !important;background-position:center 0 !important;background-size:88% min(100%,156px) !important;background-origin:content-box !important;background-clip:content-box !important;animation:ugSkIn .15s ease-out both}
+/* ⑦ 知らせ（推しモーター）：下から少し上がりながら出る（220ms）。消えるときは濃さだけ */
+body .dzom-toast{transform:translateY(12px);transition:opacity .15s ease-out,transform .22s cubic-bezier(.2,.7,.2,1)}
+body .dzom-toast.show{transform:none}
+/* ⑧ 完了チェック：丸を描いてから、中にチェックの線を引く（合わせて 300ms） */
+.ugChk{display:inline-block;width:18px;height:18px;margin:0 6px 0 0;vertical-align:-4px}
+.ugChk svg{display:block;fill:none;stroke:#dcbd78;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ugChk circle{stroke-dasharray:54;stroke-dashoffset:0;animation:ugChkC .16s ease-out both}
+.ugChk path{stroke-dasharray:14;stroke-dashoffset:0;animation:ugChkP .14s .16s ease-out both}
+@keyframes ugChkC{from{stroke-dashoffset:54}to{stroke-dashoffset:0}}
+@keyframes ugChkP{from{stroke-dashoffset:14}to{stroke-dashoffset:0}}
+/* ⑬ ページの点：横に送る列の下。今の位置だけ金の横長。押せない飾り */
+.ugDots{display:flex;justify-content:center;gap:6px;height:6px;margin:8px 0 4px;pointer-events:none}
+.ugDots i{display:block;width:6px;height:6px;border-radius:999px;background:rgba(205,215,224,.42);transition:width .15s ease-out,background-color .15s ease-out}
+.ugDots i.ugOn{width:16px;background:#dcbd78}
+/* ⑮ 下から出る窓：買い目の記録（.kz）とトップのメニュー（#sheet）が下から上がる（280ms）。上に付く窓は上から下りる。背景の幕は濃さだけ */
+@keyframes ugSheetUp{from{transform:translateY(100%)}to{transform:none}}
+@keyframes ugSheetDn{from{transform:translateY(-100%)}to{transform:none}}
+@keyframes ugVeil{from{opacity:0}to{opacity:1}}
+dialog.kz[open]{animation:ugSheetUp .28s cubic-bezier(.2,.7,.2,1) both}
+dialog.kz[open]::backdrop{animation:ugVeil .2s ease-out both}
+#sheet.sheet:not([hidden]){animation:ugSheetUp .28s cubic-bezier(.2,.7,.2,1) both}
+#sheet.sheet.top:not([hidden]){animation-name:ugSheetDn}
+#shbd.shbd:not([hidden]){animation:ugVeil .2s ease-out both}
+/* ⑱ 共有要素の拡大：選手カードへ移るときだけ（ugoki.js がほかの移動では取り消す）。押した札がカードの枠まで広がる */
+@view-transition{navigation:auto}
+article#card.card{view-transition-name:ugHero}
+::view-transition-group(ugHero){animation-duration:.32s;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.2s}
+@media (prefers-reduced-motion:reduce){
+  @view-transition{navigation:none}
+  .ugSk,.ugChk circle,.ugChk path,dialog.kz[open],dialog.kz[open]::backdrop,#sheet.sheet:not([hidden]),#shbd.shbd:not([hidden]){animation:none !important}
+  body .dzom-toast{transform:none;transition:none}
+  .ugDots i{transition:none}
+}
