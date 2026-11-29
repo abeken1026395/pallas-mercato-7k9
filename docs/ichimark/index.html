@@ -428,10 +428,10 @@ function slitMae(bs){
   var mv=!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
   SL={svg:head+bg+boats.map(function(o){return o.svg}).join('')+dots.join('')+'</svg>',w:W,h:H,mv:mv,
       bg:head+bg+'</svg>',boats:boats.map(function(o){return {svg:head+o.svg+'</svg>',dx0:o.dx0}}),dots:dots.map(function(s){return head+s+'</svg>'})};
-  return '<div class="cap"><h2>スリット</h2><span>ふだんの並び</span></div>'
-    +'<canvas id="slc" class="mkc" role="img" aria-label="スリットのふだんの並び" style="aspect-ratio:'+W+'/'+H+'"></canvas>'
+  return '<div class="cap"><h2>スリット</h2><span>平均STで並べた形</span></div>'
+    +'<canvas id="slc" class="mkc" role="img" aria-label="平均STで並べたスリットの形" style="aspect-ratio:'+W+'/'+H+'"></canvas>'
     +(mv?'<button type="button" id="slr" style="min-height:44px;margin-top:6px;padding:0 16px;background:transparent;border:1px solid rgba(232,236,239,.28);border-radius:8px;color:#cdd7e0;font-size:13px">もう一度見る</button>':'')
-    +'<div class="tnote">艇＝'+esc(typeof D.slitLabel==='string'&&D.slitLabel?D.slitLabel:'出走表の平均ST')+'の位置、下の点＝今節の本番ST（同じ場の直前6日・Fは右端に「F」）。横は時間で、細い線は0.05秒ごと。進入は枠なりと仮定しています。予想ではなく、ふだんの数字の並びです。</div>';
+    +'<div class="tnote">艇＝'+esc(typeof D.slitLabel==='string'&&D.slitLabel?D.slitLabel:'出走表の平均ST')+'の位置、下の点＝今節の本番ST（同じ場の直前6日・Fは右端に「F」）。横は時間で、細い線は0.05秒ごと。進入は枠なりと仮定しています。予想ではなく、各選手の平均STを並べた形です。</div>';
 }
 /* 1マーク：ブイを中心に寄せた描き方。スタートの瞬間の隊形（横一線＋ST差。展示Fの艇は本番の平均STの位置に輪郭だけで）と、決まり手の型で描いた航跡。
    航跡はブイの外を回り、ブイとの間をあける。攻め筋が絞れないときは、候補の上位3つを細い灰の線で重ねる */
