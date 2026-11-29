@@ -86,6 +86,49 @@ def load_cfg(path=CFG_PATH):
 
 CFG = load_cfg()
 
+# スリット図（ふだんの並び）の艇の位置の基準。月1の見直し（tuneSlit.py）が slitConfig.json を書き換える（けん承認 2026-11-29）
+SLIT_CFG_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "slitConfig.json")
+SLIT_LABELS = {"off": "出走表の平均ST"}
+for _n in (10, 20, 30, 50):
+    SLIT_LABELS["r%d" % _n] = "直近%d走の本番STの平均" % _n
+    SLIT_LABELS["half%d" % _n] = "出走表の平均STと直近%d走の平均を半分ずつ合わせた値" % _n
+
+
+def load_slit_cfg(path=SLIT_CFG_PATH):
+    try:
+        with open(path, encoding="utf-8") as f:
+            c = json.load(f)
+    except Exception:
+        c = {}
+    base = c.get("base") if c.get("base") in SLIT_LABELS else "off"
+    return {"id": c.get("id", "s1"), "base": base}
+
+
+SLIT_CFG = load_slit_cfg()
+
+
+def recent_st(ev, keys, t, d, n):
+    """d より前の本番ST（0以上1未満だけ。F・L・欠場は入らない）の直近 n 走の平均。n 走に満たなければ None"""
+    if t not in ev:
+        return None
+    L = ev[t][:bisect.bisect_left(keys[t], d)]
+    s = [x[5] for x in L if x[5] is not None and 0 <= x[5] < 1][-n:]
+    return sum(s) / n if len(s) == n else None
+
+
+def slit_st(ev, keys, t, d, official, base):
+    """スリット図の艇の位置。official は出走表の平均ST（無ければ None）。出せなければ None"""
+    off = official if isinstance(official, (int, float)) and 0 <= official < 1 else None
+    if base == "off":
+        return off
+    n = int(base.lstrip("rhalf"))
+    r = recent_st(ev, keys, t, d, n)
+    if base.startswith("half"):
+        if off is not None and r is not None:
+            return (off + r) / 2
+        return off if off is not None else r
+    return r if r is not None else off
+
 
 def ymd(d, n):
     t = datetime.date(int(d[:4]), int(d[4:6]), int(d[6:])) - datetime.timedelta(n)
@@ -525,6 +568,7 @@ def main():
                           "nat2": fmt(b.get("racer_national_top_2_percent"), 1), "loc2": fmt(b.get("racer_local_top_2_percent"), 1),
                           "setsuN": fmt(b_(w, "setsuN")), "setsuWin": fmt(b_(w, "setsuWin") * b_(w, "setsuN")) if b_(w, "setsuN") == b_(w, "setsuN") else None,
                           "setsuCh": fmt(b_(w, "setsuCh"), 2), "setsuSts": setsu_sts(ev, keys, toban[w], hd, v),
+                          "slitSt": fmt(slit_st(ev, keys, toban[w], hd, b.get("racer_average_start_timing"), SLIT_CFG["base"]), 3),
                           "mz": [fmt(b_(w, "mzIn") * mzn), fmt(mzn)] if mzn == mzn and mzn else None})
             boats[-1] = {k_: v_ for k_, v_ in boats[-1].items() if v_ is not None}
         out.append({"jcd": jc, "rno": rn, "venue": VENUE[v], "pj": {NAMES[k]: round(float(P[k]), 3) for k in range(K)},
@@ -533,7 +577,7 @@ def main():
                            "natRate": round(nat[1] / nat[0], 4) if nat[0] else None, "natN": nat[0]},
                     "boats": boats, "deadline": dl, "title": p.get("race_title") or "", "day": p.get("race_subtitle") or "",
                     "grade": GNAME.get(int(p["race_grade_number"]), "") if p.get("race_grade_number") else ""})
-    doc = {"date": hd, "mode": "mae", "cfg": CFG["id"], "venueNige": venueNige, "second": second, "maezukeStats": mz, "races": out,
+    doc = {"date": hd, "mode": "mae", "cfg": CFG["id"], "slitCfg": SLIT_CFG["id"], "slitLabel": SLIT_LABELS[SLIT_CFG["base"]], "venueNige": venueNige, "second": second, "maezukeStats": mz, "races": out,
            "method": "展示前の材料だけで、LightGBM 15分類（1着のコース×決まり手）。学習 %s から前日まで %dレース。"
                      "寄与はまとまりごとの厳密シャープレイ値（背景＝同じ場の学習レースから無作為100件、場とR番号は固定）。"
                      "base＝背景の平均確率、rest＝(確率−base)×100−表示した上位5つの合計、venueGap＝(base−場の直近1年の逃げ率)×100。"
