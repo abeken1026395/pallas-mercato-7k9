@@ -377,12 +377,13 @@ function slit(bs,dn){
   });
   return s+'</svg>';
 }
-/* スリット（展示前）：行＝コース（枠なりと仮定・上が1）。艇＝出走表の平均STの位置、点＝今節の本番ST（同じ場の直前6日・buildMae の setsuSts）。
+/* スリット（展示前）：行＝コース（枠なりと仮定・上が1）。艇＝基準のSTの位置（slitSt。基準は scripts/ichimark/slitConfig.json・名前は slitLabel。無い日は出走表の平均ST）、点＝今節の本番ST（同じ場の直前6日・buildMae の setsuSts）。
    横は時間（.40〜0、目盛り0.05秒）。平均STとモーターは下の出走表にあるので、図には数字を書かない（同じ数字を2回出さない）。
    形は風や波で変えない（強い風では全艇がほぼ同じだけ遅れ、場によって向きが逆になるため。2026-11-28 実測）。AI対策で canvas に焼く */
 function slitMae(bs){
   function num(v){return typeof v==='number'&&isFinite(v)}
-  if(!bs.some(function(b){return num(b.avgSt)}))return "";
+  function pos(b){return num(b.slitSt)?b.slitSt:b.avgSt}
+  if(!bs.some(function(b){return num(pos(b))}))return "";
   var W=340,RH=34,T=22,H=T+RH*6+8,SX=W-30,L=34,K=(SX-L-40)/.40;
   function X(v){return SX-Math.max(0,Math.min(.40,v))*K}
   var s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" font-family="-apple-system,Hiragino Sans,Hiragino Kaku Gothic ProN,Noto Sans JP,Noto Sans CJK JP,Meiryo,sans-serif">'
@@ -393,11 +394,11 @@ function slitMae(bs){
   bs.forEach(function(b){var c=b.course,w=b.waku,y=T+(c-1)*RH+RH/2-4;
     s+='<line x1="0" y1="'+(T+c*RH)+'" x2="'+W+'" y2="'+(T+c*RH)+'" stroke="rgba(232,236,239,.05)"/>'
       +'<text x="12" y="'+(y+5)+'" text-anchor="middle" font-size="14" font-weight="700" fill="#cdd7e0">'+c+'</text>';
-    if(num(b.avgSt)){var x=X(b.avgSt);
+    if(num(pos(b))){var x=X(pos(b));
       s+='<path d="M'+(x-70).toFixed(1)+' '+(y-3)+' L'+(x-30).toFixed(1)+' '+(y-6)+' L'+(x-30).toFixed(1)+' '+(y+6)+' L'+(x-70).toFixed(1)+' '+(y+3)+' Z" fill="rgba(232,240,246,.16)"/>'
         +'<path d="M'+x.toFixed(1)+' '+y+' L'+(x-9).toFixed(1)+' '+(y-7)+' L'+(x-30).toFixed(1)+' '+(y-7)+' L'+(x-30).toFixed(1)+' '+(y+7)+' L'+(x-9).toFixed(1)+' '+(y+7)+' Z" fill="'+LC[w]+'"'+(w===2?' stroke="#8a96a3"':'')+'/>'
         +'<text x="'+(x-17).toFixed(1)+'" y="'+(y+4.5)+'" text-anchor="middle" font-size="12" font-weight="700" fill="'+LT[w]+'">'+w+'</text>'}
-    else s+='<text x="'+(L+4)+'" y="'+(y+4)+'" font-size="11" fill="#8a96a3">平均STなし</text>';
+    else s+='<text x="'+(L+4)+'" y="'+(y+4)+'" font-size="11" fill="#8a96a3">STの記録なし</text>';
     (Array.isArray(b.setsuSts)?b.setsuSts.filter(num).slice(-8):[]).forEach(function(v){var f=v<0,x=f?SX+12:X(v);
       s+=f?'<text x="'+x+'" y="'+(y+18)+'" text-anchor="middle" font-size="10" font-weight="700" fill="#f0a9a0">F</text>'
           :'<circle cx="'+x.toFixed(1)+'" cy="'+(y+13)+'" r="2.6" fill="'+LC[w]+'" stroke="'+(w===2?'#8a96a3':'rgba(255,255,255,.45)')+'" stroke-width=".7"/>'});
@@ -405,7 +406,7 @@ function slitMae(bs){
   SL={svg:s+'</svg>',w:W,h:H};
   return '<div class="cap"><h2>スリット</h2><span>ふだんの並び</span></div>'
     +'<canvas id="slc" class="mkc" role="img" aria-label="スリットのふだんの並び" style="aspect-ratio:'+W+'/'+H+'"></canvas>'
-    +'<div class="tnote">艇＝出走表の平均STの位置、下の点＝今節の本番ST（同じ場の直前6日・Fは右端に「F」）。横は時間で、細い線は0.05秒ごと。進入は枠なりと仮定しています。予想ではなく、ふだんの数字の並びです。</div>';
+    +'<div class="tnote">艇＝'+esc(typeof D.slitLabel==='string'&&D.slitLabel?D.slitLabel:'出走表の平均ST')+'の位置、下の点＝今節の本番ST（同じ場の直前6日・Fは右端に「F」）。横は時間で、細い線は0.05秒ごと。進入は枠なりと仮定しています。予想ではなく、ふだんの数字の並びです。</div>';
 }
 /* 1マーク：ブイを中心に寄せた描き方。スタートの瞬間の隊形（横一線＋ST差。展示Fの艇は本番の平均STの位置に輪郭だけで）と、決まり手の型で描いた航跡。
    航跡はブイの外を回り、ブイとの間をあける。攻め筋が絞れないときは、候補の上位3つを細い灰の線で重ねる */
