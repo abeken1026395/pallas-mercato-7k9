@@ -62,6 +62,23 @@ def fetch_programs(day):
                 return json.load(f)
         except Exception:
             pass
+    # データ攻めの出走表（pv2/ の控え → docs/racers/racers_today.csv）を先に使い、無いときだけ外の v2 を取る（2026-12-02）
+    own = None
+    try:
+        import gzip
+        with gzip.open(os.path.join(ROOT, "pv2", "programs", day + ".json.gz")) as f:
+            own = json.load(f)
+    except Exception:
+        try:
+            sys.path.insert(0, os.path.join(ROOT, "scripts"))
+            import ownPrograms
+            own = ownPrograms.programs_for(day, strict=True)
+        except Exception as e:
+            print("own programs miss", day, e)
+    if own and own.get("programs"):
+        with open(p, "w", encoding="utf-8") as f:
+            json.dump(own, f, ensure_ascii=False)
+        return own
     url = ("https://raw.githubusercontent.com/BoatraceOpenAPI/programs/HEAD/docs/v2/%s/%s.json"
            % (day[:4], day))
     try:
