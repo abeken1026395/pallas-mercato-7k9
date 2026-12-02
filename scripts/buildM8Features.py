@@ -103,6 +103,19 @@ def fetch_pv2(kind, hd, retries=4):
     p = pv2_path(kind, hd)
     if os.path.exists(p):
         return True
+    # データ攻めの生データ（出走表CSV・preview/）を先に使い、無いときだけ外の v2 を取る（2026-12-02）
+    try:
+        import ownPrograms
+        own = (ownPrograms.programs_for(hd, strict=True) if kind == "programs"
+               else ownPrograms.previews_for(hd, finished_only=True))
+    except Exception as e:
+        print("own %s miss" % kind, hd, e)
+        own = None
+    if own:
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with gzip.open(p, "wb") as f:
+            f.write(json.dumps(own, ensure_ascii=False).encode("utf-8"))
+        return True
     url = "{0}{1}/{2}.json".format(BASE.format(kind), hd[:4], hd)
     for i in range(retries):
         try:

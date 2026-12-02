@@ -166,6 +166,19 @@ def load_json(p):
 
 
 def fetch_program(hd):
+    # データ攻めの出走表（pv2/ の控え → docs/racers/racers_today.csv）を先に使い、無いときだけ外の v2 を取る（2026-12-02）
+    own = load_json(os.path.join(ROOT, "pv2", "programs", hd + ".json.gz"))
+    if own and own.get("programs"):
+        return own
+    try:
+        sys.path.insert(0, os.path.join(ROOT, "scripts"))
+        import ownPrograms
+        own = ownPrograms.programs_for(hd)
+    except Exception as e:
+        print("own programs miss", hd, e)
+        own = None
+    if own:
+        return own
     url = "https://raw.githubusercontent.com/BoatraceOpenAPI/programs/HEAD/docs/v2/%s/%s.json" % (hd[:4], hd)
     try:
         raw = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "data-seme/1.0"}), timeout=40).read()
