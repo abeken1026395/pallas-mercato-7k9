@@ -1,0 +1,95 @@
+<!-- データ攻め by 阿部 https://abeken1026395.github.io/pallas-mercato-7k9/ -->
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>【実験場】直前情報をその場で読む</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1219;--card:#111c27;--line:#1f2e3c;--tx:#eef3f8;--sub:#a3b5c6;--dim:#8ea1b3;--hi:#f2b155;--ok:#7fd4a8;--ng:#f08a7e}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;line-height:1.7;-webkit-text-size-adjust:100%;padding-bottom:60px}
+[hidden]{display:none!important}
+.wrap{max-width:680px;margin:0 auto;padding:10px 16px 0}
+h1{font-size:18px;margin:12px 0 4px}
+.note{font-size:13px;color:var(--sub)}
+.stat{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:14px}
+.stat b{color:var(--hi)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.tabs button,.races button{min-height:44px;min-width:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-size:14px;cursor:pointer}
+.tabs button[aria-pressed="true"],.races button[aria-pressed="true"]{border-color:var(--hi);color:var(--hi)}
+.races{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.cond{font-size:13px;color:var(--sub);margin:6px 0}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:center}
+th{font-size:12px;color:var(--dim);font-weight:600}
+.empty{color:var(--dim)}
+.err{color:var(--ng)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>直前情報をその場で読む（実験）</h1>
+<p class="note">開いたときに取得元から直接読み、60秒ごとに入れ替わります。リポジトリへの書き込みや定時の起動は使っていません。</p>
+<div class="stat" id="stat">読み込み中…</div>
+<div class="tabs" id="tabs" role="group" aria-label="場"></div>
+<div class="races" id="races" role="group" aria-label="レース"></div>
+<p class="cond" id="cond"></p>
+<table id="tbl" hidden>
+<thead><tr><th scope="col">枠</th><th scope="col">進入</th><th scope="col">展示ST</th><th scope="col">展示</th><th scope="col">チルト</th><th scope="col">体重</th></tr></thead>
+<tbody id="tb"></tbody>
+</table>
+</div>
+<script>
+(function(){
+  var JO={"01":"桐生","02":"戸田","03":"江戸川","04":"平和島","05":"多摩川","06":"浜名湖","07":"蒲郡","08":"常滑","09":"津","10":"三国","11":"びわこ","12":"住之江","13":"尼崎","14":"鳴門","15":"丸亀","16":"児島","17":"宮島","18":"徳山","19":"下関","20":"若松","21":"芦屋","22":"福岡","23":"唐津","24":"大村"};
+  var WIND=["北","北北東","北東","東北東","東","東南東","南東","南南東","南","南南西","南西","西南西","西","西北西","北西","北北西","無風"]; // 風向コード：角度=(コード-1)×22.5・17=無風
+  var WEA={1:"晴",2:"曇",3:"雨",4:"雪",5:"台風",6:"霧"};
+  var data=null, jo=null, rn=null;
+  function el(t,txt){var e=document.createElement(t);if(txt!=null)e.textContent=String(txt);return e;}
+  function num(v,d){return (typeof v==="number"&&isFinite(v))?v.toFixed(d):"—";}
+  function st(v){if(typeof v!=="number"||!isFinite(v))return "—";return v<0?"F"+Math.abs(v).toFixed(2).slice(1):v.toFixed(2).slice(1);}
+  function rows(){return (data&&Array.isArray(data["直前情報"]))?data["直前情報"]:[];}
+  function draw(){
+    var tabs=document.getElementById("tabs"),races=document.getElementById("races");
+    tabs.textContent="";races.textContent="";
+    var js=[];rows().forEach(function(r){var j=String(r["場コード"]||"");if(JO[j]&&js.indexOf(j)<0)js.push(j);});
+    if(!jo||js.indexOf(jo)<0)jo=js[0]||null;
+    js.forEach(function(j){var b=el("button",JO[j]);b.type="button";b.setAttribute("aria-pressed",String(j===jo));b.onclick=function(){jo=j;rn=null;draw();};tabs.appendChild(b);});
+    var mine=rows().filter(function(r){return r["場コード"]===jo;});
+    if(!rn||!mine.some(function(r){return r["レース"]===rn;})){
+      var withEx=mine.filter(function(r){return (r.racers||[]).some(function(b){return b&&typeof b.exhibition_time==="number";});});
+      rn=(withEx.length?withEx[withEx.length-1]:mine[0]||{})["レース"]||null;
+    }
+    mine.forEach(function(r){var b=el("button",r["レース"]);b.type="button";b.setAttribute("aria-pressed",String(r["レース"]===rn));b.onclick=function(){rn=r["レース"];draw();};races.appendChild(b);});
+    var r=mine.filter(function(x){return x["レース"]===rn;})[0];
+    var tb=document.getElementById("tb"),tbl=document.getElementById("tbl"),cond=document.getElementById("cond");
+    tb.textContent="";
+    if(!r){tbl.hidden=true;cond.textContent="";return;}
+    var w=(typeof r.wind_direction_number==="number"&&WIND[r.wind_direction_number-1])||"";
+    cond.textContent=(WEA[r.weather_number]||"天候—")+"　風 "+(w?w+" ":"")+num(r.wind_speed,0)+"m　波 "+num(r.wave_height,0)+"cm　気温 "+num(r.air_temperature,1)+"℃　水温 "+num(r.water_temperature,1)+"℃";
+    (Array.isArray(r.racers)?r.racers:[]).filter(function(b){return b&&typeof b==="object";}).forEach(function(b){
+      var tr=el("tr");
+      [b.entry_number,b.course_number,st(b.start_timing),num(b.exhibition_time,2),num(b.tilt_adjustment,1),num(b.weight,1)].forEach(function(v){tr.appendChild(el("td",v==null?"—":v));});
+      tb.appendChild(tr);
+    });
+    tbl.hidden=false;
+  }
+  function stat(msg,isErr){var s=document.getElementById("stat");s.textContent="";var p=el("span",msg);if(isErr)p.className="err";s.appendChild(p);}
+  function load(){
+    fetch("/api/preview",{cache:"no-store",credentials:"omit"}).then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};});}).then(function(x){
+      if(!x.ok||!x.j||!Array.isArray(x.j["直前情報"])){stat("取得元から読めませんでした。少し待って開き直してください。",true);return;}
+      data=x.j;
+      var t=new Date(new Date(data["取得時刻"]).getTime()+9*3600000);var hm=isNaN(t)?"—":String(t.getUTCHours()).padStart(2,"0")+":"+String(t.getUTCMinutes()).padStart(2,"0");
+      if(!(data["レース数"]|0)){stat("今日の直前情報はまだありません。");draw();return;}
+      stat("読み込み "+hm+"　展示タイム "+(data["展示タイム有効数"]|0)+" / "+(data["展示タイム枠数"]|0)+" 枠（"+(data["レース数"]|0)+"レース）");
+      draw();
+    }).catch(function(){stat("取得元から読めませんでした。少し待って開き直してください。",true);});
+  }
+  load();setInterval(function(){if(!document.hidden)load();},60000);
+})();
+</script>
+<script src="../assets/guard.js" defer></script>
+</body>
+</html>
