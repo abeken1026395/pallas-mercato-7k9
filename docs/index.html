@@ -175,6 +175,13 @@ a[href]:active,button:not(:disabled):active,summary:active,[role=button]:active,
 .hajime span{flex:1;min-width:0}
 .hajime a{flex:none;color:var(--gold);font-weight:700;display:inline-flex;align-items:center;min-height:44px;padding:0 10px}
 .hajime[hidden]{display:none}
+.ytn{display:flex;align-items:center;gap:10px;min-height:44px;margin:10px 0 0;padding:4px 12px;border:1px solid var(--line);background:#1a2638;color:#fff;text-decoration:none;font-size:14px;line-height:1.4}
+.ytn[hidden]{display:none}
+.ytn-ic{flex:none;width:22px;height:16px;display:flex;align-items:center;justify-content:center;background:#e0261b;border-radius:4px}
+.ytn-ic svg{width:8px;height:8px;fill:#fff}
+.ytn-t{flex:1;min-width:0;padding:6px 0}
+.ytn-t b{color:#d6e0ea;font-weight:700;margin-right:6px}
+.ytn-go{flex:none;color:var(--blue);font-weight:700}
 .promo .sns,.promo .yto{margin-top:10px}
 .sh{display:flex;align-items:center;gap:8px;margin:26px 0 6px;min-height:44px;font-size:16px;font-weight:800;letter-spacing:.06em}
 .sh span{font-size:14px;font-weight:500;color:var(--dim);letter-spacing:0}
@@ -454,6 +461,8 @@ window.dzFold=function(rows,key){
 </script>
 <p class="hajime" id="hajime" hidden><span>はじめての方へ：場をタップすると、その場の出走表が開きます</span><a href="./torisetsu/">使い方 ›</a></p>
 <script>/* 初回の日だけの1行案内（2026-12-04 けん裁定 1a）。最初に来た日を端末に覚え、その日のうちだけ出す */(function(){try{var t=new Date(Date.now()+9*3600e3).toISOString().slice(0,10),k="dz_hajime",v=localStorage.getItem(k);if(!v){localStorage.setItem(k,t);v=t;}if(v===t)document.getElementById("hajime").hidden=false;}catch(e){}})();</script>
+<a class="ytn" id="ytNew" href="./in/top/youtube-new/" target="_blank" rel="noopener" hidden><span class="ytn-ic" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M3 1.5v11l9.5-5.5z"/></svg></span><span class="ytn-t"><b>新しい動画</b>初心者でも迷わない3連単の買い方</span><span class="ytn-go">›</span></a>
+<script>/* 上の1行は描画の前に出す（後から出ると開催一覧が下へずれる）。期間は下の帯の告知と同じ */(function(){var n=Date.now();if(n>=Date.UTC(2026,11,4,9)&&n<Date.UTC(2026,11,10,15))document.getElementById("ytNew").hidden=false;})();</script>
   <div class="seg" role="tablist">
     <button class="on" id="sgA" role="tab"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7"/><rect x="13.5" y="3.5" width="7" height="7"/><rect x="3.5" y="13.5" width="7" height="7"/><rect x="13.5" y="13.5" width="7" height="7"/></svg>開催一覧</button>
     <button id="sgB" role="tab"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M9.5 3h5"/></svg>締切順</button>
@@ -538,7 +547,7 @@ window.dzFold=function(rows,key){
 <div class="bk">あべの発信<small>YouTube・SNS</small></div>
 <div class="promo">
 <a class="yto" href="./in/top/youtube-obi/" target="_blank" rel="noopener"><span class="yto-av" aria-hidden="true"><img src="./assets/youtubeIcon.jpg" width="44" height="44" alt=""><span class="yto-ic"><svg viewBox="0 0 14 14"><path d="M3 1.5v11l9.5-5.5z"/></svg></span></span><span class="yto-b"><span class="yto-l" id="ytoL">YouTube｜新チャンネル開設</span><span class="yto-t">あべけんいち</span><span class="yto-s" id="ytoS" hidden></span></span><span class="yto-go" id="ytoG"><span class="ytoW">チャンネル</span>登録 ›</span></a>
-<script>/* ライブ配信の告知（2026-11-11 けん「今日の19時と13日の19時からライブやる事と登録を促してほしい」）。日本時間の日付で文面を変え、11/14 0時からは元の「新チャンネル開設」に戻す。右の文言は常に「チャンネル登録」（けん 2026-11-13「チャンネル登録を促して」）。配信中かどうかは分からないので「配信中」とは書かない */(function(){var n=Date.now(),day=function(t){return new Date(t+9*3600e3).toISOString().slice(0,10);},L=[Date.UTC(2026,10,11,10),Date.UTC(2026,10,13,10)],lab=["11日（水）","13日（金）"],td=day(n),i,nx=-1;for(i=0;i<L.length;i++){if(day(L[i])>=td){nx=i;break;}}if(nx<0)return;var l=document.getElementById("ytoL"),s=document.getElementById("ytoS");l.textContent="";var b=document.createElement("span");b.className="yto-lv";b.textContent="LIVE";l.appendChild(b);l.appendChild(document.createTextNode((day(L[nx])===td?"今夜":lab[nx].slice(0,3))+"19時から配信"));if(nx+1<L.length){s.textContent=lab[nx+1]+"19時も配信";s.hidden=false;}})();</script>
+<script>/* YouTube 2本目の告知（2026-12-04 けん「アルゴリズムがあるからチャンネルへの誘導にしたい」）。動画ではなくチャンネルへつなぐ。12/4 18:00 から 12/11 0:00（日本時間）まで、上の1行と下の帯の文面を変える。期限を過ぎたら上の1行は出さず、帯は元の「新チャンネル開設」に戻る */(function(){var n=Date.now();if(n<Date.UTC(2026,11,4,9)||n>=Date.UTC(2026,11,10,15))return;var l=document.getElementById("ytoL"),s=document.getElementById("ytoS");if(l)l.textContent="YouTube｜新しい動画を公開";if(s){s.textContent="初心者でも迷わない3連単の買い方";s.hidden=false;}})();</script>
 <div class="sns"><span class="sns-t">公式SNSをはじめました <i class="sns-new">NEW</i></span><div class="sns-row"><a class="sns-a sns-x" href="./in/top/sns-x/" target="_blank" rel="noopener"><b>X</b><small>@abekennichi123</small></a><a class="sns-a sns-ig" href="./in/top/sns-ig/" target="_blank" rel="noopener"><b>Instagram</b><small>@abekennichi456</small></a></div></div>
 </div>
 <footer class="ft">
