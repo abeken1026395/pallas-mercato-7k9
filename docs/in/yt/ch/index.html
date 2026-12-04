@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>YouTube あべけんいち｜新しい動画を公開</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="YouTube あべけんいち｜新しい動画を公開">
+<meta property="og:description" content="初心者でも迷わない3連単の買い方｜点数を絞るコツとレース選び">
+<meta property="og:image" content="https://datazeme.pages.dev/assets/youtubeIcon.jpg">
+<meta property="og:site_name" content="あべけんいち">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#0c1520">
+<meta name="referrer" content="no-referrer">
+<!-- YouTube チャンネルへの中継（2026-12-04 けん「アルゴリズムがあるからチャンネルへの誘導にしたい」。動画ではなくチャンネルへつなぐ）。
+     作りは /in/yt/murai/ と同じ：LINE の中で開かれたら外のブラウザへ出し、外ではすぐ YouTube アプリのチャンネルを開く。開けなければ 1.2秒後にブラウザのチャンネルへ。
+     開いた回数は Cloudflare Web Analytics の表示数（このページ）で数える -->
+<style>
+html,body{margin:0;background:#0b1726;color:#e8edf3;font-family:-apple-system,'Hiragino Sans','Noto Sans JP',sans-serif}
+main{max-width:480px;margin:0 auto;padding:32px 16px 40px;text-align:center}
+img{display:block;width:96px;height:96px;margin:0 auto;border-radius:50%;object-fit:cover;border:1px solid rgba(233,180,90,.5)}
+h1{font-size:18px;line-height:1.5;margin:16px 0 8px}
+p{font-size:14px;line-height:1.6;color:#c9d4e0;margin:0 0 20px}
+.go{display:flex;align-items:center;justify-content:center;min-height:52px;background:#e9b45a;color:#0b1726;font-size:16px;font-weight:700;text-decoration:none}
+.sub{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:8px;color:#9fc3ff;font-size:14px}
+</style>
+<script>
+(function(){
+  var P = "www.youtube.com/@abekenichi_boatrace";
+  try {
+    var ua = navigator.userAgent, inLine = / Line\//i.test(ua);
+    if (inLine && location.search.indexOf("openExternalBrowser=1") < 0) {
+      location.replace(location.pathname + "?openExternalBrowser=1");
+      return;
+    }
+    if (inLine) return;
+    if (/Android/i.test(ua)) {
+      location.replace("intent://" + P + "#Intent;scheme=https;package=com.google.android.youtube;S.browser_fallback_url=" + encodeURIComponent("https://" + P) + ";end");
+      setTimeout(function () { if (!document.hidden) location.replace("https://" + P); }, 1500);
+    } else if (/iPhone|iPad|iPod/i.test(ua)) {
+      location.href = "youtube://" + P;
+      setTimeout(function () { if (!document.hidden) location.replace("https://" + P); }, 1200);
+    } else {
+      location.replace("https://" + P);
+    }
+  } catch (e) { /* 何もしない。画面のボタンから開ける */ }
+})();
+</script>
+</head>
+<body>
+<main>
+<img src="/assets/youtubeIcon.jpg" width="96" height="96" alt="">
+<h1>YouTube あべけんいち</h1>
+<p>新しい動画を公開しました<br>「初心者でも迷わない3連単の買い方」</p>
+<a class="go" href="https://www.youtube.com/@abekenichi_boatrace">YouTubeアプリで開く</a>
+<a class="sub" href="https://www.youtube.com/@abekenichi_boatrace">ブラウザで開く</a>
+</main>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "173925d64f4a495bac679b00505ea517"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
