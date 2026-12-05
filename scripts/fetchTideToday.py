@@ -91,6 +91,9 @@ def main():
                      "干潮": [f"{t} {v:+.2f}m" for t, v in lo],
                      "現在潮位": cur, "干満差": round(max(tv)-min(tv), 2)}
         print(f"  {jcd} 満潮{[t for t,_ in hi]} 干潮{[t for t,_ in lo]} 現在{cur}m 干満差{stad[jcd]['干満差']}m")
+    # 対象の場があるのに1場も取れなかったときは書かない（2026-12-05。以前は「0場」で上書きしていた）
+    if (open_jcd & set(COORD)) and not stad:
+        print("NG: 0場（取得できず・書かない）"); sys.exit(1)
     doc = {"updatedJst": now.strftime("%Y-%m-%d %H:%M"), "開催日": hd,
            "潮回り": shio(moon_age(hd)) if hd else None,
            "source": "open-meteo Marine（潮位・事実情報／荒れ予想には用いない）",
