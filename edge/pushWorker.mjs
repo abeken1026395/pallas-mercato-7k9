@@ -255,9 +255,86 @@ export async function runOnce(env, now = Date.now(), send = sendPush, fetchFn = 
   return out;
 }
 
+// ---- 見張りの古さの警報（2026-12-05 けん裁定「ア」）----
+// GitHub の細かい定時起動はほとんど動かない（12/2〜12/5 実測：20分おきの警報WFは予定273回中6回）。
+// そこで確実に1分ごとに動くこの送り役が、本番の天気の実況（見張りが10分おきに書く）と潮（1時間おき）の更新時刻を5分おきに見る。
+// その日の最初の締切の30分前（早くても 8:30）から最後の締切までに、天気が FRESH_WX 分・潮が FRESH_TIDE 分より古ければ、
+// わざと失敗するWF（watcherAlarm.yml）を起動して、GitHub の失敗メールでけんに知らせる（2時間に1回まで）。
+// 起動の鍵 GH_ALARM_TOKEN（このリポジトリの Actions の書き込みだけを許したもの）が無いときは、D1 の kv に記録だけする。
+export const FRESH_EVERY = 5 * 60 * 1000;
+export const FRESH_WX = 35;      // 分
+export const FRESH_TIDE = 130;   // 分
+const ALARM_GAP = 2 * 3600 * 1000;
+const ALARM_REPO = "abeken1026395/pallas-mercato-7k9";
+
+// "YYYY-MM-DD HH:MM"（日本時間）→ ミリ秒。読めなければ null
+export function jstMs(s) {
+  const m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/.exec(String(s || ""));
+  return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4] - 9, +m[5]) : null;
+}
+
+// 出走表の索引からその日の最初と最後の締切（日本時間の分）
+export function dayWindow(idx, hd) {
+  const d = idx && idx.days && idx.days[hd];
+  if (!d) return null;
+  const ms = Object.values(d).map(v => /^(\d{1,2}):(\d{2})$/.exec(String(v && v[0] || ""))).filter(Boolean).map(m => +m[1] * 60 + +m[2]);
+  return ms.length ? [Math.min(...ms), Math.max(...ms)] : null;
+}
+
+// 古さの判定（純粋な関数・試験用）。返り値：null＝見張る時間外、[]＝問題なし、["…"]＝古いもの
+export function staleList(now, win, wx, tide) {
+  if (!win) return null;
+  const jm = Math.floor(((now + 9 * 3600000) % 86400000) / 60000);
+  if (jm < Math.max(8 * 60 + 30, win[0] - 30) || jm > win[1]) return null;
+  const out = [];
+  const age = t => (t == null ? null : Math.floor((now - t) / 60000));
+  const a = age(jstMs(wx && wx.updatedJst)), b = age(jstMs(tide && tide.updatedJst));
+  if (a == null || a > FRESH_WX) out.push("天気の実況 " + (a == null ? "読めない" : a + "分前"));
+  if (b == null || b > FRESH_TIDE) out.push("潮 " + (b == null ? "読めない" : b + "分前"));
+  return out;
+}
+
+async function kvSet(db, k, v) { await db.prepare("INSERT INTO kv (k, v) VALUES (?1, ?2) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(k, String(v)).run(); }
+
+export async function checkFresh(env, now = Date.now(), fetchFn = fetch) {
+  const db = env.DZ_DB;
+  if (!db || !env.VAPID_SUB) return { skip: true };
+  if (now - Number(await kvGet(db, "fr:t") || 0) < FRESH_EVERY) return { wait: true };
+  await kvSet(db, "fr:t", now);
+  const site = new URL(env.VAPID_SUB).origin;
+  const get = async p => {
+    try {
+      const r = await fetchFn(site + p + "?_=" + now, { cf: { cacheTtl: 0 }, headers: env.DZ_GATE_KEY ? { "x-dz-key": env.DZ_GATE_KEY } : {} });
+      return r.ok ? await r.json() : null;
+    } catch (e) { return null; }
+  };
+  const hd = jstDay(now).replace(/-/g, "");
+  let win = null;
+  const wtxt = await kvGet(db, "fr:w");
+  if (wtxt && wtxt.startsWith(hd + ",")) { const p = wtxt.split(","); win = p[1] === "" ? null : [+p[1], +p[2]]; }
+  else {
+    const idx = await get("/racers/entryIndex.json");
+    if (idx) { win = dayWindow(idx, hd); await kvSet(db, "fr:w", hd + "," + (win ? win.join(",") : ",")); }
+  }
+  const st = staleList(now, win, await get("/data/liveWeather.json"), await get("/data/tideToday.json"));
+  await kvSet(db, "fr:s", JSON.stringify({ at: now, win, st }));
+  if (!st || !st.length) return { ok: true, st };
+  if (now - Number(await kvGet(db, "fr:a") || 0) < ALARM_GAP) return { stale: st, held: true };
+  if (!env.GH_ALARM_TOKEN) return { stale: st, noToken: true };
+  const r = await fetchFn("https://api.github.com/repos/" + ALARM_REPO + "/actions/workflows/watcherAlarm.yml/dispatches", {
+    method: "POST",
+    headers: { authorization: "Bearer " + env.GH_ALARM_TOKEN, accept: "application/vnd.github+json", "user-agent": "dz-push", "content-type": "application/json" },
+    body: JSON.stringify({ ref: "main", inputs: { msg: st.join("・") } }),
+  });
+  if (r.status === 204) await kvSet(db, "fr:a", now);
+  return { stale: st, dispatched: r.status };
+}
+
 export default {
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(runOnce(env, event.scheduledTime || Date.now()).then(r => console.log(JSON.stringify(r))).catch(e => console.log("失敗", String(e))));
+    const t = event.scheduledTime || Date.now();
+    ctx.waitUntil(runOnce(env, t).then(r => console.log(JSON.stringify(r))).catch(e => console.log("失敗", String(e))));
+    ctx.waitUntil(checkFresh(env, t).then(r => { if (!r.wait) console.log("fresh", JSON.stringify(r)); }).catch(e => console.log("fresh 失敗", String(e))));
   },
   async fetch() { return new Response("", { status: 404 }); },
 };

@@ -168,15 +168,31 @@ def main():
         if got:
             stad[jcd] = got
             print(f"  {jcd} {v['場名']} {got['レース']} {got.get('時刻')} 風{got.get('風速')}m(向#{got.get('風向番号')}) {got.get('天候')} 波{got.get('波高')}cm 気温{got.get('気温')} 水温{got.get('水温')}")
+    # 1場も取れなかったときは書かない（2026-12-05）。以前は「0場」で上書きし、取得の失敗が画面から天気を消していた。
+    # 書かなければ updatedJst が進まないので、止まったことは送り役（dz-push）の古さの見張りで分かる。
+    if venues and not stad:
+        print("NG: 0場（取得できず・書かない）"); sys.exit(1)
+    # 一部の場だけ取れなかったときは、同じ日に前回取れた値を残す（その場の レース の表記で何R時点かが分かる）
+    got = dict(stad)
+    try:
+        with open(OUT, encoding="utf-8") as f:
+            prev = json.load(f)
+        if prev.get("開催日") == hd:
+            for jcd, w in (prev.get("stadiums") or {}).items():
+                if jcd in venues and jcd not in stad:
+                    stad[jcd] = w
+    except Exception:
+        pass
+    stad = {k: stad[k] for k in sorted(stad)}
     doc = {"updatedJst": now.strftime("%Y-%m-%d %H:%M"), "開催日": hd,
            "source": "boatrace.jp beforeinfo（実況・水面気象）", "stadiums": stad}
     if os.path.dirname(OUT):
         os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(doc, f, ensure_ascii=False, separators=(",", ":"))
-    print(f"OK: {len(stad)}場 → {OUT}")
-    # 実況値を蓄積（append-only・重複スキップ）。表示JSONとは別系統の資産。
-    append_history(stad, now)
+    print(f"OK: {len(stad)}場（今回取れた{len(got)}場） → {OUT}")
+    # 実況値を蓄積（append-only・重複スキップ）。表示JSONとは別系統の資産。今回取れた分だけ
+    append_history(got, now)
 
 if __name__ == "__main__":
     main()

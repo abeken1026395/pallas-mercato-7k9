@@ -37,6 +37,16 @@
 #   （11/18 は 12:15 と 14:01 JST の2回だけ）、若松の全レース中止がトップ・出走表・見どころに出なかった。
 #   見張りが CHUSHI_SEC ごとに scripts/fetchChushi.py を呼び、中身が変わったときだけコミットして配信WFを起動する。
 #   updateChushi.yml は見張りの前（朝）と止まったときの予備として残す。
+#
+# 天気の実況・潮・風の予報・直前情報（2026-12-05 けん「WFが脆弱なのはまず直さないといけない」→ 裁定ア）:
+#   GitHub の定時起動は、1時間に1回以上の細かい予定ほど動かない（12/2〜12/5 の実測：20分おきの天気の実況は
+#   予定159回中9回・毎時の潮は53回中8回・毎時の直前情報は59回中10回。1日数回の予定は75〜100%動く）。
+#   実況の天気は少なくとも10月から1日2〜5回しか更新されていなかった。
+#   そこで、細かく回すものは中止と同じく見張りが呼ぶ（SIDE_JOBS・それぞれ失敗しても止めない・時間切れあり）。
+#   直前情報（preview/）は、見張りが読んだ取得元 v1 の同じ中身から作る（同じファイルを二重に取らない）。
+#   各WFの定時は、見張りの前と止まったときの予備として1日数回だけ残す。
+#   止まったことは Cloudflare の送り役（dz-push）が本番の liveWeather.json の古さで見張る（edge/pushWorker.mjs）。
+#   WEATHER_SEC / TIDE_SEC / FORECAST_SEC  それぞれの間隔（既定 600 / 3600 / 10800 秒）
 #   GH_TOKEN / GITHUB_REPOSITORY / GITHUB_RUN_ID / BR   Actions が渡す
 import datetime
 import glob
@@ -68,6 +78,15 @@ IDLE_MAX_SEC = 1800   # 待ちのレースが無いときの最長の待ち
 V1_RECHECK_SEC = 600  # 全レースが入ったあと、v1 の版への置き換えを待つあいだの間隔（v1 の更新は約10分おき）
 CHUSHI_SEC = int(os.environ.get("CHUSHI_SEC", "600"))
 CHUSHI_PATH = os.path.join("docs", "data", "chushiToday.json")
+SIDE_TIMEOUT = 240    # 1つの処理の時間切れ（秒）。止まったまま見張りを巻き込まないため
+# 見張りが間隔ごとに呼ぶ処理：(表示名, スクリプト, 間隔秒, 書くファイル)
+SIDE_JOBS = [
+    ("中止情報", "scripts/fetchChushi.py", CHUSHI_SEC, [CHUSHI_PATH]),
+    ("天気の実況", "scripts/scrapeLiveWeather.py", int(os.environ.get("WEATHER_SEC", "600")),
+     ["docs/data/liveWeather.json", "docs/data/liveWeatherHistory.csv"]),
+    ("潮", "scripts/fetchTideToday.py", int(os.environ.get("TIDE_SEC", "3600")), ["docs/data/tideToday.json"]),
+    ("風の予報", "scripts/fetch_weather.py", int(os.environ.get("FORECAST_SEC", "10800")), ["docs/data/weather.json"]),
+]
 
 
 def now_jst():
@@ -78,9 +97,16 @@ def log(*a):
     print(now_jst().strftime("[%H:%M:%S]"), *a, flush=True)
 
 
-def run(cmd, check=False, shell=False):
-    """コマンドを実行して (終了コード, 出力) を返す。失敗で止めない（check=True のときだけ例外）。"""
-    p = subprocess.run(cmd, shell=shell, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+def run(cmd, check=False, shell=False, timeout=None):
+    """コマンドを実行して (終了コード, 出力) を返す。失敗で止めない（check=True のときだけ例外）。
+    timeout を過ぎたら (124, 出力) を返す。"""
+    try:
+        p = subprocess.run(cmd, shell=shell, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired as e:
+        out = e.stdout or ""
+        if isinstance(out, bytes):
+            out = out.decode("utf-8", "replace")
+        return 124, out + "\n時間切れ（%s秒）" % timeout
     if check and p.returncode != 0:
         raise RuntimeError("failed: %s\n%s" % (cmd, p.stdout[-2000:]))
     return p.returncode, p.stdout
@@ -198,19 +224,87 @@ def post_build():
             log("post build failed:", f, out[-200:])
 
 
-def chushi_check():
-    """中止情報を読み直す（scripts/fetchChushi.py）。ファイルが変わったら True。失敗しても止めない。"""
-    def body():
+def _bodies(paths):
+    out = []
+    for p in paths:
         try:
-            with open(CHUSHI_PATH, "rb") as f:
-                return f.read()
+            with open(p, "rb") as f:
+                out.append(f.read())
         except Exception:
-            return b""
-    before = body()
-    rc, out = run([sys.executable, "scripts/fetchChushi.py"])
-    lines = (out or "").strip().splitlines()
-    log("中止情報:", lines[-1] if lines else "rc=%s" % rc)
-    return body() != before
+            out.append(b"")
+    return out
+
+
+RACERS_LOCAL = os.path.join("docs", "racers", "racers_today.csv")
+RACERS_TMP = "/tmp/resultsLoopRacersToday.csv"
+
+
+def racers_csv(hd):
+    """当日（hd）の出走表 CSV の場所。見張りの作業ツリーは便の起動時点のままなので、
+    手元の開催日が当日でなければ main の最新を一時ファイルに取って使う（天気・潮の対象の場を決めるため）。"""
+    def day_of(p):
+        try:
+            with open(p, encoding="utf-8-sig") as f:
+                f.readline()
+                return (f.readline().split(",") + ["", "", ""])[2]
+        except Exception:
+            return ""
+    if day_of(RACERS_LOCAL) == hd:
+        return RACERS_LOCAL
+    if day_of(RACERS_TMP) == hd:
+        return RACERS_TMP
+    repo = os.environ.get("GITHUB_REPOSITORY") or ""
+    if repo:
+        url = "https://raw.githubusercontent.com/%s/%s/%s" % (repo, os.environ.get("BR") or "main", RACERS_LOCAL)
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": br.UA}), timeout=20) as r:
+                raw = r.read()
+            with open(RACERS_TMP, "wb") as f:
+                f.write(raw)
+        except Exception as e:
+            log("出走表の取得に失敗:", type(e).__name__, str(e)[:80])
+    if day_of(RACERS_TMP) == hd:
+        return RACERS_TMP
+    return RACERS_LOCAL   # 当日の出走表がまだ無い。各スクリプトは古い開催日のまま動くので、表示側の開催日の照合に任せる
+
+
+def side_jobs(last, hd):
+    """間隔が来た処理（SIDE_JOBS）を呼ぶ。どれかのファイルが変わったら True。失敗しても止めない。
+    last は {表示名: 前に呼んだ time.time()}。天気の実況と潮には当日の出走表を渡す。"""
+    changed = False
+    for name, script, every, paths in SIDE_JOBS:
+        if time.time() - last.get(name, 0.0) < every:
+            continue
+        last[name] = time.time()
+        before = _bodies(paths)
+        cmd = [sys.executable, script]
+        if script in ("scripts/scrapeLiveWeather.py", "scripts/fetchTideToday.py"):
+            cmd += [racers_csv(hd), paths[0]]
+        rc, out = run(cmd, timeout=SIDE_TIMEOUT)
+        lines = (out or "").strip().splitlines()
+        log("%s:" % name, (lines[-1] if lines else "") + ("" if rc == 0 else " (rc=%s)" % rc))
+        if _bodies(paths) != before:
+            changed = True
+    return changed
+
+
+def side_wait(last):
+    """次に間隔が来る処理までの秒数。"""
+    return min(max(1, int(every - (time.time() - last.get(name, 0.0))) + 1) for name, _, every, _ in SIDE_JOBS)
+
+
+def preview_write(hd, data):
+    """直前情報（preview/YYYYMMDD.json）を、見張りが読んだ取得元 v1 の中身から作る（buildPreview.py と同じ書き方）。
+    変わったら True。失敗しても止めない。"""
+    path = os.path.join("preview", "%s.json" % hd)
+    before = _bodies([path])
+    try:
+        import buildPreview as bp
+        bp.write_previews(data, hd)
+    except Exception as e:
+        log("直前情報: 失敗", type(e).__name__, str(e)[:120])
+        return False
+    return _bodies([path]) != before
 
 
 def commit_push():
@@ -222,6 +316,11 @@ def commit_push():
     run("git add docs/payouts/*Payouts.csv 2>/dev/null || true", shell=True)
     run("git add docs/payouts/*ManRate.json 2>/dev/null || true", shell=True)
     run("git add docs/data/chushiToday.json 2>/dev/null || true", shell=True)
+    # 見張りが呼ぶ処理の出力（2026-12-05）。1つずつ add する（1つ欠けても他を止めない）
+    for _n, _s, _e, paths in SIDE_JOBS[1:]:
+        for p in paths:
+            run(["git", "add", "--", p])
+    run("git add preview/ 2>/dev/null || true", shell=True)
     rc, _ = run(["git", "diff", "--staged", "--quiet"])
     if rc == 0:
         return None
@@ -324,13 +423,13 @@ def one_day(hd, st, cache):
     return True, obj, data
 
 
-def publish(wrote, chushi=False):
+def publish(wrote, side=False):
     """書いた分（と、前に送れなかった分）を作り直してコミット・push し、配信を起動する。
-    chushi=True（中止情報だけ変わった）ときは作り直さずにコミットする。"""
+    side=True（中止・天気・潮・予報・直前情報だけ変わった）ときは作り直さずにコミットする。"""
     if wrote:
         post_build()
         ok = commit_push()
-    elif chushi:
+    elif side:
         ok = commit_push()
     elif unpushed() and not DRY:
         ok = push_retry(os.environ.get("BR") or "main")
@@ -398,14 +497,13 @@ def main():
     st = {}
     seen = set()
     ticks = 0
-    ch_at = 0.0
+    side_last = {}
     while True:
         ticks += 1
-        ch = False
-        if time.time() - ch_at >= CHUSHI_SEC:
-            ch_at = time.time()
-            ch = chushi_check()
+        ch = side_jobs(side_last, today)
         wrote, obj, data = one_day(today, st, cache)
+        if data is not None and st.get("fresh"):
+            ch = preview_write(today, data) or ch
         if obj is not None:
             table = race_table(data)
             done = done_keys(obj)
@@ -429,7 +527,7 @@ def main():
         else:
             wait = IDLE_MAX_SEC
             publish(False, ch)
-        wait = max(1, min(wait, int(CHUSHI_SEC - (time.time() - ch_at)) + 1))
+        wait = max(1, min(wait, side_wait(side_last)))
         if MAX_TICKS and ticks >= MAX_TICKS:
             log("確かめ用の回数に達した。終わる")
             break

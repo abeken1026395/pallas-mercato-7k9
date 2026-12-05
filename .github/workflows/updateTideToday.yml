@@ -2,8 +2,10 @@ name: 当日潮汐（事実情報）更新
 
 on:
   schedule:
-    - cron: '0 23 * * *'    # JST 08:00
-    - cron: '0 0-12 * * *'  # JST 09:00-21:00（毎正時。現在潮位の更新用）
+    # 本番の取得は見張り（scripts/resultsLoop.py・1時間おき）が行う（2026-12-05）。ここは予備。毎時の定時は53回中8回しか動かなかった
+    - cron: '43 22 * * *'   # JST 07:43
+    - cron: '13 4 * * *'    # JST 13:13
+    - cron: '13 9 * * *'    # JST 18:13
   workflow_dispatch:
 
 permissions:

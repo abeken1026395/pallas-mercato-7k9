@@ -1,0 +1,29 @@
+name: 見張りの警報（データが古い）
+
+# Cloudflare の送り役（dz-push・edge/pushWorker.mjs の checkFresh）が、本番の天気の実況・潮が古いときに起動する（2026-12-05 けん裁定「ア」）。
+# わざと失敗して、GitHub の失敗メールでけんに知らせるためのWF。中身は何も書き換えない。
+# 知らせを受けたら：「レース結果 随時更新（日中）」（見張り）の実行一覧で、動いている便があるか・最後の便のログの終わりを見る。
+# 止まっていれば、そのWFを手動で起動すれば見張りが再開する（二重には走らない）。
+
+on:
+  workflow_dispatch:
+    inputs:
+      msg:
+        description: "古くなっていたもの（送り役が入れる）"
+        required: false
+        default: ""
+
+permissions: {}
+
+jobs:
+  alarm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: 古いデータがある
+        env:
+          MSG: ${{ github.event.inputs.msg }}
+        run: |
+          echo "::error::本番のデータが古い: ${MSG}"
+          echo "見張り（レース結果 随時更新（日中））が止まっている見込み。実行一覧を確かめ、止まっていれば手動で起動する。"
+          exit 1

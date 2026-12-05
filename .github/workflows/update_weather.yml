@@ -2,7 +2,10 @@ name: 気象データ自動更新
 
 on:
   schedule:
-    - cron: '5 */3 * * *'   # 3時間ごと（UTC）。0,3,6...時の5分過ぎ
+    # 日中は見張り（scripts/resultsLoop.py・3時間おき）が取る（2026-12-05）。ここは予備（3時間おきの定時は31回中6回しか動かなかった）
+    - cron: '37 20 * * *'   # JST 05:37（見張りの起動のきっかけも兼ねる）
+    - cron: '37 4 * * *'    # JST 13:37
+    - cron: '37 10 * * *'   # JST 19:37
   workflow_dispatch:
 
 permissions:
