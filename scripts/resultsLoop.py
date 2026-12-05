@@ -78,7 +78,7 @@ IDLE_MAX_SEC = 1800   # 待ちのレースが無いときの最長の待ち
 V1_RECHECK_SEC = 600  # 全レースが入ったあと、v1 の版への置き換えを待つあいだの間隔（v1 の更新は約10分おき）
 CHUSHI_SEC = int(os.environ.get("CHUSHI_SEC", "600"))
 CHUSHI_PATH = os.path.join("docs", "data", "chushiToday.json")
-SIDE_TIMEOUT = 240    # 1つの処理の時間切れ（秒）。止まったまま見張りを巻き込まないため
+SIDE_TIMEOUT = 480    # 1つの処理の時間切れ（秒）。天気の実況は公式を1場ずつ読むので約3〜4分かかる（12/3〜12/5 の実行 163〜255秒）
 # 見張りが間隔ごとに呼ぶ処理：(表示名, スクリプト, 間隔秒, 書くファイル)
 SIDE_JOBS = [
     ("中止情報", "scripts/fetchChushi.py", CHUSHI_SEC, [CHUSHI_PATH]),
@@ -268,23 +268,71 @@ def racers_csv(hd):
     return RACERS_LOCAL   # 当日の出走表がまだ無い。各スクリプトは古い開催日のまま動くので、表示側の開催日の照合に任せる
 
 
-def side_jobs(last, hd):
-    """間隔が来た処理（SIDE_JOBS）を呼ぶ。どれかのファイルが変わったら True。失敗しても止めない。
-    last は {表示名: 前に呼んだ time.time()}。天気の実況と潮には当日の出走表を渡す。"""
+SIDE_POLL = 15        # 裏で動いている処理を見に行く間隔（秒）
+SIDE_ROOT = "/tmp/resultsLoopSide"
+
+
+def _side_start(name, script, paths, hd):
+    """処理を裏で始める。作業場所は専用の一時フォルダ（書くファイルの写しを置く）にし、
+    見張りの作業ツリーには終わってから写し戻す（コミットの途中に書きかけのファイルが混ざらないように）。"""
+    import shutil
+    wd = os.path.join(SIDE_ROOT, script.split("/")[-1].split(".")[0])
+    shutil.rmtree(wd, ignore_errors=True)
+    for q in paths:
+        os.makedirs(os.path.join(wd, os.path.dirname(q)), exist_ok=True)
+        if os.path.exists(q):
+            shutil.copy2(q, os.path.join(wd, q))
+    cmd = [sys.executable, os.path.abspath(script)]
+    if script in ("scripts/scrapeLiveWeather.py", "scripts/fetchTideToday.py"):
+        cmd += [os.path.abspath(racers_csv(hd)), paths[0]]
+    env = dict(os.environ)
+    env["LIVEWX_HIST"] = "docs/data/liveWeatherHistory.csv"
+    logf = open(os.path.join(wd, "out.log"), "w")
+    proc = subprocess.Popen(cmd, cwd=wd, stdout=logf, stderr=subprocess.STDOUT, env=env)
+    return {"proc": proc, "wd": wd, "log": logf, "t": time.time(), "paths": paths}
+
+
+def side_jobs(last, hd, running):
+    """間隔が来た処理（SIDE_JOBS）を裏で始め、終わったものを写し戻す。どれかのファイルが変わったら True。
+    失敗しても止めない。止まったままのものは SIDE_TIMEOUT で打ち切る（写し戻さない）。
+    last は {表示名: 前に始めた time.time()}、running は {表示名: 動いている処理}。"""
+    import shutil
     changed = False
+    for name in list(running):
+        job = running[name]
+        rc = job["proc"].poll()
+        if rc is None and time.time() - job["t"] > SIDE_TIMEOUT:
+            job["proc"].kill()
+            job["proc"].wait()
+            rc = 124
+        if rc is None:
+            continue
+        job["log"].close()
+        try:
+            with open(os.path.join(job["wd"], "out.log"), encoding="utf-8", errors="replace") as f:
+                lines = f.read().strip().splitlines()
+        except Exception:
+            lines = []
+        msg = lines[-1] if lines else ""
+        if rc == 124:
+            msg += " 時間切れ（%d秒）" % SIDE_TIMEOUT
+        log("%s:" % name, msg + ("" if rc == 0 else " (rc=%s)" % rc), "%.0f秒" % (time.time() - job["t"]))
+        if rc == 0:
+            for q in job["paths"]:
+                src = os.path.join(job["wd"], q)
+                if os.path.exists(src) and _bodies([src]) != _bodies([q]):
+                    os.makedirs(os.path.dirname(q) or ".", exist_ok=True)
+                    shutil.copy2(src, q)
+                    changed = True
+        del running[name]
     for name, script, every, paths in SIDE_JOBS:
-        if time.time() - last.get(name, 0.0) < every:
+        if name in running or time.time() - last.get(name, 0.0) < every:
             continue
         last[name] = time.time()
-        before = _bodies(paths)
-        cmd = [sys.executable, script]
-        if script in ("scripts/scrapeLiveWeather.py", "scripts/fetchTideToday.py"):
-            cmd += [racers_csv(hd), paths[0]]
-        rc, out = run(cmd, timeout=SIDE_TIMEOUT)
-        lines = (out or "").strip().splitlines()
-        log("%s:" % name, (lines[-1] if lines else "") + ("" if rc == 0 else " (rc=%s)" % rc))
-        if _bodies(paths) != before:
-            changed = True
+        try:
+            running[name] = _side_start(name, script, paths, hd)
+        except Exception as e:
+            log("%s: 始められなかった" % name, type(e).__name__, str(e)[:120])
     return changed
 
 
@@ -498,9 +546,10 @@ def main():
     seen = set()
     ticks = 0
     side_last = {}
+    side_run = {}
     while True:
         ticks += 1
-        ch = side_jobs(side_last, today)
+        ch = side_jobs(side_last, today, side_run)
         wrote, obj, data = one_day(today, st, cache)
         if data is not None and st.get("fresh"):
             ch = preview_write(today, data) or ch
@@ -538,7 +587,12 @@ def main():
             log("ジョブの上限が近い。次の便に中継して終わる")
             dispatch(WF_FILE, {"relay_from": os.environ.get("GITHUB_RUN_ID") or ""})
             break
-        time.sleep(wait)
+        # 待つあいだも、裏で動いている処理を SIDE_POLL 秒ごとに見て、終わって変わっていればすぐ出す
+        until = time.time() + wait
+        while time.time() < until:
+            time.sleep(max(1, min(SIDE_POLL, until - time.time())))
+            if side_run and side_jobs(side_last, today, side_run):
+                publish(False, True)
 
 
 if __name__ == "__main__":
