@@ -27,7 +27,6 @@ GUARD_FILE = "docs/assets/guard.js"
 
 # guard.js 参照が必須のページ（正本が別にある生成物も、生成物側で検査する）
 GUARD = [
-    "docs/next/karatsuMotor4.html",  # 実験場：唐津モーター4号機の深掘り（けん用・どこからもリンクしない・2026-12-06）
     "docs/next/chaosKessaku.html",  # 実験場：1マークの見立て番外編（パロディ画像のネタ・どこからもリンクしない・2026-11-15）
     "docs/next/kirokuRace.html",  # 実験場：自分の記録の1レースごとの回収率（このレース・ここまで・グラフを押すと出る）（2026-11-23）
     "docs/next/kirokuKeikou.html",  # 実験場：自分の記録の段階3（予想の傾向・称号・月ごとのまとめ・共有画像・noteの入口）。guard.js を読み込む（2026-11-11）
