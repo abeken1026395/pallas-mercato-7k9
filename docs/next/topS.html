@@ -388,7 +388,7 @@ html[data-theme="shussohyo"] .gr.lf{color:#3a1020}
    ・案内2行は箱をやめて1行の控えめな文に。段見出しの小さな添え書きは外す
    ・押したときだけ小さく沈む（動きを減らす設定では動かない） */
 .grid{gap:3px}
-.c{border:0;background:var(--t-surface);padding:9px 8px 9px;min-height:104px;transition:transform .12s ease-out,background-color .12s}
+.c{border:0;background:var(--t-surface);padding:9px 8px 9px;min-height:104px;transition:transform 140ms var(--ease-out),background-color 140ms ease}
 .c:active{transform:scale(.97);background:var(--t-surface-2)}
 .c.live{box-shadow:inset 0 3px 0 var(--accent)}
 .c.done{background:var(--t-bg)}
@@ -449,7 +449,7 @@ body{background:var(--t-bg)}
 .nx-b1 .rt{margin-left:auto;display:flex;align-items:baseline;gap:6px;color:var(--t-dim);font-size:13px}
 .nx-b1 .rt b{font:400 28px/1 "Bebas Neue","Barlow Condensed",sans-serif;color:var(--t-text)}
 .nx-bar{height:4px;margin-top:8px;background:var(--t-surface-2)}
-.nx-bar i{display:block;height:100%;background:#f4f4f4;transform-origin:left;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.nx-bar i{display:block;height:100%;background:#f4f4f4;transform-origin:left;transition:transform 700ms var(--ease-out) 350ms}
 .nx-go{position:absolute;right:16px;top:18px;font-size:13px;font-weight:700;color:var(--led)}
 .nx-end{font:400 28px/1.3 "Dela Gothic One",sans-serif}
 .nx-end+p{margin:8px 0 0;font-size:15px;color:var(--t-dim)}
@@ -490,7 +490,7 @@ body{background:var(--t-bg)}
    後ろの画面は少し縮んで暗くなる。中身はその場の12レース（締切・1号艇・モーター番号を枠番の色で） */
 .vs-bd{position:fixed;inset:0;z-index:58;background:rgba(0,0,0,.6);opacity:0;transition:opacity .3s}
 .vs-bd.on{opacity:1}
-.vs{position:fixed;left:0;right:0;bottom:0;z-index:59;max-width:600px;margin:0 auto;height:92dvh;display:flex;flex-direction:column;background:#0d1422;border-top:1px solid var(--t-line-strong);transform:translateY(100%);transition:transform .52s cubic-bezier(.2,1.18,.32,1);will-change:transform}
+.vs{position:fixed;left:0;right:0;bottom:0;z-index:59;max-width:600px;margin:0 auto;height:92dvh;display:flex;flex-direction:column;background:#0d1422;border-top:1px solid var(--t-line-strong);transform:translateY(100%);transition:transform 480ms var(--ease-drawer);will-change:transform}
 .vs.drag{transition:none}
 .vs-h{flex:none;padding:8px 16px 10px;touch-action:none;cursor:grab}
 .vs-h .grip{display:block;width:44px;height:5px;margin:0 auto 10px;background:var(--t-line-strong)}
@@ -517,11 +517,26 @@ body{background:var(--t-bg)}
 .vr-3{display:flex;align-items:center;gap:4px;margin-top:8px;font-size:12px;color:var(--t-dim)}
 .vr-3 .wk{width:26px;height:20px;font-size:15px}
 .vs-in{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
-.vs-go{position:fixed;left:0;right:0;bottom:0;z-index:61;max-width:600px;margin:0 auto;display:flex;align-items:center;justify-content:center;min-height:52px;background:var(--led);color:#111;font-weight:800;font-size:16px;text-decoration:none;padding-bottom:env(safe-area-inset-bottom);transform:translateY(110%);transition:transform .35s cubic-bezier(.2,.9,.3,1) .08s}
+.vs-go{position:fixed;left:0;right:0;bottom:0;z-index:61;max-width:600px;margin:0 auto;display:flex;align-items:center;justify-content:center;min-height:52px;background:var(--led);color:#111;font-weight:800;font-size:16px;text-decoration:none;padding-bottom:env(safe-area-inset-bottom);transform:translateY(110%);transition:transform 300ms var(--ease-out) 80ms}
 html.vs-open .vs-go{transform:none}
-html.vs-open .wrap,html.vs-open header.bar,html.vs-open .cap{transform:scale(.965);transform-origin:50% 0;transition:transform .45s cubic-bezier(.2,.9,.3,1);filter:saturate(.7)}
+html.vs-open .wrap,html.vs-open header.bar,html.vs-open .cap{transform:scale(.965);transform-origin:50% 0;transition:transform 480ms var(--ease-drawer);filter:saturate(.7)}
 .wrap,header.bar,.cap{transition:transform .35s ease-out}
 @media (prefers-reduced-motion:reduce){.vs,.vs-bd{transition:none}html.vs-open .wrap,html.vs-open header.bar,html.vs-open .cap{transform:none}}
+
+/* ===== 動き（2026-12-07）=====
+   開いたとき：主役が下から順に立ち上がり、場名は左から現れる。24場の札は少しずつずれて並び、
+     その日初めてなら光る数字が電光掲示板のように点灯。12レースの線は左から伸びる。   動いている間：残り時間は変わった桁だけ下から入れ替わる。締切を過ぎたら主役が次のレースへ入れ替わる
+   押したとき：札が沈む。開催一覧と締切順の切り替えは橙の帯が横へ滑り、中身が順に出る。振動は既存の ugoki.js
+   シート：iOS の引き出しと同じ曲線で出て、中のレースが順に出る */
+:root{--ease-out:cubic-bezier(0.23,1,0.32,1);--ease-in-out:cubic-bezier(0.77,0,0.175,1);--ease-drawer:cubic-bezier(0.32,0.72,0,1)}
+.mt i{transform-origin:0 50%}
+.nx-cd .dg{display:inline-block}
+.seg{position:relative}
+.seg button{position:relative;z-index:1}
+.seg button.on{background:none;border-bottom-color:transparent;color:#111}
+.seg-ind{position:absolute;left:0;top:0;bottom:-1px;width:50%;background:var(--led);transition:transform 260ms var(--ease-in-out);z-index:0;pointer-events:none}
+.seg.b .seg-ind{transform:translateX(100%)}
+@media (prefers-reduced-motion:reduce){.seg-ind{transition:none}}
 </style>
 <link rel="stylesheet" href="./assets/ugoki.css?v=a0c08edf">
 </head>
@@ -628,15 +643,15 @@ window.dzFold=function(rows,key){
   if(window.DZK) start(); else document.addEventListener("DOMContentLoaded",start);
 })();
 </script>
-<p class="hajime" id="hajime" hidden><span>はじめての方へ：場をタップすると、その場の出走表が開きます</span><a href="./torisetsu/">使い方 ›</a></p>
+<p class="hajime" id="hajime" hidden><span>はじめての方へ：場をタップすると、その場の12レースが下から開きます</span><a href="./torisetsu/">使い方 ›</a></p>
 <script>/* 初回の日だけの1行案内（2026-12-04 けん裁定 1a）。最初に来た日を端末に覚え、その日のうちだけ出す */(function(){try{var t=new Date(Date.now()+9*3600e3).toISOString().slice(0,10),k="dz_hajime",v=localStorage.getItem(k);if(!v){localStorage.setItem(k,t);v=t;}if(v===t)document.getElementById("hajime").hidden=false;}catch(e){}})();</script>
 <a class="ytn" id="ytNew" href="./in/top/youtube-new/" target="_blank" rel="noopener" hidden><span class="ytn-ic" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M3 1.5v11l9.5-5.5z"/></svg></span><span class="ytn-t"><b>新しい動画</b>初心者でも迷わない3連単の買い方</span><span class="ytn-go">›</span></a>
 <script>/* 上の1行は描画の前に出す（後から出ると開催一覧が下へずれる）。期間は下の帯の告知と同じ */(function(){var n=Date.now();if(n>=Date.UTC(2026,11,4,9)&&n<Date.UTC(2026,11,10,15))document.getElementById("ytNew").hidden=false;})();</script>
-  <div class="seg" role="tablist">
+  <div class="seg" role="tablist"><i class="seg-ind" aria-hidden="true"></i>
     <button class="on" id="sgA" role="tab"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7"/><rect x="13.5" y="3.5" width="7" height="7"/><rect x="3.5" y="13.5" width="7" height="7"/><rect x="13.5" y="13.5" width="7" height="7"/></svg>開催一覧</button>
     <button id="sgB" role="tab"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M9.5 3h5"/></svg>締切順</button>
   </div>
-  <div class="sub"><span id="sbL"><b>&nbsp;</b></span><span>タップで出走表へ</span></div>
+  <div class="sub"><span id="sbL"><b>&nbsp;</b></span><span>場を押すとその日の12レース</span></div>
   <div class="grid wait" id="grid"></div>
   <script>/* 前回この幅で描いた開催一覧の高さを先に空けておく（同じ日の再訪ではほぼ同じ高さ・2026-11-10）。保存は描画のあと */(function(){try{var v=JSON.parse(localStorage.getItem("topGridH")||"null"),d=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);if(v&&v.d===d&&v.w===document.documentElement.clientWidth&&v.h>=100&&v.h<=1600)document.getElementById("grid").style.minHeight=v.h+"px";}catch(e){}})();</script>
   <p class="offl" id="offL" hidden></p>
@@ -877,8 +892,38 @@ window.dzFold=function(rows,key){
     }
     if(mode==="list") ensureHL();
     heroRender();
+    __intro();
   }
 
+
+  /* ===== 動き ===== */
+  var __RM=matchMedia("(prefers-reduced-motion: reduce)").matches, __E="cubic-bezier(0.23, 1, 0.32, 1)", __introDone=false, __lastKey=null, __cdPrev="";
+  function __up(el,i,dist,dur,base){ if(!el||!el.animate) return;
+    el.animate(__RM?[{opacity:0},{opacity:1}]:[{opacity:0,transform:"translateY("+dist+"px)"},{opacity:1,transform:"none"}],{duration:__RM?180:dur,delay:(base||0)+i,easing:__E,fill:"backwards"}); }
+  function __countUp(el,to){ if(!el) return; if(__RM){el.textContent=to;return;} var t0=performance.now(),D0=650;
+    (function f(t){var p=Math.min(1,(t-t0)/D0),e=1-Math.pow(1-p,3);el.textContent=Math.round(to*e);if(p<1)requestAnimationFrame(f);})(t0); }
+  function __intro(){
+    if(__introDone) return; __introDone=true;
+    var first=true; try{first=!sessionStorage.getItem("dzIntro");sessionStorage.setItem("dzIntro","1");}catch(e){}
+    document.querySelectorAll("#nx .nx-top,#nx .nx-v,#nx .nx-row,#nx .nx-cd,#nx .nx-b1,#nx .nx-end,#nx .nx-end+p,#nx3 a").forEach(function(p,i){__up(p,i*60,14,420,0);});
+    var v=document.querySelector("#nx .nx-v"); if(v&&!__RM) v.animate([{clipPath:"inset(0 100% 0 0)"},{clipPath:"inset(0 0 0 0)"}],{duration:560,delay:60,easing:__E,fill:"backwards"});
+    document.querySelectorAll("#grid a.c").forEach(function(c,i){
+      var dl=Math.min(i*28,360)+180; __up(c,dl,10,380,0);
+      if(__RM) return;
+      var b=c.querySelector(".ft b"); if(b&&first) b.animate([{opacity:0},{opacity:1,offset:.3},{opacity:.3,offset:.45},{opacity:1}],{duration:460,delay:dl+220,easing:"linear",fill:"backwards"});
+      c.querySelectorAll(".mt i").forEach(function(t,k){t.animate([{transform:"scaleX(0)"},{transform:"scaleX(1)"}],{duration:240,delay:dl+160+k*22,easing:__E,fill:"backwards"});});
+    });
+  }
+  /* 残り時間：変わった桁だけ下から入れ替える */
+  function __setCd(el,str){
+    if(el.childNodes.length!==str.length||__RM){ el.innerHTML=str.split("").map(function(ch){return '<span class="dg">'+ch+'</span>';}).join(""); __cdPrev=str; return; }
+    for(var i=0;i<str.length;i++){ if(str[i]!==__cdPrev[i]){ var d=el.childNodes[i]; d.textContent=str[i];
+      d.animate([{transform:"translateY(-45%)",opacity:.15},{transform:"none",opacity:1}],{duration:200,easing:__E}); } }
+    __cdPrev=str;
+  }
+  /* 中身の入れ替え（切り替え・主役の交代）：順に下から */
+  function __swapIn(list){ for(var i=0;i<list.length&&i<12;i++) __up(list[i],i*28,8,240,0); }
+  /* 振動と数字のパタパタは既存の assets/ugoki.js が受け持つ（ここでは足さない） */
   /* ===== 案S：主役（次のレース）と次の3レース ===== */
   function __mn(t){t=String(t||"");return t.length>=5?(+t.slice(0,2))*60+(+t.slice(3,5)):0;}
   function __lv(dl,hm){var m=__mn(dl)-__mn(hm);return m<=5?' h1':m<=15?' h2':'';}
@@ -904,12 +949,13 @@ window.dzFold=function(rows,key){
     el.innerHTML='<span class="nx-top"><span class="gr '+grCls(g)+'">'+esc(g)+'</span>'+(lf?'<span class="gr lf">女子</span>':'')+'<span>'+esc(han(r["日目"]||""))+'</span><span>'+esc(han(r["企画名"]||""))+'</span></span>'
       +'<span class="nx-v">'+esc(r["場名"]||VN[j])+'</span>'
       +'<div class="nx-row"><span class="nx-r">'+rn+'<small>R</small></span><span class="nx-dl">締切<b>'+esc(r["締切時刻"])+'</b></span></div>'
-      +'<div class="nx-cd" id="nxCd" role="timer" aria-label="締切までの残り時間"><small>あと</small><span id="nxCdV">--:--</span></div>'
+      +'<div class="nx-cd" id="nxCd" role="timer" aria-label="締切までの残り時間"><small>あと</small><span id="nxCdV"></span></div>'
       +(b["氏名"]?'<div class="nx-b1"><i class="wk wk1" aria-label="1号艇">1</i><span class="nm">'+esc(b["氏名"])+'</span>'+(rate!=null?'<span class="rt">イン1着<b>'+rate.toFixed(1)+'%</b>'+b.inN+'走</span>':'')+'</div>'
         +(rate!=null?'<div class="nx-bar"><i style="transform:scaleX(0)"></i></div>':''):'')
       +'<span class="nx-go">出走表へ</span>';
     if(rate!=null) requestAnimationFrame(function(){requestAnimationFrame(function(){var i=el.querySelector(".nx-bar i");if(i)i.style.transform="scaleX("+(rate/100)+")";});});
-    __tg=__mn(r["締切時刻"])*60; tick();
+    __tg=__mn(r["締切時刻"])*60; __cdPrev=""; tick();
+    var key=j+'-'+rn; if(__lastKey&&__lastKey!==key) __swapIn(el.children); __lastKey=key;
     if(!__tk) __tk=setInterval(tick,1000);
     l3.innerHTML=up.slice(1,4).map(function(x){var m=__mn(x["締切時刻"])-__mn(hm);
       return '<a href="./racers/#v'+x["場コード"]+'r'+parseInt(x["レース"],10)+'"><span class="tm">'+esc(x["締切時刻"])+'</span><span class="vv">'+esc(x["場名"]||VN[x["場コード"]])+'</span><span class="rr">'+parseInt(x["レース"],10)+'R</span><span class="ln">あと'+m+'分</span></a>';}).join("");
@@ -920,7 +966,7 @@ window.dzFold=function(rows,key){
     if(!v) return;
     if(left<=0){ __tg=null; render(); return; }
     var h=Math.floor(left/3600), m=Math.floor(left%3600/60), sc=left%60;
-    v.textContent=(h?h+":"+("0"+m).slice(-2):m)+":"+("0"+sc).slice(-2);
+    __setCd(v,(h?h+":"+("0"+m).slice(-2):m)+":"+("0"+sc).slice(-2));
     el.classList.toggle("hot",left<=300);
   }
 
@@ -963,6 +1009,7 @@ window.dzFold=function(rows,key){
       if(!pushed){ try{history.pushState({vs:1},"");pushed=true;}catch(e){} }
       document.getElementById("vsT").focus({preventScroll:true});
       var on=vs.querySelector(".vr.nx-on"); if(on) document.getElementById("vsIn").scrollTop=Math.max(0,on.offsetTop-8);
+      var rows=document.getElementById("vsIn").children; for(var q=0;q<rows.length&&q<10;q++) __up(rows[q],q*40,12,320,120);
       return true;
     }
     function close(fromPop){
@@ -993,11 +1040,11 @@ window.dzFold=function(rows,key){
     }
     H.addEventListener("pointerup",end); H.addEventListener("pointercancel",end);
   })();
-  function setMode(m){mode=m;
+  function setMode(m){mode=m;var sg=document.querySelector(".seg");if(sg)sg.classList.toggle("b",m==="list");
     document.getElementById("sgA").className=m==="grid"?"on":"";document.getElementById("sgB").className=m==="list"?"on":"";
     document.getElementById("grid").className="grid"+(m==="grid"?"":" off");document.getElementById("list").className="list"+(m==="list"?" on":"");
     document.getElementById("lg").style.display=m==="grid"?"":"none"; if(D) render();}
-  function __vt(f){if(document.startViewTransition&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.startViewTransition(f);else f();}
+  function __vt(f){f();var g=document.getElementById("grid");if(g&&g.style.display!=="none"&&g.children.length)__swapIn(g.children);else{var l=document.getElementById("hl")||document.querySelector(".hl");if(l)__swapIn(l.children);}}
   document.getElementById("sgA").onclick=function(){__vt(function(){setMode("grid");});};
   document.getElementById("sgB").onclick=function(){__vt(function(){setMode("list");});};
   var mb=document.getElementById("moreBtn"), sh=document.getElementById("sheet");
