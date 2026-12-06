@@ -485,6 +485,43 @@ body{background:var(--t-bg)}
 .hc .d .wk{width:20px;height:20px;font-size:15px;margin-right:4px;vertical-align:-3px}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}
 @media (prefers-reduced-motion:reduce){.c.h1,.mt i.j{animation:none}.nx-bar i{transition:none}}
+
+/* 場のシート：札を押すと下からバネのように出る。半分の高さで止まり、つまみを上へ引くと全画面、下へ払うと閉じる。
+   後ろの画面は少し縮んで暗くなる。中身はその場の12レース（締切・1号艇・モーター番号を枠番の色で） */
+.vs-bd{position:fixed;inset:0;z-index:58;background:rgba(0,0,0,.6);opacity:0;transition:opacity .3s}
+.vs-bd.on{opacity:1}
+.vs{position:fixed;left:0;right:0;bottom:0;z-index:59;max-width:600px;margin:0 auto;height:92dvh;display:flex;flex-direction:column;background:#0d1422;border-top:1px solid var(--t-line-strong);transform:translateY(100%);transition:transform .52s cubic-bezier(.2,1.18,.32,1);will-change:transform}
+.vs.drag{transition:none}
+.vs-h{flex:none;padding:8px 16px 10px;touch-action:none;cursor:grab}
+.vs-h .grip{display:block;width:44px;height:5px;margin:0 auto 10px;background:var(--t-line-strong)}
+.vs-t{display:flex;align-items:baseline;gap:10px}
+.vs-t b{font:400 30px/1.1 "Dela Gothic One",sans-serif}
+.vs-t span{font-size:14px;color:var(--t-dim)}
+.vs-x{margin-left:auto;min-width:44px;min-height:44px;border:0;background:none;color:var(--t-text);font-size:15px;font-weight:700}
+.vs .mt{margin-top:10px}
+.vs-in{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.vr{display:block;padding:10px 16px 12px;border-top:1px solid var(--line);color:var(--t-text);text-decoration:none}
+.vr:active{background:var(--t-surface-2)}
+.vr-1{display:flex;align-items:baseline;gap:10px}
+.vr-1 .r{font:400 30px/1 "Bebas Neue","Barlow Condensed",sans-serif;min-width:56px}
+.vr-1 .tm{font:400 22px/1 "Bebas Neue","Barlow Condensed",sans-serif;color:var(--led-soft)}
+.vr-1 .k{font-size:13px;color:var(--t-dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.vr-1 .st{font-size:13px;font-weight:700;color:var(--t-dim);white-space:nowrap}
+.vr.nx-on{box-shadow:inset 3px 0 0 var(--led)}
+.vr.nx-on .tm,.vr.nx-on .st{color:var(--led)}
+.vr.past .r,.vr.past .tm{color:var(--t-mute-2)}
+.vr.cx .st{color:var(--hot)}
+.vr-2{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14px}
+.vr-2 .rt{margin-left:auto;color:var(--t-dim);font-size:13px}
+.vr-2 .rt b{color:var(--t-text);font-weight:700}
+.vr-3{display:flex;align-items:center;gap:4px;margin-top:8px;font-size:12px;color:var(--t-dim)}
+.vr-3 .wk{width:26px;height:20px;font-size:15px}
+.vs-in{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+.vs-go{position:fixed;left:0;right:0;bottom:0;z-index:61;max-width:600px;margin:0 auto;display:flex;align-items:center;justify-content:center;min-height:52px;background:var(--led);color:#111;font-weight:800;font-size:16px;text-decoration:none;padding-bottom:env(safe-area-inset-bottom);transform:translateY(110%);transition:transform .35s cubic-bezier(.2,.9,.3,1) .08s}
+html.vs-open .vs-go{transform:none}
+html.vs-open .wrap,html.vs-open header.bar,html.vs-open .cap{transform:scale(.965);transform-origin:50% 0;transition:transform .45s cubic-bezier(.2,.9,.3,1);filter:saturate(.7)}
+.wrap,header.bar,.cap{transition:transform .35s ease-out}
+@media (prefers-reduced-motion:reduce){.vs,.vs-bd{transition:none}html.vs-open .wrap,html.vs-open header.bar,html.vs-open .cap{transform:none}}
 </style>
 <link rel="stylesheet" href="./assets/ugoki.css?v=a0c08edf">
 </head>
@@ -500,6 +537,12 @@ body{background:var(--t-bg)}
 <div class="cap"><div class="cap-in"><span class="dt" id="capD"></span><span class="tg">材料はそろえた。決めるのは、あなた。</span></div></div>
 <script>/* 日付は最初の描画の前に入れる（後から入ると帯の高さが変わって下が全部ずれる・2026-11-10） */(function(){var d=new Date(Date.now()+9*3600e3);document.getElementById("capD").textContent=(d.getUTCMonth()+1)+"月"+d.getUTCDate()+"日（"+"日月火水木金土".charAt(d.getUTCDay())+"）";})();</script>
 
+<div class="vs-bd" id="vsBd" hidden></div>
+<section class="vs" id="vs" role="dialog" aria-modal="true" aria-labelledby="vsT" hidden>
+  <div class="vs-h" id="vsH"><span class="grip" aria-hidden="true"></span><div class="vs-t"><b id="vsT" tabindex="-1"></b><span id="vsS"></span><button type="button" class="vs-x" id="vsX">閉じる</button></div><span class="mt" id="vsM" aria-hidden="true"></span></div>
+  <div class="vs-in" id="vsIn"></div>
+</section>
+<a class="vs-go" id="vsGo" href="./racers/" tabindex="-1">この場の出走表を開く</a>
 <div class="wrap">
 <a class="nx" id="nx" href="./racers/"><span class="nx-top">次の締切</span><span class="nx-v">&nbsp;</span><div class="nx-row"><span class="nx-r">&nbsp;</span></div></a>
 <div class="nx3" id="nx3"></div>
@@ -880,6 +923,76 @@ window.dzFold=function(rows,key){
     v.textContent=(h?h+":"+("0"+m).slice(-2):m)+":"+("0"+sc).slice(-2);
     el.classList.toggle("hot",left<=300);
   }
+
+  /* ===== 場のシート ===== */
+  (function(){
+    var vs=document.getElementById("vs"), bd=document.getElementById("vsBd"), H=document.getElementById("vsH"), root=document.documentElement;
+    var RM=matchMedia("(prefers-reduced-motion: reduce)").matches, state="closed", pushed=false, lastFocus=null;
+    function vh(){return vs.getBoundingClientRect().height||innerHeight*.92;}
+    function half(){return Math.max(0,vh()-innerHeight*.62);}
+    function setY(y,anim){vs.classList.toggle("drag",!anim);vs.style.transform="translateY("+y+"px)";if(!vs.classList.contains("drag"))document.getElementById("vsIn").style.paddingBottom=(Math.max(0,Math.round(y))+64)+"px";}
+    function build(j){
+      var d=D, hm=nowHM(), isToday=String(d["開催日"])===ymd();
+      var CH=(CHU&&String(CHU["開催日"]||"")===String(d["開催日"])&&CHU["中止"]&&typeof CHU["中止"]==="object")?CHU["中止"]:{};
+      var cf=CH[j]?parseInt(CH[j]["から"],10):0;
+      var rs=(d["レース"]||[]).filter(function(r){return r["場コード"]===j;}).sort(function(a,b){return parseInt(a["レース"])-parseInt(b["レース"]);});
+      if(!rs.length) return false;
+      var nx=null; rs.forEach(function(r){var n=parseInt(r["レース"],10); if(!nx&&!(cf&&n>=cf)&&(!isToday||(r["締切時刻"]||"")>hm)) nx=r;});
+      document.getElementById("vsT").textContent=rs[0]["場名"]||VN[j];
+      document.getElementById("vsS").textContent=han(rs[0]["日目"]||"")+"・"+rs.length+"レース";
+      document.getElementById("vsM").innerHTML=rs.map(function(r){var n=parseInt(r["レース"],10);return '<i class="'+(cf&&n>=cf?'x':r===nx?'n':(isToday&&(r["締切時刻"]||"")<=hm)?'d':'u')+'"></i>';}).join("");
+      document.getElementById("vsIn").innerHTML=rs.map(function(r){
+        var n=parseInt(r["レース"],10), cx=cf&&n>=cf, past=!cx&&isToday&&(r["締切時刻"]||"")<=hm, isN=r===nx, b=r["1号艇"]||{}, m=__mn(r["締切時刻"])-__mn(hm);
+        var st=cx?"中止":past?"締切済み":isN?(isToday?"あと"+m+"分":"最初のレース"):"";
+        var mo=(r["機番"]||[]).map(function(x,i){return '<i class="wk wk'+(i+1)+'">'+esc(x)+'</i>';}).join("");
+        return '<a class="vr'+(cx?' cx':'')+(past?' past':'')+(isN?' nx-on':'')+'" href="./racers/#v'+j+'r'+n+'">'
+          +'<span class="vr-1"><span class="r">'+n+'R</span><span class="tm">'+esc(r["締切時刻"]||"")+'</span><span class="k">'+esc(han(r["企画名"]||""))+'</span><span class="st">'+st+'</span></span>'
+          +(b["氏名"]?'<span class="vr-2"><i class="wk wk1" aria-label="1号艇">1</i><b>'+esc(b["氏名"])+'</b>'+(b.inWinRate!=null&&b.inN?'<span class="rt">イン1着 <b>'+Number(b.inWinRate).toFixed(1)+'%</b>（'+b.inN+'走）</span>':'')+'</span>':'')
+          +(mo?'<span class="vr-3">モーター'+mo+'</span>':'')+'</a>';
+      }).join("");
+      document.getElementById("vsGo").href="./racers/#v"+j+(nx?"r"+parseInt(nx["レース"],10):"");
+      return nx;
+    }
+    function open(j){
+      if(!D) return false;
+      var nx=build(j); if(nx===false) return false;
+      lastFocus=document.activeElement;
+      vs.hidden=false; bd.hidden=false; setY(vh(),false);
+      requestAnimationFrame(function(){requestAnimationFrame(function(){ setY(half(),!RM); bd.classList.add("on"); root.classList.add("vs-open"); });});
+      state="half"; document.body.style.overflow="hidden";
+      if(!pushed){ try{history.pushState({vs:1},"");pushed=true;}catch(e){} }
+      document.getElementById("vsT").focus({preventScroll:true});
+      var on=vs.querySelector(".vr.nx-on"); if(on) document.getElementById("vsIn").scrollTop=Math.max(0,on.offsetTop-8);
+      return true;
+    }
+    function close(fromPop){
+      if(state==="closed") return; state="closed";
+      setY(vh(),!RM); bd.classList.remove("on"); root.classList.remove("vs-open"); document.body.style.overflow="";
+      setTimeout(function(){ if(state==="closed"){ vs.hidden=true; bd.hidden=true; } },RM?0:420);
+      if(pushed&&!fromPop){ pushed=false; try{history.back();}catch(e){} } else pushed=false;
+      if(lastFocus&&lastFocus.focus) lastFocus.focus({preventScroll:true});
+    }
+    window.addEventListener("popstate",function(){ if(state!=="closed") close(true); });
+    document.addEventListener("keydown",function(e){ if(e.key==="Escape") close(); });
+    bd.addEventListener("click",function(){close();});
+    document.getElementById("vsX").addEventListener("click",function(){close();});
+    /* 札を押したら出走表へ飛ぶ代わりにシートを開く（新しいタブで開く操作はそのまま） */
+    document.getElementById("grid").addEventListener("click",function(e){
+      if(e.metaKey||e.ctrlKey||e.shiftKey||e.button) return;
+      var a=e.target.closest("a.c"); if(!a) return;
+      var m=/#v(\d\d)/.exec(a.getAttribute("href")||""); if(m&&open(m[1])) e.preventDefault();
+    });
+    /* つまみを引く：上へ→全画面、下へ→半分か閉じる。指を離したときの速さも見る */
+    var y0=0, t0=0, base=0, dragging=false;
+    H.addEventListener("pointerdown",function(e){ if(e.target.closest("button")) return; dragging=true; y0=e.clientY; t0=performance.now(); base=state==="full"?0:half(); H.setPointerCapture(e.pointerId); vs.classList.add("drag"); });
+    H.addEventListener("pointermove",function(e){ if(!dragging) return; var dy=e.clientY-y0, y=base+dy; if(y<0) y=y/4; setY(y,false); });
+    function end(e){ if(!dragging) return; dragging=false; var dy=e.clientY-y0, v=dy/Math.max(1,performance.now()-t0);
+      if(dy>140||v>.7){ if(state==="full"&&dy<half()) { state="half"; setY(half(),!RM); } else close(); }
+      else if(dy<-60||v<-.5){ state="full"; setY(0,!RM); }
+      else setY(state==="full"?0:half(),!RM);
+    }
+    H.addEventListener("pointerup",end); H.addEventListener("pointercancel",end);
+  })();
   function setMode(m){mode=m;
     document.getElementById("sgA").className=m==="grid"?"on":"";document.getElementById("sgB").className=m==="list"?"on":"";
     document.getElementById("grid").className="grid"+(m==="grid"?"":" off");document.getElementById("list").className="list"+(m==="list"?" on":"");
