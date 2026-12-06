@@ -634,6 +634,27 @@ html.vs-open .wrap,html.vs-open header.bar,html.vs-open .cap{transform:none;filt
 .smap-q button{min-width:72px;height:46px;border:0;background:var(--led);color:#111;font-weight:800;font-size:15px}
 .smap-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
 .smap-g a{display:flex;align-items:center;min-height:44px;padding:0 4px;color:var(--t-text-soft);font-size:13px;text-decoration:none;border-bottom:1px solid var(--line)}
+
+/* ===== 再検査の指摘 ===== */
+.ugTabBar{display:none!important}
+html{scroll-padding-bottom:72px;color-scheme:dark}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--led);outline-offset:2px}
+/* 余白の決まりを1つに：データの盤面は端から端まで、文章は内側（N4） */
+.ans-g,.promo,#chBox{margin-left:-12px!important;margin-right:-12px!important}
+.ans-f,.ntl,.ans-d,.ch-note{margin-left:0;margin-right:0}
+.ann .an{display:flex;flex-direction:column;gap:2px;margin:0!important;padding:12px 16px!important;border:0!important;border-radius:0!important;border-bottom:1px solid var(--line)!important;background:transparent!important}
+.ann .an span{white-space:normal!important;overflow:visible!important}
+#ytNew{display:none!important}
+.ans-c .v{font-size:46px!important}
+/* 主役：終わったあとの明日の開催 */
+.nx-end b{font:400 34px/1 "Bebas Neue","Barlow Condensed",sans-serif;color:var(--led)}
+.nx-tm{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px}
+.nx-tm .tv{display:inline-flex;align-items:center;gap:5px;font-size:15px}
+.nx-tm .tv .gr{margin:0}
+.nx-tm .tv small{font-size:12px;color:var(--t-dim)}
+/* 時刻表：時刻の列は中身の幅（書体が遅れて届いても重ならない） */
+.sbr{grid-template-columns:min-content 1fr auto}
+.mt i.u{background:#2a3754}
 </style>
 <link rel="stylesheet" href="./assets/ugoki.css?v=a0c08edf">
 </head>
@@ -650,7 +671,7 @@ html.vs-open .wrap,html.vs-open header.bar,html.vs-open .cap{transform:none;filt
 <script>/* 日付は最初の描画の前に入れる（後から入ると帯の高さが変わって下が全部ずれる・2026-11-10） */(function(){var d=new Date(Date.now()+9*3600e3);document.getElementById("capD").textContent=(d.getUTCMonth()+1)+"月"+d.getUTCDate()+"日（"+"日月火水木金土".charAt(d.getUTCDay())+"）";})();</script>
 
 <div class="vs-bd" id="vsBd" hidden></div>
-<section class="vs" id="vs" role="dialog" aria-modal="true" aria-labelledby="vsT" hidden>
+<section class="vs ugBoard" id="vs" role="dialog" aria-modal="true" aria-labelledby="vsT" hidden>
   <div class="vs-h" id="vsH"><span class="grip" aria-hidden="true"></span><div class="vs-t"><b id="vsT" tabindex="-1"></b><span id="vsS"></span><button type="button" class="vs-x" id="vsX">閉じる</button></div><span class="mt" id="vsM" aria-hidden="true"></span></div>
   <div class="vs-in" id="vsIn"></div>
 </section>
@@ -658,7 +679,7 @@ html.vs-open .wrap,html.vs-open header.bar,html.vs-open .cap{transform:none;filt
 <div class="wrap">
 <h1 class="vh">データ攻め　今日の開催と締切</h1>
 <a class="nx" id="nx" href="./racers/"><span class="nx-top">次の締切</span><span class="nx-v">&nbsp;</span><div class="nx-row"><span class="nx-r">&nbsp;</span></div></a>
-<div class="nx3" id="nx3"></div>
+<div class="nx3 ugBoard" id="nx3" hidden></div>
 <p class="cxl" id="cxL" hidden></p>
 <section class="fol" id="kbTop" hidden aria-label="保存した買い目">
   <h2 class="sh" style="margin-top:18px">保存した買い目<a href="./note/#bets">一覧</a></h2>
@@ -739,14 +760,14 @@ window.dzFold=function(rows,key){
 })();
 </script>
   <div class="seg" role="tablist"><i class="seg-ind" aria-hidden="true"></i>
-    <button class="on" id="sgA" role="tab"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7"/><rect x="13.5" y="3.5" width="7" height="7"/><rect x="3.5" y="13.5" width="7" height="7"/><rect x="13.5" y="13.5" width="7" height="7"/></svg>開催一覧</button>
-    <button id="sgB" role="tab"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M9.5 3h5"/></svg>締切順</button>
+    <button class="on" id="sgA" role="tab" aria-selected="true" aria-controls="grid"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7"/><rect x="13.5" y="3.5" width="7" height="7"/><rect x="3.5" y="13.5" width="7" height="7"/><rect x="13.5" y="13.5" width="7" height="7"/></svg>開催一覧</button>
+    <button id="sgB" role="tab" aria-selected="false" aria-controls="list"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M9.5 3h5"/></svg>締切順</button>
   </div>
   <div class="sub"><span id="sbL"><b>&nbsp;</b></span><span class="meta" id="gU">場を押すとその日の12レース</span></div>
-  <div class="grid wait" id="grid"></div>
+  <div class="grid wait ugBoard" id="grid"></div>
   <script>/* 前回この幅で描いた開催一覧の高さを先に空けておく（同じ日の再訪ではほぼ同じ高さ・2026-11-10）。保存は描画のあと */(function(){try{var v=JSON.parse(localStorage.getItem("topGridH")||"null"),d=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);if(v&&v.d===d&&v.w===document.documentElement.clientWidth&&v.h>=100&&v.h<=1600)document.getElementById("grid").style.minHeight=v.h+"px";}catch(e){}})();</script>
   <p class="offl" id="offL" hidden></p>
-  <div class="list" id="list"></div>
+  <div class="list ugBoard" id="list"></div>
   <div class="lg" id="lg">
     <span><i></i>発売中</span>
     <span><svg class="ic nt" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>ナイター</span>
@@ -772,7 +793,7 @@ window.dzFold=function(rows,key){
 <section class="sbt" id="sbT" hidden aria-labelledby="sbTH">
   <h2 class="sh" id="sbTH">今日の注目<span class="meta" id="sbTU"></span></h2>
   <p class="sbt-n">優勝戦・準優勝戦・選抜戦・特選など、節の山場のレースを締切順に。</p>
-  <div class="sbt-r" id="sbTR"></div>
+  <div class="sbt-r ugBoard" id="sbTR"></div>
   <button type="button" class="sbt-more" id="sbTM" hidden aria-expanded="false"></button>
 </section>
 <section class="fol" id="fol" hidden aria-label="フォロー中の今日">
@@ -1053,9 +1074,18 @@ window.dzFold=function(rows,key){
     var el=document.getElementById("nx"), l3=document.getElementById("nx3");
     l3.innerHTML=up.slice(1,4).map(function(x){
       return '<a href="./racers/#v'+x["場コード"]+'r'+parseInt(x["レース"],10)+'"><b>'+esc(x["締切時刻"])+'</b><span>'+esc(x["場名"]||VN[x["場コード"]])+' '+parseInt(x["レース"],10)+'R</span></a>';}).join("");
+    l3.hidden=!l3.innerHTML;
     if(!up.length){
       __tg=null; __lastKey="end"; el.className="nx"; el.href="./results/";
-      el.innerHTML='<span class="nx-top"><span>今日の発売</span><span class="nx-go">結果へ</span></span><span class="nx-end">すべて終わりました</span><p class="nx-endp">着順と払戻は結果ページで見られます。</p>';
+      var tm=(function(){var t=new Date(Date.UTC(+String(d["開催日"]).slice(0,4),+String(d["開催日"]).slice(4,6)-1,+String(d["開催日"]).slice(6,8))+864e5);return t.toISOString().slice(0,10).replace(/-/g,"");})();
+      var TG=(GS&&GS.days&&GS.days[tm])||{}, tj=Object.keys(TG).sort(), gi=function(x){return x==="一般"?0:1;};
+      tj.sort(function(a,b){return gi(TG[b]["区分"])-gi(TG[a]["区分"])||(a<b?-1:1);});
+      el.href=tj.length?"./highlights/":"./results/";
+      el.innerHTML='<span class="nx-top"><span>今日の発売はすべて終わりました</span><span class="nx-go">'+(tj.length?'見どころへ':'結果へ')+'</span></span>'
+        +(tj.length?'<span class="nx-end">明日の開催 <b>'+tj.length+'</b>場</span><span class="nx-tm">'+tj.map(function(j){var x=TG[j],g=grLabel(x["区分"]);var st=String(x["開始日"])===tm?"初日":String(x["終了日"])===tm?"最終日":"";
+            return '<span class="tv"><b>'+esc(VN[j]||j)+'</b>'+(g!=="一般"?'<span class="gr '+grCls(g)+'">'+esc(g)+'</span>':'')+(st?'<small>'+st+'</small>':'')+'</span>';}).join("")+'</span><p class="nx-endp">明日の見どころは18時に出ます。</p>'
+          :'<span class="nx-end">すべて終わりました</span><p class="nx-endp">着順と払戻は結果ページで見られます。</p>');
+
       return;
     }
     var r=up[0], j=r["場コード"], rn=parseInt(r["レース"],10), key=j+"-"+rn;
@@ -1097,7 +1127,7 @@ window.dzFold=function(rows,key){
     function cxx(j,r){var c=CH[j],f=c?parseInt(c["から"],10):NaN;return f>=1&&f<=12&&parseInt(r,10)>=f;}
     var gs=(GS&&GS.days&&GS.days[String(d["開催日"])])||{}, kaku=d["格"]||{};
     var g0=d["生成元"]&&d["生成元"]["highlights"], ut=g0?String(g0).slice(11,16):"";
-    if(ut){ document.getElementById("gU").textContent="出走表 "+ut+" 更新"; document.getElementById("sbTU").textContent=ut+" 更新"; }
+    if(ut){ document.getElementById("gU").textContent="データ "+ut+" 取得"; }
     /* 中止の帯 */
     var cl=Object.keys(CH).filter(function(j){var f=parseInt(CH[j]["から"],10);return f>=1&&f<=12;}).map(function(j){var f=parseInt(CH[j]["から"],10);return (VN[j]||j)+(f===1?" 全レース":" "+f+"R以降");});
     var ce=document.getElementById("cxL"); if(cl.length){ ce.textContent="中止　"+cl.join("　"); ce.hidden=false; } else ce.hidden=true;
@@ -1118,10 +1148,11 @@ window.dzFold=function(rows,key){
         +(b["氏名"]?'<span class="b1"><i class="wk wk1" aria-label="1号艇">1</i>'+esc(b["氏名"])+(b.inWinRate!=null&&b.inN?'<small>イン1着 '+Number(b.inWinRate).toFixed(1)+'%</small>':'')+'</span>':'')
         +'<span class="s">'+(cx?'中止':done?'締切済み':isN?'次':'')+'</span></a>'};
     });
-    var html=rows.filter(function(x){return !x.done;}).map(function(x){return x.html;}).join("");
-    var ph=rows.filter(function(x){return x.done;}).map(function(x){return x.html;}).join("");
-    document.getElementById("sbTR").innerHTML=(html||'<p class="sbt-e">今日の山場のレースは締め切りました。</p>')+(__sbOpen?ph:"");
-    var mb=document.getElementById("sbTM"); mb.hidden=!past; mb.textContent=__sbOpen?"締切済みを隠す":"締切済み "+past+"件を表示"; mb.setAttribute("aria-expanded",__sbOpen);
+    var fut=rows.filter(function(x){return !x.done;}), pst=rows.filter(function(x){return x.done;});
+    var show=__sbOpen?rows:fut.slice(0,5);
+    document.getElementById("sbTR").innerHTML=show.length?show.map(function(x){return x.html;}).join(""):'<p class="sbt-e">今日の山場のレースは締め切りました。</p>';
+    var rest=rows.length-show.length, mb=document.getElementById("sbTM");
+    mb.hidden=!rest&&!__sbOpen; mb.textContent=__sbOpen?"締切前の5件だけにする":"すべて表示（締切済み "+pst.length+"件・ほか "+Math.max(0,fut.length-5)+"件）"; mb.setAttribute("aria-expanded",__sbOpen);
     box.hidden=false;
   }
   document.getElementById("sbTM").addEventListener("click",function(){ __sbOpen=!__sbOpen; lowerRender(); });
@@ -1163,8 +1194,8 @@ window.dzFold=function(rows,key){
       state="half"; document.body.style.overflow="hidden";
       if(!pushed){ try{history.pushState({vs:1},"");pushed=true;}catch(e){} }
       document.getElementById("vsT").focus({preventScroll:true});
-      var on=vs.querySelector(".vr.nx-on"); var vi=document.getElementById("vsIn"); if(on) vi.scrollTop=Math.max(0,on.offsetTop-vi.offsetTop-8);
-      var rows=document.getElementById("vsIn").children; for(var q=0;q<rows.length&&q<10;q++) __up(rows[q],q*40,12,320,120);
+      var on=vs.querySelector(".vr.nx-on"); var vi=document.getElementById("vsIn"); vi.style.paddingBottom=(Math.round(half())+64)+"px"; if(on){ var pv=on.previousElementSibling; vi.scrollTop=Math.max(0,(pv?pv.offsetTop:on.offsetTop)-vi.offsetTop); }
+
       return true;
     }
     function close(fromPop){
@@ -1197,9 +1228,9 @@ window.dzFold=function(rows,key){
   })();
   function setMode(m){mode=m;var sg=document.querySelector(".seg");if(sg)sg.classList.toggle("b",m==="list");
     document.getElementById("sgA").className=m==="grid"?"on":"";document.getElementById("sgB").className=m==="list"?"on":"";document.getElementById("sgA").setAttribute("aria-selected",m==="grid");document.getElementById("sgB").setAttribute("aria-selected",m==="list");
-    document.getElementById("grid").className="grid"+(m==="grid"?"":" off");document.getElementById("list").className="list"+(m==="list"?" on":"");
+    document.getElementById("grid").className="grid ugBoard"+(m==="grid"?"":" off");document.getElementById("list").className="list ugBoard"+(m==="list"?" on":"");
     document.getElementById("lg").style.display=m==="grid"?"":"none"; if(D) render();}
-  function __vt(f){f();__swapIn(document.getElementById(mode==="list"?"list":"grid").children);}
+  function __vt(f){f();}
   document.getElementById("sgA").onclick=function(){__vt(function(){setMode("grid");});};
   document.getElementById("sgB").onclick=function(){__vt(function(){setMode("list");});};
   var mb=document.getElementById("moreBtn"), sh=document.getElementById("sheet");
