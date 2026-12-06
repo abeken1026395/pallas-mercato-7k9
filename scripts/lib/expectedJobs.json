@@ -1,0 +1,49 @@
+{
+ "note": "見張り役の期待リスト。by は JST。since はその日から見張る（記録を出すように移した job から入れる）。okSkip は認める SKIP の理由（部分一致）",
+ "jobs": [
+  {
+   "job": "senshuCardKWeekly",
+   "by": "08:00",
+   "days": [
+    "mon"
+   ],
+   "since": null,
+   "okSkip": [],
+   "note": "Phase 2 の1本目。移したら since を入れる"
+  },
+  {
+   "job": "dailyBfiles",
+   "by": "08:00",
+   "since": null,
+   "okSkip": [
+    "更新なし（Bファイル未公開）"
+   ],
+   "note": "Phase 2 の1本目"
+  },
+  {
+   "job": "kansenki-daytime",
+   "by": "22:00",
+   "since": null,
+   "okSkip": [
+    "開催なし"
+   ],
+   "note": "モーニング・デイ・薄暮の観戦記（けん裁定）"
+  },
+  {
+   "job": "kansenki-nighter",
+   "by": "22:40",
+   "since": null,
+   "okSkip": [
+    "開催なし"
+   ],
+   "note": "ナイターの観戦記（けん裁定）"
+  },
+  {
+   "job": "nightlyPipeline",
+   "by": "23:30",
+   "since": null,
+   "okSkip": [],
+   "note": "Phase 3 で移す"
+  }
+ ]
+}

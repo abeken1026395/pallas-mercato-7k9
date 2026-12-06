@@ -1,0 +1,342 @@
+{
+ "note": "書き込みガードの型と閾値（2026-12-06 けん承認）。根拠はプロジェクトの claude/wfShikiichi.md。ここに無いファイルは REFUSE（型を決めてから足す）",
+ "rules": [
+  {
+   "path": "health/runs/2???????.jsonl",
+   "type": "A2",
+   "note": "実行の記録。追記だけ"
+  },
+  {
+   "path": "predictions/2???????.json",
+   "type": "A",
+   "note": "上書き31件の再発防止"
+  },
+  {
+   "path": "docs/data/kansenki/articles/*.json",
+   "type": "A",
+   "note": "既存の観戦記は上書きしない"
+  },
+  {
+   "path": "verify_log.csv",
+   "type": "A2"
+  },
+  {
+   "path": "m8VerifyLog.csv",
+   "type": "A2"
+  },
+  {
+   "path": "docs/data/liveWeatherHistory.csv",
+   "type": "A2"
+  },
+  {
+   "path": "predictions_gaps.csv",
+   "type": "A2"
+  },
+  {
+   "path": "docs/data/kakureF.json",
+   "type": "B",
+   "maxDropPct": 12,
+   "basis": "30日の最大の減り 6.0%（12/04）×2。3回連続の減りは別に見る"
+  },
+  {
+   "path": "data/racerSchedule.json",
+   "type": "B",
+   "maxDropPct": 9,
+   "basis": "4.36%（11/22）×2"
+  },
+  {
+   "path": "docs/data/inSurvival.json",
+   "type": "B",
+   "maxDropPct": 4,
+   "basis": "1.64%（61行中1行）×2 を切り上げ"
+  },
+  {
+   "path": "docs/data/motorUsage.json",
+   "type": "B",
+   "maxDropPct": 3,
+   "basis": "1.23%×2 を切り上げ"
+  },
+  {
+   "path": "docs/data/racerSchedule.json",
+   "type": "B",
+   "maxDropPct": 2,
+   "basis": "0.89%×2"
+  },
+  {
+   "path": "docs/motor/motors_all.csv",
+   "type": "B",
+   "maxDropPct": 2,
+   "basis": "0.90%×2"
+  },
+  {
+   "path": "docs/data/updates.json",
+   "type": "B",
+   "maxDropPct": 2,
+   "basis": "0.95%×2"
+  },
+  {
+   "path": "data/motorParts.json",
+   "type": "B",
+   "maxDropPct": 1,
+   "basis": "30日の最大の減り 0から0.3%。下限1%"
+  },
+  {
+   "path": "docs/data/motorKarte.json",
+   "type": "B",
+   "maxDropPct": 1,
+   "basis": "30日の最大の減り 0から0.3%。下限1%"
+  },
+  {
+   "path": "data/senshuCard/kExtra.csv",
+   "type": "B",
+   "maxDropPct": 1,
+   "basis": "30日の最大の減り 0から0.3%。下限1%"
+  },
+  {
+   "path": "docs/data/rankHistory.json",
+   "type": "B",
+   "maxDropPct": 1,
+   "basis": "30日の最大の減り 0から0.3%。下限1%"
+  },
+  {
+   "path": "docs/players/racerKimarite.csv",
+   "type": "B",
+   "maxDropPct": 1,
+   "basis": "30日の最大の減り 0から0.3%。下限1%"
+  },
+  {
+   "path": "data/wakuStats/base.csv",
+   "type": "B",
+   "maxDropPct": 1,
+   "basis": "30日の最大の減り 0から0.3%。下限1%"
+  },
+  {
+   "path": "docs/data/wakuStats.json",
+   "type": "B",
+   "maxDropPct": 1,
+   "basis": "30日の最大の減り 0から0.3%。下限1%"
+  },
+  {
+   "path": "docs/data/wakuST.json",
+   "type": "B",
+   "maxDropPct": 1,
+   "basis": "30日の最大の減り 0から0.3%。下限1%"
+  },
+  {
+   "path": "data/nigeSecond/base.csv",
+   "type": "B",
+   "maxDropPct": 1,
+   "basis": "30日の最大の減り 0から0.3%。下限1%"
+  },
+  {
+   "path": "docs/data/nigeSecond.json",
+   "type": "B",
+   "maxDropPct": 1,
+   "basis": "30日の最大の減り 0から0.3%。下限1%"
+  },
+  {
+   "path": "docs/data/tenjiStats.json",
+   "type": "B",
+   "maxDropPct": 1,
+   "basis": "30日の最大の減り 0から0.3%。下限1%"
+  },
+  {
+   "path": "data/tenjiStats/state.json",
+   "type": "B",
+   "maxDropPct": 1,
+   "basis": "30日の最大の減り 0から0.3%。下限1%"
+  },
+  {
+   "path": "docs/data/racerStartOrder.json",
+   "type": "B",
+   "maxDropPct": 1,
+   "basis": "30日の最大の減り 0から0.3%。下限1%"
+  },
+  {
+   "path": "docs/data/e30PlayerStats.json",
+   "type": "B",
+   "maxDropPct": 1,
+   "basis": "30日の最大の減り 0から0.3%。下限1%"
+  },
+  {
+   "path": "data/racerFormIndex.json",
+   "type": "B",
+   "maxDropPct": 1,
+   "basis": "30日の最大の減り 0から0.3%。下限1%"
+  },
+  {
+   "path": "docs/data/motorMaintenance.json",
+   "type": "B",
+   "maxDropPct": 1,
+   "basis": "30日の最大の減り 0から0.3%。下限1%"
+  },
+  {
+   "path": "docs/data/motorHistory.json",
+   "type": "B",
+   "maxDropPct": 1,
+   "basis": "30日の最大の減り 0から0.3%。下限1%"
+  },
+  {
+   "path": "docs/data/startLate.json",
+   "type": "B",
+   "maxDropPct": 1,
+   "basis": "30日の最大の減り 0から0.3%。下限1%"
+  },
+  {
+   "path": "docs/data/playerMonthly.json",
+   "type": "B",
+   "maxDropPct": 1,
+   "basis": "30日の最大の減り 0から0.3%。下限1%"
+  },
+  {
+   "path": "docs/data/racerInRate.json",
+   "type": "B",
+   "maxDropPct": 1,
+   "basis": "30日の最大の減り 0から0.3%。下限1%"
+  },
+  {
+   "path": "docs/data/courseLast10.json",
+   "type": "B",
+   "maxDropPct": 1,
+   "basis": "30日の最大の減り 0から0.3%。下限1%"
+  },
+  {
+   "path": "docs/data/maezuke.json",
+   "type": "B",
+   "maxDropPct": 1,
+   "basis": "30日の最大の減り 0から0.3%。下限1%"
+  },
+  {
+   "path": "data/kenshoVerify.json",
+   "type": "B",
+   "maxDropPct": 1,
+   "basis": "30日の最大の減り 0から0.3%。下限1%"
+  },
+  {
+   "path": "docs/ichimark/kotaeawase.json",
+   "type": "B",
+   "maxDropPct": 1,
+   "basis": "30日の最大の減り 0から0.3%。下限1%"
+  },
+  {
+   "path": "docs/payouts/champRace.json",
+   "type": "B",
+   "maxDropPct": 1,
+   "basis": "30日の最大の減り 0から0.3%。下限1%"
+  },
+  {
+   "path": "docs/payouts/summary.json",
+   "type": "B2",
+   "basis": "30日の全版で件数 60"
+  },
+  {
+   "path": "docs/payouts/trifectaTop.json",
+   "type": "B2",
+   "basis": "30日の全版で件数 24"
+  },
+  {
+   "path": "docs/payouts/boat1Second.json",
+   "type": "B2",
+   "basis": "30日の全版で件数 144"
+  },
+  {
+   "path": "docs/data/verify_summary.json",
+   "type": "B2",
+   "basis": "30日の全版で件数 44"
+  },
+  {
+   "path": "docs/data/e30Venues.json",
+   "type": "B2",
+   "basis": "30日の全版で件数 10"
+  },
+  {
+   "path": "docs/ichimark/maeIndex.json",
+   "type": "B2",
+   "basis": "30日の全版で件数 1"
+  },
+  {
+   "path": "results/2???????.json",
+   "type": "C",
+   "date": "開催日",
+   "records": "結果",
+   "keys": [
+    "場コード",
+    "レース"
+   ]
+  },
+  {
+   "path": "docs/results/data/2???????.json",
+   "type": "C",
+   "date": "開催日",
+   "records": "結果",
+   "keys": [
+    "場コード",
+    "レース"
+   ]
+  },
+  {
+   "path": "preview/2???????.json",
+   "type": "C",
+   "date": "開催日",
+   "records": "直前情報",
+   "keys": [
+    "場コード",
+    "レース"
+   ]
+  },
+  {
+   "path": "odds/2???????.json",
+   "type": "C",
+   "date": "開催日",
+   "records": "オッズ",
+   "keys": [
+    "場コード",
+    "レース"
+   ]
+  },
+  {
+   "path": "docs/results/odds/2???????.json",
+   "type": "C",
+   "date": "開催日",
+   "records": "オッズ",
+   "keys": [
+    "場コード",
+    "レース"
+   ]
+  },
+  {
+   "path": "docs/highlights/highlights.json",
+   "type": "C",
+   "date": "開催日",
+   "records": "レース",
+   "keys": [
+    "場コード",
+    "レース"
+   ]
+  },
+  {
+   "path": "docs/data/todayTop.json",
+   "type": "C",
+   "date": "開催日",
+   "records": "レース",
+   "keys": [
+    "場コード",
+    "レース"
+   ]
+  },
+  {
+   "path": "docs/data/liveWeather.json",
+   "type": "C",
+   "date": "開催日",
+   "records": "stadiums",
+   "keys": []
+  },
+  {
+   "path": "docs/data/tideToday.json",
+   "type": "C",
+   "date": "開催日",
+   "records": "stadiums",
+   "keys": []
+  }
+ ]
+}
