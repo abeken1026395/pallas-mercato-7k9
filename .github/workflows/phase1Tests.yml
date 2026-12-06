@@ -1,0 +1,31 @@
+# 安全装置の再現テスト（2026-12-06 Phase 1）
+# PR と手動起動で tests/phase1 を動かす。1本でも落ちたら赤。
+name: 安全装置の再現テスト
+
+on:
+  pull_request:
+    paths:
+      - "scripts/lib/**"
+      - "tests/phase1/**"
+      - ".github/workflows/phase1Tests.yml"
+      - ".github/workflows/watchdog.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: pytest を入れる
+        run: python -m pip install pytest==8.3.4
+      - name: 再現テスト
+        run: python -m pytest tests/phase1 -v
+      - name: 禁止パターンが増えていないこと
+        run: python scripts/lib/forbiddenScan.py --baseline scripts/lib/forbiddenBaseline.json

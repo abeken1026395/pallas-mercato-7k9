@@ -56,7 +56,23 @@
 - **公開物に買い目・確率・断定・内心推測を出すこと。** 判定・主役艇などの内部値を公開 `highlights.json` に入れること。
 - **認証情報・個人情報・非公開メモを追跡ファイルに書くこと**（このリポジトリは public）。
   サイト以外の事業の名前・中身、未公開の企画、内部の設計値も書かない。それらは Drive に書く（2026-11-23 けん裁定）。
+  例外：書き込みガードの閾値（`scripts/lib/guardRules.json`）は公開リポジトリに置いてよい。自分のデータが壊れるのを防ぐ値で、予想の設計値ではないため（2026-12-06 けん裁定）。
 - **データの推測での補完。** 取得できなかった日は欠けたまま。分からないことは「未確認事項」に、分からないまま書く。
+
+## 黙って壊れないための決まり（2026-12-06 けん裁定・Phase 1）
+- **実行の結果は OK・SKIP・FAIL の3つで記録する**（`scripts/lib/runRecord.py` → `health/runs/<YYYYMMDD>.jsonl`）。
+  OK は件数1以上のときだけ。「何もしなかった」は成功ではない。SKIP は理由が必須。
+  別ブランチ・作業ツリーの汚れ・締切での打ち切り・認証切れ・push の失敗は SKIP にせず FAIL。
+- **失敗を隠す書き方は使わない**：`continue-on-error: true`・`|| true`・`2>/dev/null` での握りつぶし・
+  `except: pass`・`-ErrorAction SilentlyContinue`・`set +e`・`git pull --rebase -X theirs`・0件でも `exit 0`。
+  `python scripts/lib/forbiddenScan.py --baseline scripts/lib/forbiddenBaseline.json` で新しく増えていないことを確かめる
+  （残りは Phase 3 で WF ごとに直す。一括置換はしない）。
+- **書く前に、取り直した最新の main と比べる**（`scripts/lib/safePush.py`・`writeGuard.py`・型と閾値は `guardRules.json`）。
+  checkout は `ref: main`。push が断られたら最新を取り直してやり直し、3回で FAIL。
+- **「次の便で再試行」は、次の便があることを確かめてから書く**（`scripts/lib/nextRun.py`）。最後の便で失敗したら FAIL にして通知する。
+- **起動前に Secret と認証を確かめる**（`scripts/lib/precheck.py`。値は出さない）。
+- **見張り役**（`.github/workflows/watchdog.yml`）は、期待リストの job に OK でないものが1つでもあれば自分を赤にする。
+- **承認の範囲から外れることは、やる前にけんに聞く**（2026-12-06 けん指示）。承認文に無い設定・動きを先に入れない。
 
 ---
 
@@ -112,6 +128,7 @@
 6. 報告に、通した項目と結果、見つけて直した不具合、未確認（実機など）を書く
 
 ### 報告の作法
+- **報告は全文を日本語（標準語）で書く**（2026-12-06 けん裁定）。英語の見出し・英語の文に戻さない。
 - **すべての報告の冒頭に、次のヘッダを必ず書く。** 値はすべて実測で、
   **報告を書く直前に `git fetch origin` を実行してから取る**（→ (10-b)）。
 

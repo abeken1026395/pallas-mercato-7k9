@@ -1,0 +1,43 @@
+# 見張り役（2026-12-06 Phase 1）
+# health/runs の記録を期待リスト（scripts/lib/expectedJobs.json）と突き合わせ、OK でない job が1つでもあればこのジョブを赤にする。
+# 赤は Actions の失敗メールでけんに届く（Issue のメールは届かないので使わない）。
+# 手動で test_fail を入れて起動すると、わざと赤になる（失敗メールが届くかの確認用）。
+name: 見張り役（OK でない job があれば失敗）
+
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+    inputs:
+      test_fail:
+        description: "わざと失敗させる（失敗メールの確認用）"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: watchdog
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 記録と期待リストの突き合わせ
+        env:
+          TEST_FAIL: ${{ inputs.test_fail && '1' || '' }}
+        run: |
+          if [ "$TEST_FAIL" = "1" ]; then
+            python scripts/lib/watchdog.py --test-fail
+          else
+            python scripts/lib/watchdog.py
+          fi
