@@ -24,8 +24,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import writeGuard  # noqa: E402
 
 
+GIT = os.environ.get("DZ_GIT", "git")  # タスクスケジューラでは PATH に git が無いことがあるので、絶対パスを渡せるようにする
+
+
 def git(args, cwd, check=True):
-    p = subprocess.run(["git"] + args, cwd=cwd, capture_output=True)
+    p = subprocess.run([GIT] + args, cwd=cwd, capture_output=True)
     out = p.stdout.decode("utf-8", "replace") + p.stderr.decode("utf-8", "replace")
     if check and p.returncode != 0:
         raise RuntimeError("git %s が失敗: %s" % (" ".join(args), out[-300:]))

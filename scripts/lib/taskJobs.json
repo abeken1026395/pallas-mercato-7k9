@@ -1,0 +1,102 @@
+{
+ "note": "タスク専用 clone で動かす job の定め（2026-12-06 Phase 2）。schedule はタスクの起動時刻（JST）。後の便があれば失敗は次の便で取り直す",
+ "common": {
+  "paths": {
+   "BDIR": "C:\\Users\\USER\\bfiles"
+  },
+  "logDir": "C:\\Users\\USER\\boatraceTaskLogs",
+  "lockFile": "C:\\Users\\USER\\boatraceTask1.lock",
+  "lockWaitMin": 90,
+  "gitEnv": {
+   "DZ_GIT": "C:\\Program Files\\Git\\cmd\\git.exe",
+   "GIT_AUTHOR_NAME": "ipanel8578",
+   "GIT_AUTHOR_EMAIL": "ipanel8578@gmail.com",
+   "GIT_COMMITTER_NAME": "ipanel8578",
+   "GIT_COMMITTER_EMAIL": "ipanel8578@gmail.com"
+  }
+ },
+ "jobs": {
+  "senshuCardKWeekly": {
+   "note": "選手カード：Kファイルの新しい日を kExtra.csv に足す（週1回・月曜）",
+   "schedule": [
+    "06:40",
+    "09:40"
+   ],
+   "lookbackDays": 21,
+   "steps": [
+    {
+     "cmd": [
+      "{PY}",
+      "scripts/fetchKfiles.py"
+     ],
+     "env": {
+      "START": "{START}",
+      "END": "{END}"
+     },
+     "partialOk": true,
+     "timeoutMin": 40
+    },
+    {
+     "cmd": [
+      "{PY}",
+      "scripts/senshuCard/kExtraUpdate.py"
+     ],
+     "timeoutMin": 20
+    }
+   ],
+   "outputs": [
+    {
+     "path": "data/senshuCard/kExtra.csv",
+     "fromRepo": true
+    }
+   ],
+   "noChangeReason": "新しい日なし",
+   "message": "auto: 選手カード Kファイルの追記 (data/senshuCard/kExtra.csv)"
+  },
+  "dailyBfiles": {
+   "note": "Bファイル（番組表）から級別の履歴を作り直し、選手データが変わった日だけ rankHistory.json を書く（手順の作業フォルダは、元の dailyBfiles.ps1 と同じく clone の直下）",
+   "schedule": [
+    "06:40",
+    "09:40"
+   ],
+   "steps": [
+    {
+     "cmd": [
+      "{PY}",
+      "{BDIR}\\fetchBDaily.py"
+     ],
+     "cwd": "{REPO}",
+     "partialOk": true,
+     "timeoutMin": 30
+    },
+    {
+     "cmd": [
+      "{PY}",
+      "{BDIR}\\parseBfiles.py"
+     ],
+     "cwd": "{REPO}",
+     "timeoutMin": 30
+    },
+    {
+     "cmd": [
+      "{PY}",
+      "{BDIR}\\buildRankHistoryDaily.py",
+      "{STAGE}\\docs\\data\\rankHistory.json"
+     ],
+     "cwd": "{REPO}",
+     "timeoutMin": 30
+    }
+   ],
+   "outputs": [
+    {
+     "path": "docs/data/rankHistory.json",
+     "ignoreKeys": [
+      "生成"
+     ]
+    }
+   ],
+   "noChangeReason": "選手データ変更なし",
+   "message": "auto: daily B更新 (docs/data/rankHistory.json)"
+  }
+ }
+}
