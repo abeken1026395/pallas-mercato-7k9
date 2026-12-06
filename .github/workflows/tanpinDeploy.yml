@@ -1,0 +1,150 @@
+# 単独ページの自動公開（2026-12-07 けん指示「HTMLファイル置いたら終わるところまで作れ」）
+#
+# tanpin/ に HTML を置く（GitHub の画面から Upload files）と、データ攻めとは別の Cloudflare Pages
+# プロジェクトに tanpin/ の中身をそのまま配る。データ攻めの配信（deployCloudflare.yml）とは別物で、
+# 関門・海外拒否・利用規約のリンク・住所の書き換えは入らない。置いたファイルは1文字も変えない。
+#
+# 配信先の名前はリポジトリに書かない。アカウントIDから毎回同じ名前を作り、ログでは伏せる。
+# Secrets はデータ攻めの配信と同じもの（CLOUDFLARE_API_TOKEN・CLOUDFLARE_ACCOUNT_ID）を使う。
+name: 単独ページの自動公開（tanpin）
+
+on:
+  push:
+    paths:
+      - "tanpin/**"
+      - "!tanpin/**/*.md"
+  workflow_dispatch: {}
+
+# 置くたびに最新の1本だけ配れば足りる（tanpin/ の中身を丸ごと配るので、古い待ちは捨ててよい）
+concurrency:
+  group: tanpinDeploy
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    # 持ち主の push だけで動かす
+    if: github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: 起動前の確認（Secret・置いたファイル）
+        id: pre
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Secrets に CLOUDFLARE_API_TOKEN が無い"; exit 1; }
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "::error::Secrets に CLOUDFLARE_ACCOUNT_ID が無い"; exit 1; }
+          python3 - <<'PY'
+          import hashlib, os, pathlib, re, shutil
+          src = pathlib.Path("tanpin")
+          out = pathlib.Path("/tmp/tanpin")
+          if out.exists():
+              shutil.rmtree(out)
+          out.mkdir()
+          ok_name = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
+          bad, pages, n = [], [], 0
+          for p in sorted(src.rglob("*")):
+              if not p.is_file() or p.suffix == ".md":
+                  continue
+              rel = p.relative_to(src)
+              if not all(ok_name.match(part) for part in rel.parts):
+                  bad.append(f"{rel}：名前は英数字と . _ - だけにする")
+                  continue
+              size = p.stat().st_size
+              if size == 0:
+                  bad.append(f"{rel}：空のファイル")
+                  continue
+              if size > 25 * 1024 * 1024:
+                  bad.append(f"{rel}：25MB を超えている（Cloudflare Pages の上限）")
+                  continue
+              dst = out / rel
+              dst.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copyfile(p, dst)
+              n += 1
+              if p.suffix.lower() == ".html":
+                  pages.append(rel.as_posix())
+          for b in bad:
+              print("::error::" + b)
+          if bad:
+              raise SystemExit(1)
+          if not pages:
+              raise SystemExit("::error::tanpin/ に HTML が1つも無い")
+          name = "pg-" + hashlib.sha256((os.environ["CLOUDFLARE_ACCOUNT_ID"] + ":tanpin").encode()).hexdigest()[:12]
+          print("::add-mask::" + name)
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+              f.write(f"project={name}\ncount={n}\npages={' '.join(pages)}\n")
+          print(f"配るファイル {n} 件（HTML {len(pages)} 件）: {' '.join(pages)}")
+          PY
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: 配信先のプロジェクトが無ければ作る
+        env:
+          PROJECT: ${{ steps.pre.outputs.project }}
+        run: |
+          echo "::add-mask::$PROJECT"
+          LIST=$(npx -y wrangler@3 pages project list)
+          if echo "$LIST" | grep -qw "$PROJECT"; then
+            echo "既存のプロジェクトを使う"
+          else
+            npx -y wrangler@3 pages project create "$PROJECT" --production-branch=main
+          fi
+
+      - name: tanpin/ の中身を配る
+        env:
+          PROJECT: ${{ steps.pre.outputs.project }}
+        run: |
+          echo "::add-mask::$PROJECT"
+          npx -y wrangler@3 pages deploy /tmp/tanpin --project-name="$PROJECT" --branch=main --commit-dirty=true
+
+      - name: 配信先で全ページが開けるか確かめる
+        env:
+          PROJECT: ${{ steps.pre.outputs.project }}
+          PAGES: ${{ steps.pre.outputs.pages }}
+        run: |
+          echo "::add-mask::$PROJECT"
+          HOST=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$PROJECT" \
+            | python3 -c "import json,sys; print(json.load(sys.stdin)['result']['subdomain'])")
+          test -n "$HOST" || { echo "::error::配信先の住所が取れない"; exit 1; }
+          echo "::add-mask::$HOST"
+          FAILS=0
+          for P in $PAGES; do
+            CODE=000
+            for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+              CODE=$(curl -sL -o /tmp/got -w "%{http_code}" "https://$HOST/$P")
+              if [ "$CODE" = "200" ] && cmp -s /tmp/got "/tmp/tanpin/$P"; then break; fi
+              sleep 10
+            done
+            if [ "$CODE" = "200" ] && cmp -s /tmp/got "/tmp/tanpin/$P"; then
+              echo "OK $P（置いたファイルと1バイトも違わない）"
+            else
+              echo "::error::$P が開けない、または中身が違う（$CODE）"
+              FAILS=$((FAILS + 1))
+            fi
+          done
+          [ "$FAILS" = "0" ] || exit 1
+
+      - name: 記録を書くための git の名前
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+
+      - name: 実行の記録（成功）
+        if: success()
+        run: python3 scripts/lib/runRecord.py --job tanpinDeploy --status OK --count "${{ steps.pre.outputs.count }}" --push
+
+      - name: 実行の記録（失敗）
+        if: failure()
+        run: python3 scripts/lib/runRecord.py --job tanpinDeploy --status FAIL --reason "単独ページの配信に失敗（ログを見る）" --push
