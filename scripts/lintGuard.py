@@ -66,6 +66,7 @@ GUARD = [
     "docs/kensho/tenji/index.html",
     "docs/kensho/buhin/index.html",
     "docs/kensho/sg/index.html",  # 検証12（2026-11-09 実験場から本番へ）
+    "docs/kensho/slit/index.html",  # 検証14（2026-12-07 本番へ）
     "docs/next/kenshoSg/index.html",  # 実験場：検証12（SGの1号艇）。guard.js を読み込む（2026-10-30）
     "docs/motor-maintenance/index.html",
     "docs/next/courseLast10Preview.html",
