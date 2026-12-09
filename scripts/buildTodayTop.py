@@ -14,6 +14,7 @@ buildTodayTop.py
 トップは約890KBの highlights.json を読まず、このファイル（20KB前後）だけを読む。
 予想・確率・判定は入れない。事実（開催・格・企画名・女子の人数・1号艇のイン1着率と走数）だけを入れる。
 1号艇のイン1着率と走数は highlights.json の艇の inWinRate・inN をそのまま写す（どちらかが無いレースは入れない）。
+1号艇の級別（A1/A2/B1/B2）も highlights.json の艇の 級別 をそのまま写す（それ以外の値は入れない・2026-12-10）。
 機番は1号艇から6号艇の順の6つ（無い枠は null・6つとも無いレースは入れない）。トップの「フォロー中の今日」で推しモーターの出るレースを探すのに使う（2026-11-10）。
 入力が欠けても落とさない。highlights.json が無いときだけ何も書かずに終わる。
 """
@@ -80,6 +81,8 @@ def main():
         })
         if b1 and b1.get("inWinRate") is not None and b1.get("inN"):
             races[-1]["1号艇"] = {"氏名": b1.get("氏名") or "", "inWinRate": b1.get("inWinRate"), "inN": b1.get("inN")}
+            if b1.get("級別") in ("A1", "A2", "B1", "B2"):
+                races[-1]["1号艇"]["級別"] = b1.get("級別")
         kiban = [kiban_of(boats, w) for w in range(1, 7)]
         if any(k is not None for k in kiban):
             races[-1]["機番"] = kiban
