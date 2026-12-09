@@ -67,7 +67,7 @@
   --c-warn-bg:#2a0f0c;
   --g-sg:#c13838;--g-lady:#f4c2d0;--g-lady-tx:#3a1020;
   --tabbar:58px;
-  --wk1:#f4f4f4;--wk2:#111111;--wk3:#e2313a;--wk4:#2b6fdc;--wk5:#f2d02e;--wk6:#2fa04f;
+  --wk1:#f4f4f4;--wk2:#111111;--wk3:#d82a33;--wk4:#2b6fdc;--wk5:#f2d02e;--wk6:#22843d;
   /* 書体：題字・数字・本文の3つ。役割を混ぜない */
   --f-disp:"Dela Gothic One",sans-serif;
   --f-num:"Bebas Neue","Barlow Condensed",sans-serif;
@@ -192,7 +192,7 @@ html.am .sub{display:none}
 .nx-amg b{color:var(--c-text);font-weight:700}
 .nx-amg .ic{width:14px;height:14px}
 /* 直近の結果（results/data/当日.json の確定分をそのまま。締切の遅い順） */
-.rz{display:flex;background:var(--c-board);border-top:var(--s1) solid var(--c-ink);border-bottom:1px solid var(--c-rule)}
+.rz{display:flex;margin-top:var(--s4);background:var(--c-board);border-top:1px solid var(--c-rule);border-bottom:1px solid var(--c-rule)}
 .rz-h{flex:none;display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:var(--hit);padding:var(--s1) var(--s2) var(--s1) var(--gut);border-right:1px solid var(--c-rule);font-size:var(--t-xs);font-weight:700;color:var(--c-text-2)}
 .rz-h small{font-size:var(--t-xs);font-weight:400;color:var(--c-text-3)}
 .rz-all{justify-content:center;color:var(--c-text-2);font-weight:700}
@@ -374,6 +374,7 @@ body .ugChk svg{stroke:var(--c-text)}
 .ans-f{margin-top:var(--s3);font-size:var(--t-xs);line-height:1.6;color:var(--c-text-3)}
 .ntl{display:flex;align-items:center;gap:var(--s2);min-height:48px;margin-top:var(--s3);padding:0 var(--s3);box-shadow:inset 0 0 0 1px var(--c-rule-2);font-size:var(--t-sm);font-weight:700;color:var(--c-text)}
 .ntl i{display:none}
+.promo .ntl{margin:0;padding:0 var(--gut);box-shadow:none;border-bottom:1px solid var(--c-rule);color:var(--c-text-2)}
 .ans-d{margin-top:var(--s2);box-shadow:inset 0 0 0 1px var(--c-rule)}
 .ans-d summary{padding:0 var(--s3)}
 .ans-b{padding:var(--s1) var(--s3) var(--s3);font-size:var(--t-sm);line-height:1.6;color:var(--c-text-2)}
@@ -518,7 +519,6 @@ a[href]:active,button:not(:disabled):active,summary:active{opacity:.7;transition
 <h1 class="vh">データ攻め　今日の開催と締切</h1>
 <a class="nx" id="nx" href="./racers/"><span class="nx-top">次の締切</span><span class="nx-v">&nbsp;</span><div class="nx-row"><span class="nx-r">&nbsp;</span></div></a>
 <div class="nx3 ugBoard" id="nx3" hidden></div>
-<div class="rz ugBoard" id="rz" role="region" aria-label="直近の結果" hidden></div>
 <p class="cxl" id="cxL" hidden></p>
 <section class="fol" id="kbTop" hidden aria-label="保存した買い目">
   <h2 class="sh">保存した買い目<a href="./note/#bets">一覧</a></h2>
@@ -607,6 +607,7 @@ window.dzFold=function(rows,key){
   <script>/* 前回この幅で描いた開催一覧の高さを先に空けておく（同じ日の再訪ではほぼ同じ高さ・2026-11-10）。保存は描画のあと */(function(){try{var v=JSON.parse(localStorage.getItem("topGridH")||"null"),d=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);if(v&&v.d===d&&v.w===document.documentElement.clientWidth&&v.h>=100&&v.h<=1600)document.getElementById("grid").style.minHeight=v.h+"px";}catch(e){}})();</script>
   <p class="offl" id="offL" hidden></p>
   <div class="list ugBoard" id="list"></div>
+  <div class="rz ugBoard" id="rz" role="region" aria-label="直近の結果" hidden></div>
   <div class="lg" id="lg">
     <span><i></i>発売中</span>
     <span><svg class="ic nt" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>ナイター</span>
@@ -669,7 +670,6 @@ window.dzFold=function(rows,key){
       <div class="bars" aria-hidden="true"><div class="bar me"><i id="barKata" style="width:0"></i></div><div class="bar base"><i id="barKataB" style="width:0"></i></div></div></div>
   </div>
   <p class="ans-f num">棒は上が見立て、下がいつも（全レース）。毎朝の見立てを夜に答え合わせ。<span id="v-total">—</span>レース<span id="v-asof"></span>。有料noteとは仕組みも集計も別です。</p>
-  <a class="ntl" href="https://note.com/abeken2000" target="_blank" rel="noopener">買い目は有料noteで（この答え合わせとは別の仕組み）<i aria-hidden="true">›</i></a>
   <details class="ans-d"><summary>前日の結果と、数え方</summary><div class="ans-b">
     <div class="day" id="dayBox"><b class="num" id="dDate">—</b> の答え合わせ（<span class="num" id="dN">—</span>レース）<br>「荒れる」と見た <b class="num" id="dHn">—</b> 本のうち <b class="num" id="dHh">—</b> 本が荒れた／「堅め」と見た <b class="num" id="dKn">—</b> 本のうち <b class="num" id="dKh">—</b> 本が堅く決着<br><span id="dNote"></span></div>
     <h3>荒れる ＝ 3連単の払戻 5,000円以上</h3>
@@ -700,6 +700,7 @@ window.dzFold=function(rows,key){
 <a class="yto" href="./in/top/youtube-obi/" target="_blank" rel="noopener"><span class="yto-av" aria-hidden="true"><img src="./assets/youtubeIcon.jpg" width="44" height="44" alt=""><span class="yto-ic"><svg viewBox="0 0 14 14"><path d="M3 1.5v11l9.5-5.5z"/></svg></span></span><span class="yto-b"><span class="yto-l" id="ytoL">YouTube　新チャンネル開設</span><span class="yto-t">あべけんいち</span><span class="yto-s" id="ytoS" hidden></span></span><span class="yto-go" id="ytoG"><span class="ytoW">チャンネル</span>登録</span></a>
 <script>/* YouTube 2本目の告知（2026-12-04 けん「アルゴリズムがあるからチャンネルへの誘導にしたい」）。動画ではなくチャンネルへつなぐ。12/4 18:00 から 12/11 0:00（日本時間）まで、上の1行と下の帯の文面を変える。期限を過ぎたら上の1行は出さず、帯は元の「新チャンネル開設」に戻る */(function(){var n=Date.now();if(n<Date.UTC(2026,11,4,9)||n>=Date.UTC(2026,11,10,15))return;var l=document.getElementById("ytoL"),s=document.getElementById("ytoS");if(l)l.textContent="YouTube　新しい動画を公開";if(s){s.textContent="初心者でも迷わない3連単の買い方";s.hidden=false;}})();</script>
 <div class="sns"><span class="sns-t">公式SNSをはじめました <i class="sns-new">NEW</i></span><div class="sns-row"><a class="sns-a sns-x" href="./in/top/sns-x/" target="_blank" rel="noopener"><b>X</b><small>@abekennichi123</small></a><a class="sns-a sns-ig" href="./in/top/sns-ig/" target="_blank" rel="noopener"><b>Instagram</b><small>@abekenichi456</small></a></div></div>
+<a class="ntl" href="https://note.com/abeken2000" target="_blank" rel="noopener">買い目は有料note（このサイトとは別の仕組み）</a>
 </div>
 <nav class="smap" aria-label="サイトの地図">
   <form class="smap-q" role="search" action="./players/"><input type="search" name="toban" placeholder="選手名・登番で探す" aria-label="選手名・登番で探す" enterkeyhint="search" autocomplete="off"><button type="submit">探す</button></form>
