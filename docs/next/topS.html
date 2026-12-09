@@ -25,7 +25,7 @@
 <meta name="twitter:image:alt" content="データ攻めのロゴ（競艇のボートと選手）、DATA ZEME の文字、枠番の6色の帯">
 <link rel="manifest" href="./manifest.json?v=2">
 <link rel="apple-touch-icon" href="./icon180.png">
-<meta name="theme-color" content="#15191f">
+<meta name="theme-color" content="#070b14">
 <link rel="icon" href="./favicon.ico" sizes="any">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -45,616 +45,412 @@
      ・分母つきの実測は格子に入れず、締切順の行と今日の注目のカードに出す（1号艇のイン1着率と走数。highlights.json の値をそのまま）
      データは todayTop.json・gradeSchedule.json・highlights.json（締切順か注目を描くときだけ読む）。買い目・確率は扱わない。 -->
 <style>
-:root{--t-bg-deep:#101318;--t-bg:#15191f;--t-surface:#1e242c;--t-surface-2:#28303a;--t-line-strong:#46505c;--t-mute-2:#7a848f;--t-mute:#a2abb5;--t-dim:#b9c0c8;--t-text-soft:#dfe3e7;--t-text:#f5f6f7;--t-badge:#4a5563;--accent:#ff8a1f;--accent-2:#ffd23f}
-
-:root{--bg:var(--t-bg);--bar:var(--t-bg);--cell:var(--t-surface);--line:rgba(255,255,255,.09);--tx:var(--t-text);--dim:var(--t-dim);--mute:var(--t-mute);--gold:var(--accent);--blue:var(--accent-2)}
+/* =====================================================================
+   データ攻め デザインの決まり DZ-1（2026-12-10）
+   ・この画面の見た目は、下の決まりの値だけで書く。直書きの数字・色を足さない
+   ・大胆にするのは「24場の電光掲示板」1か所だけ。ほかは静かに
+   ===================================================================== */
+:root{
+  /* 色の役割（6＋枠番6＋格） */
+  --c-ink:#070b14;      /* ページの地 */
+  --c-board:#03050a;    /* 盤面：データの帯（端から端まで） */
+  --c-panel:#0d1422;    /* 札・シート */
+  --c-panel-2:#16203a;  /* 押した・選んだ */
+  --c-rule:rgba(255,255,255,.10);  /* 行の区切り */
+  --c-rule-2:#3a4763;   /* 枠線の札・入力欄 */
+  --c-text:#f4f6fa;     /* 文字 */
+  --c-text-2:#b4bfcf;   /* 添え（盤面でも 9:1） */
+  --c-text-3:#8b99b0;   /* 注記（札の上でも 5:1） */
+  --c-led:#ffb21a;      /* 合図：締切5分以内・選んだタブ・主ボタン。ほかに使わない */
+  --c-ok:#5cc8b0;       /* 堅め */
+  --c-warn:#ffb4a3;     /* 中止 */
+  --c-warn-bg:#2a0f0c;
+  --g-sg:#c13838;--g-lady:#f4c2d0;--g-lady-tx:#3a1020;
+  --tabbar:58px;
+  --wk1:#f4f4f4;--wk2:#111111;--wk3:#e2313a;--wk4:#2b6fdc;--wk5:#f2d02e;--wk6:#2fa04f;
+  /* 書体：題字・数字・本文の3つ。役割を混ぜない */
+  --f-disp:"Dela Gothic One",sans-serif;
+  --f-num:"Bebas Neue","Barlow Condensed",sans-serif;
+  --f-body:-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",Meiryo,sans-serif;
+  /* 文字の段階（これ以外の大きさは使わない） */
+  --t-xs:12px;--t-sm:14px;--t-md:16px;--t-lg:20px;--t-xl:24px;--t-2xl:32px;--t-3xl:44px;
+  /* 余白の段階（4の倍数） */
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;
+  --gut:16px;           /* 画面の左右 */
+  --hit:44px;           /* 押せる所の最小 */
+  /* 動き */
+  --ease-out:cubic-bezier(0.23,1,0.32,1);--ease-in-out:cubic-bezier(0.77,0,0.175,1);--ease-drawer:cubic-bezier(0.32,0.72,0,1);
+  --d-fast:140ms;--d-base:240ms;--d-slow:320ms;--d-sheet:480ms;
+  /* 古い部品が読む名前（中身は上の役割へつなぐだけ） */
+  --tx:var(--c-text);--dim:var(--c-text-2);--mute:var(--c-text-3);--line:var(--c-rule);--cell:var(--c-panel);--bg:var(--c-ink);--bar:var(--c-ink);--gold:var(--c-led);--blue:var(--c-text);
+  --accent:var(--c-led);--accent-2:var(--c-ok);--led:var(--c-led);--led-soft:var(--c-text-2);
+  --t-text:var(--c-text);--t-text-soft:var(--c-text-2);--t-dim:var(--c-text-2);--t-mute:var(--c-text-3);--t-mute-2:var(--c-text-3);
+  --t-line-strong:var(--c-rule-2);--t-surface:var(--c-panel);--t-surface-2:var(--c-panel-2);--t-bg:var(--c-ink);--t-bg-deep:var(--c-board);--board:var(--c-board);--hot:var(--c-led);
+  color-scheme:dark;
+}
+/* ---------- 土台 ---------- */
 *,*::before,*::after{box-sizing:border-box;border-radius:0}
-html{background:var(--bg)}
-body{margin:0;color:var(--tx);font-family:"Zen Kaku Gothic New",-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",Meiryo,sans-serif;-webkit-text-size-adjust:100%;padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+html{background:var(--c-ink);scroll-padding-bottom:72px}
+body{margin:0;color:var(--c-text);background:var(--c-ink);font:400 var(--t-md)/1.6 var(--f-body);-webkit-text-size-adjust:100%;padding-bottom:calc(var(--tabbar) + var(--s2) + env(safe-area-inset-bottom))}
 a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit}
-.num{font-family:"Barlow Condensed",-apple-system,sans-serif;font-variant-numeric:tabular-nums}
-
-/* 上部バー：ロゴと検索だけ（高さ52） */
-header.bar{position:sticky;top:0;z-index:30;height:68px;background:var(--bar);border-bottom:1px solid var(--line)}
-.bar-in{max-width:600px;height:64px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:0 16px}
-.brand{display:flex;align-items:center;gap:11px}
-.brand svg{height:40px;width:auto;flex:none;display:block}
-.brand .wm{display:flex;flex-direction:column;gap:5px}
-.brand b{font:400 25px/1 "Dela Gothic One",sans-serif;letter-spacing:.04em;white-space:nowrap}
-.brand i{font:400 11px/1 "Dela Gothic One",sans-serif;font-style:normal;letter-spacing:.42em;color:var(--dim);white-space:nowrap}
-.bar .sp{flex:1}
-/* 枠番6色の線：上部バーの下端に固定 */
-.waku{display:flex;height:4px}.waku i{flex:1}.waku i:nth-child(1){background:#f4f4f4}.waku i:nth-child(2){background:#000;box-shadow:inset 0 0 0 1px var(--t-line-strong)}.waku i:nth-child(3){background:#e2313a}.waku i:nth-child(4){background:#2b6fdc}.waku i:nth-child(5){background:#f2d02e}.waku i:nth-child(6){background:#2fa04f}
-/* 日付と決め台詞の帯 */
-.cap{background:var(--t-bg);border-bottom:1px solid var(--line)}
-.cap-in{max-width:600px;margin:0 auto;padding:7px 16px;display:flex;align-items:baseline;gap:12px}
-.cap .dt{font-size:14px;font-weight:700;color:var(--tx);white-space:nowrap;letter-spacing:.02em}
-.cap .tg{margin-left:auto;font-size:12px;color:var(--t-text-soft);white-space:nowrap;letter-spacing:.04em}
-.bar .sr{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin-right:-10px;padding:0;border:0;background:none;cursor:pointer}
-.bar .sr svg{width:22px;height:22px;stroke:var(--t-text-soft);fill:none;stroke-width:1.6;stroke-linecap:round}
-
-.wrap{max-width:600px;margin:0 auto;padding:0 12px 24px}
-
-/* 今日の注目 */
-.hl{margin:24px -12px 0;padding:14px 0 14px 12px;background:var(--t-surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
-.hl-h{display:flex;align-items:baseline;gap:8px;margin:0 0 10px;font-size:16px;font-weight:800;letter-spacing:.06em}
-.hl-h span{font-size:14px;font-weight:500;color:var(--dim);letter-spacing:0}
-.hl-r{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;padding-right:12px}
-.hl-r::-webkit-scrollbar{display:none}
-.hc{flex:none;scroll-snap-align:start;display:flex;flex-direction:column;gap:6px;width:280px;padding:12px 14px;background:var(--cell);border:1px solid var(--line)}
-.hc .t{display:flex;align-items:center;gap:8px}
-.hc .v{font-size:20px;font-weight:800;letter-spacing:.05em}
-.hc .k{font-size:14px;line-height:1.3;color:var(--dim)}
-.hc .w{display:flex;align-items:baseline;gap:8px;font-size:14px;color:var(--dim)}
-.hc .w b{font-size:20px;font-weight:600;color:var(--tx)}
-.hc .w .fn{font-size:12px;font-weight:700;color:var(--tx);border:1px solid var(--tx);padding:0 6px;line-height:18px}
-.hc .d{padding-top:6px;border-top:1px solid var(--line);font-size:14px;color:var(--dim)}
-.hc .d b{color:var(--tx);font-weight:700}
-.hc.end{opacity:.55}
-
-/* 切り替え */
-.seg{display:flex;margin:12px 0 0;border-bottom:1px solid var(--line)}
-.seg button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:46px;background:none;border:0;border-bottom:2px solid transparent;color:var(--dim);font-size:16px;font-weight:700;letter-spacing:.04em;cursor:pointer}
-.seg button.on{color:var(--t-bg);background:var(--t-text);border-bottom-color:var(--t-text)} /* 選んでいる札はどのページも白地に紺（2026-11-09） */
-.seg svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.sub{display:flex;justify-content:space-between;align-items:baseline;margin:10px 2px;font-size:14px;color:var(--dim)}
-.sub b{color:var(--tx);font-size:20px;margin-right:2px}
-
-/* 24場の格子（公式の並び） */
-.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
-.grid.wait{min-height:440px} /* 1画面目に上げたので、届くまで4段ぶんの高さを空けておく。描画か失敗で wait を外す（2026-11-10） */
-@media (max-width:359px){.grid.wait{min-height:580px}}
-.grid.wait~.offl[hidden]{display:block;min-height:3.4em} /* 休みの場の行（たいてい2行）も届くまで空けておく */
-.sub{min-height:24px} /* 場数の太字が入っても高さが変わらない */
-@media (max-width:359px){.c{padding:6px 4px 6px 6px}.c .vn{font-size:16px;padding-right:10px}.c .ft b{display:block;margin:0}.cap .tg{white-space:normal;text-align:right;line-height:1.4}} /* 320px幅で横にはみ出さない（2026-11-10） */
-.c{position:relative;display:flex;flex-direction:column;min-height:74px;padding:6px 5px 6px 8px;background:var(--cell);border:1px solid var(--line)}
-.c.live{box-shadow:inset 3px 0 0 var(--blue)}
-.c.done{opacity:.55}
-.c .ft.cx{align-self:flex-start;padding:0 6px;border:1px solid var(--t-mute);color:var(--tx);font-weight:700;line-height:22px} /* 中止（chushiToday.json）。出走表と同じ、色を増やさない枠付き文字（2026-11-18） */
-.hc .w .cxw{font-size:14px;font-weight:700;color:var(--tx);border:1px solid var(--t-mute);padding:0 6px;line-height:18px}
-.c .vn{position:relative;display:block;padding-right:14px;font-size:20px;font-weight:800;line-height:1.3;white-space:nowrap}
-.c .vn .ics{position:absolute;right:-2px;top:-3px;display:flex;flex-direction:column}
-.c .vn .ics .ic{width:13px;height:13px}
-.c .md{display:flex;flex-wrap:wrap;align-items:center;gap:3px 5px;margin-top:4px}
-.c .dy{flex:none;font-size:14px;color:var(--dim);white-space:nowrap}
-.c .ft{margin-top:auto;padding-top:4px;font-size:14px;color:var(--dim)}
-.c .ft b{font-size:16px;font-weight:700;color:var(--tx);margin-right:4px}
-.c .ft.end{font-size:14px}
-.c.off{min-height:44px;padding:0;align-items:center;justify-content:center;background:none;border:1px solid rgba(255,255,255,.05);font-size:16px;font-weight:500;color:var(--mute);letter-spacing:.06em}
-a.c:active{background:var(--t-surface-2)}
-/* 改行の位置（2026-11-09）：見出しは行をそろえ、本文は最後の行に1、2文字だけ残らないように（トップは札や枠には付けない。書体が届いたときに高さが変わって画面がずれるため） */
-h2,h3{text-wrap:balance}p,li,dd{text-wrap:pretty}
-/* 押したときの反応（ほかのページと同じ。2026-11-09）：触れたら少し薄くする。0.05秒待つのでスクロールではちらつかない */
-a[href]:active,button:not(:disabled):active,summary:active,[role=button]:active,[role=tab]:active,label[for]:active{opacity:.6;transition:opacity 0s linear .05s}
-.offl{margin:8px 2px 0;font-size:14px;line-height:1.7;color:var(--mute)}
-.offl[hidden]{display:none}
-.gr{display:inline-block;flex:none;white-space:nowrap;padding:0 5px;font:700 12px/18px -apple-system,sans-serif;letter-spacing:.02em;color:#fff;background:var(--t-badge)}
-.gr.g1{background:#d9782a;color:#16110a}.gr.lf{background:#f4c2d0;color:#3a1020}.gr.sg{background:#c13838}.gr.g2{background:#7a52c2}.gr.g3{background:#2c69c9}
-.ic{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.ic.nt{color:#cdbdff}.ic.mn{color:var(--accent)}.ic.lf{color:#ff9ab6}
-.lg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:12px 2px 0;font-size:14px;color:var(--dim)}
-.lg span{display:inline-flex;align-items:center;gap:5px}
-.lg i{display:inline-block;width:3px;height:14px;background:var(--blue)}
-
-/* 締切順 */
-.grid.off{display:none}
-.list{display:none}
-.list.on{display:block}
-.row{display:grid;grid-template-columns:58px 1fr auto;column-gap:10px;row-gap:3px;align-items:baseline;padding:11px 4px;border-bottom:1px solid var(--line)}
-.row .tm{grid-row:1/3;align-self:center;font-size:20px;font-weight:600}
-.row .vv{font-size:16px;font-weight:800;letter-spacing:.04em}
-.row .vv .num{font-size:20px;font-weight:700;margin-left:6px}
-.row .kk{font-size:14px;color:var(--dim);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}
-.row .dd{grid-column:2/4;font-size:14px;color:var(--dim)}
-.row .dd b{color:var(--tx)}
-.row.past{opacity:.45}
-.more{display:block;width:100%;margin:10px 0 0;height:44px;background:none;border:1px solid var(--line);color:var(--dim);font-size:16px;cursor:pointer}
-
-.fail{display:block;margin:12px 0;padding:12px;border:1px solid var(--line);font-size:16px;color:var(--dim)}
-.fail[hidden]{display:none}
-.cont{display:block;margin:22px 0 0;padding:14px;border:1px dashed var(--line);font-size:14px;color:var(--dim);text-align:center}
-
-/* 画面下の固定タブ */
-.tb{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--bar);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);-webkit-transform:translateZ(0);transform:translateZ(0)}
-.tb-in{max-width:600px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);height:58px}
-.tb a,.tb button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:none;border:0;font-size:12px;font-weight:600;color:var(--dim);cursor:pointer}
-.tb .on{color:var(--tx)}
-.tb .on svg{stroke:var(--tx)}
-.tb svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.sheet{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));z-index:29;background:var(--bar);border-top:1px solid var(--line)}
-.sheet[hidden]{display:none}
-.shbd{position:fixed;left:0;right:0;top:0;bottom:0;z-index:28;background:rgba(4,10,18,.6)}
-.shbd[hidden]{display:none}
-.sheet-in{max-width:600px;margin:0 auto;display:grid;grid-template-columns:repeat(2,1fr)}
-.sheet a{display:flex;align-items:center;gap:10px;height:52px;padding:0 18px;border-bottom:1px solid var(--line);font-size:16px;font-weight:600}
-.sheet a:nth-of-type(odd){border-right:1px solid var(--line)}
-.sheet svg{width:22px;height:22px;stroke:var(--dim);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-
-/* ===== 案Lの下に続く欄（2026-11-06 けん裁定：告知は2番目・素人っぽさを外す） ===== */
-.bk{display:flex;align-items:baseline;gap:10px;margin:34px 0 0;padding:8px 0 0;border-top:2px solid var(--gold);font-size:13px;font-weight:800;letter-spacing:.14em;color:var(--gold)}
-.bk small{font-size:12px;font-weight:500;letter-spacing:0;color:var(--t-text-soft)}
-.hajime{display:flex;align-items:center;gap:10px;margin:10px 0 0;padding:4px 4px 4px 12px;border-left:3px solid var(--gold);background:var(--t-surface);font-size:14px;line-height:1.5;color:var(--t-text)}
-.hajime span{flex:1;min-width:0}
-.hajime a{flex:none;color:var(--gold);font-weight:700;display:inline-flex;align-items:center;min-height:44px;padding:0 10px}
-.hajime[hidden]{display:none}
-.ytn{display:flex;align-items:center;gap:10px;min-height:44px;margin:10px 0 0;padding:4px 12px;border:1px solid var(--line);background:var(--t-surface);color:var(--t-text);text-decoration:none;font-size:14px;line-height:1.4}
-.ytn[hidden]{display:none}
-.ytn-ic{flex:none;width:22px;height:16px;display:flex;align-items:center;justify-content:center;background:#e0261b;border-radius:4px}
-.ytn-ic svg{width:8px;height:8px;fill:#fff}
-.ytn-t{flex:1;min-width:0;padding:6px 0}
-.ytn-t b{color:var(--t-text-soft);font-weight:700;margin-right:6px}
-.ytn-go{flex:none;color:var(--blue);font-weight:700}
-.promo .sns,.promo .yto{margin-top:10px}
-.sh{display:flex;align-items:center;gap:8px;margin:26px 0 6px;min-height:44px;font-size:16px;font-weight:800;letter-spacing:.06em}
-.sh span{font-size:14px;font-weight:500;color:var(--dim);letter-spacing:0}
-.raihou{margin:16px 0 0;font-size:14px;line-height:1.6;color:var(--sub,var(--t-dim));font-variant-numeric:tabular-nums}
-.raihou b{color:var(--t-text);font-weight:700}
-.raihou span{display:block}
-.raihou.ima{margin-top:4px}
-.sh a{margin-left:auto;display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:600;color:var(--blue);letter-spacing:0;padding:0 0 0 16px}
-/* 重大なお知らせ（2026-11-13） */
-/* SNS（X・Instagram開設・2026-11-24 けん「上部のお知らせの下に並べて。メニューにも入れて」） */
-.sns{margin:8px 0 0;padding:10px 12px 12px;background:var(--cell);border:1px solid var(--line);border-top:3px solid var(--gold)}
-.sns-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.sns-t{display:block;font-size:15px;font-weight:800;line-height:1.4;color:var(--tx)}
-.sns-new{display:inline-block;font-style:normal;font-size:11px;font-weight:800;line-height:1.5;padding:0 5px;color:var(--t-bg);background:var(--gold);vertical-align:1px}
-.sns-new[hidden]{display:none}
-.sns-a{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:56px;padding:6px 8px;color:#fff;text-decoration:none;line-height:1.3}
-.sns-a b{font-size:17px;font-weight:800}.sns-a small{font-size:12px;opacity:.92}
-.sns-x{background:#111;border:1px solid var(--t-line-strong)}.sns-ig{background:#b3245f;border:1px solid #b3245f}
-/* 1画面目の帯（電子書籍の動画の告知・2026-11-10、11-11 作り直し：表紙・全3話の位置・無料と人数・続きの一文） */
-/* お知らせ */
-.ann{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
-.an{display:flex;flex-direction:column;gap:2px;padding:12px 14px;background:var(--cell);border:1px solid var(--line)}
-.an[hidden],.ann[hidden],.sh[hidden]{display:none}
-.an small{font-size:12px;color:var(--mute);letter-spacing:.04em}
-.an b{font-size:16px;font-weight:800;color:var(--tx);line-height:1.3}
-.an span{font-size:14px;line-height:1.7;color:var(--dim)}
-a.an::after{content:"";}
-.an.upd span{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* 今日の1本（当地の直近365日で今日の開催場を比べる・2026-11-18） */
-.ip[hidden]{display:none}
-.ip-box{background:var(--cell);border:1px solid var(--line)}
-.ip-t{margin:0;padding:12px 14px 0;font-size:16px;font-weight:800;line-height:1.5;color:var(--tx)}
-.ip-v{margin:4px 0 0;padding:0 14px 10px;font-size:14px;line-height:1.7;color:var(--dim)}
-.ip-v b{font-size:20px;font-weight:800;color:var(--tx)}
-.ip-v .zn{display:inline-block;white-space:nowrap;margin-left:.6em}
-.ip-d{border-top:1px solid var(--line)}
-.ip-d[hidden]{display:none}
-.ip-d summary{min-height:44px;display:flex;align-items:center;padding:0 14px;font-size:14px;font-weight:700;color:var(--blue);cursor:pointer;list-style:none}
-.ip-d summary::-webkit-details-marker{display:none}
-.ip-d summary::after{content:"+";margin-left:auto;color:var(--dim);font-size:16px}
-.ip-d[open] summary::after{content:"\2212"}
-.ip-r{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 14px;border-top:1px solid var(--line);font-size:14px}
-.ip-r{color:inherit;text-decoration:none;min-height:44px}
-.ip-r .n{flex:none;width:5.5em;font-weight:700;color:var(--tx);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.ip-r .j{flex:1;min-width:0;color:var(--dim);font-size:13px}
-.ip-nm{overflow-wrap:anywhere}
-.ip-go{display:inline-flex;align-items:center;min-height:44px;margin-top:2px;color:var(--blue);font-weight:700;font-size:14px}
-.ip-r .v{flex:none;min-width:7.5em;text-align:right;color:var(--dim);font-variant-numeric:tabular-nums}
-.ip-r .v b{color:var(--tx);font-weight:700}
-.ip-f{margin:0;padding:8px 14px 12px;border-top:1px solid var(--line);font-size:12px;line-height:1.7;color:var(--mute)}
-/* フォロー中の今日 */
-.fol[hidden]{display:none}
-.fol-box{background:var(--cell);border:1px solid var(--line)}
-.fol-r{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 12px;border-top:1px solid var(--line)}
-.fol-r:first-child{border-top:0}
-.fol-k{flex:none;width:52px;font-size:12px;color:var(--dim);text-align:center;border:1px solid var(--line);padding:2px 0}
-.fol-n{flex:none;max-width:9em;font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fol-v{flex:1;min-width:0;font-size:14px;color:var(--dim);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fol-v b{color:var(--tx);font-weight:700}
-a.fol-r .fol-v::after{content:" \203A";color:var(--mute)}
-.fol-box.shut>.fol-r:nth-child(n+4){display:none}
-.fol-more{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin:0;padding:0 12px;background:var(--cell);border:1px solid var(--line);border-top:0;color:var(--blue);font:inherit;font-size:14px;font-weight:600;cursor:pointer;touch-action:manipulation}
-.fol-more[hidden]{display:none}
-/* 場の朝刊（横に送る） */
-.ch[hidden],.chh[hidden]{display:none}
-.ch-rail{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -12px;padding:0 12px 4px}
-.ch-rail::-webkit-scrollbar{display:none}
-.ch-card{flex:0 0 74%;max-width:300px;scroll-snap-align:start;display:flex;flex-direction:column;gap:5px;padding:12px 14px;background:var(--cell);border:1px solid var(--line);border-top:3px solid var(--line);min-height:128px}
-.ch-v{font-size:12px;color:var(--dim)}
-.ch-v b{color:var(--tx);font-weight:800;margin-right:6px;font-size:14px}
-.ch-t{font-size:16px;font-weight:800;line-height:1.3}
-.ch-l{font-size:14px;color:var(--dim);line-height:1.7;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.ch-go{display:none}
-.ch-card.g-sg{border-top-color:#ee3f3d}.ch-card.g-g1{border-top-color:var(--accent)}.ch-card.g-g2{border-top-color:var(--t-dim)}.ch-card.g-lady{border-top-color:#f4c2d0}
-.ch-gb{display:inline-block;font-size:12px;font-weight:700;padding:0 5px;margin-right:5px;line-height:17px;color:var(--t-bg-deep);vertical-align:1px}
-.ch-gb.sg{background:#ee3f3d}.ch-gb.g1{background:var(--accent)}.ch-gb.g2{background:var(--t-dim)}.ch-gb.lady{background:#f4c2d0}
-.ch-note{margin:6px 0 0;font-size:12px;color:var(--mute);line-height:1.7}
-/* 答え合わせ（小さなカード） */
-.ans-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.ans-c{padding:12px;background:var(--cell);border:1px solid var(--line)}
-.ans-c .k{font-size:12px;color:var(--dim);line-height:1.7}
-/* 2枚のカードの数字・説明・棒の高さをそろえる（ラベルの行数が違っても）。件数と「レース」は途中で折り返さない */
-.ans-c .k{display:block}
-.ans-c .nw{white-space:nowrap}
-@supports (grid-template-rows:subgrid){.ans-g{grid-template-rows:auto auto auto auto}.ans-c{display:grid;grid-row:span 4;grid-template-rows:subgrid;row-gap:0;align-content:start}.ans-c .v{align-self:end}}
-.ans-c .v{display:block;margin:4px 0 2px;font-size:28px;line-height:1;font-weight:600}
-.ans-c.are .v{color:var(--accent)}.ans-c.kata .v{color:var(--t-teal)}
-.ans-c .u{font-size:12px;color:var(--dim)}
-.ans-c .u b{color:var(--tx);font-weight:700}
-.ans-c .bars{margin-top:8px;display:grid;gap:3px}
-.ans-c .bar{height:5px;background:rgba(255,255,255,.07)}
-.ans-c .bar i{display:block;height:100%}
-.ans-c.are .bar.me i{background:var(--accent)}.ans-c.kata .bar.me i{background:var(--t-teal)}
-.ans-c .bar.base i{background:var(--t-mute-2)}
-.ans-f{margin:8px 0 0;font-size:12px;color:var(--mute);line-height:1.7}
-.ans-d{margin-top:8px;border:1px solid var(--line)}
-.ans-d summary{min-height:44px;display:flex;align-items:center;padding:0 12px;font-size:14px;font-weight:700;color:var(--blue);cursor:pointer;list-style:none}
-.ans-d summary::-webkit-details-marker{display:none}
-.ans-d summary::after{content:"+";margin-left:auto;color:var(--dim);font-size:16px}
-.ans-d[open] summary::after{content:"\2212"}
-.ans-b{padding:4px 12px 12px;font-size:14px;line-height:1.7;color:var(--t-text-soft)}
-.ans-b h3{margin:14px 0 2px;font-size:14px;color:var(--tx)}
-.ans-b p{margin:4px 0}
-.ans-b .day{padding:8px 10px;background:var(--cell)}
-.ans-b .day b{color:var(--tx)}
-.ans-b table{width:100%;border-collapse:collapse;margin:6px 0;font-size:12px}
-.ans-b th,.ans-b td{border:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
-.ans-b a{color:var(--blue);text-decoration:underline}
-/* 読みもの */
-.kn{display:block;padding:14px;background:var(--cell);border:1px solid var(--line)}
-.kn-no{display:block;font-size:12px;color:var(--dim)}
-.kn-t{display:block;margin-top:4px;font-size:16px;font-weight:800;line-height:1.7}
-.kn-d{display:block;margin-top:6px;font-size:14px;line-height:1.7;color:var(--dim);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-/* フッター */
-.ft{margin:34px 0 0;padding:18px 0 6px;border-top:1px solid var(--line);text-align:center;font-size:12px;line-height:1.7;color:var(--mute)}
-/* その他シート：一覧と引き継ぎ */
-.sheet{max-height:calc(100vh - 128px - env(safe-area-inset-bottom));max-height:calc(100dvh - 128px - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain}
-.sheet .sh2{grid-column:1/-1;padding:12px 18px 4px;font-size:12px;color:var(--dim);border-bottom:1px solid var(--line)}
-.sheet .hint{grid-column:1/-1;padding:10px 18px;font-size:14px;line-height:1.7;color:var(--dim);border-bottom:1px solid var(--line)}
-.sheet a.full{grid-column:1/-1;border-right:0}
-/* メニューの中身：用途ごとの4つのまとまりと、ページ名の下の1行の説明（2026-11-10） */
-.sheet .g2{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,1fr)}
-.sheet .g2 a{flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;height:auto;min-height:60px;padding:10px 18px;border-right:0}
-.sheet .g2 a:nth-child(odd){border-right:1px solid var(--line)}
-.sheet .g2 a:last-child:nth-child(odd){grid-column:1/-1;border-right:0}
-.sheet .g2 b{font-weight:600;line-height:1.3}
-.sheet .g2 small{display:block;font-size:12px;font-weight:400;line-height:1.4;color:var(--dim)}
-.sheet .sh2{padding:14px 18px 6px}
-/* 右上のメニュー（2026-11-12 けん「A」）：上から開いたときの置き場所と、選手を探す欄 */
-.sheet.top{bottom:auto;border-top:0;border-bottom:1px solid var(--line)}
-.sheet .q{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:10px 12px 10px 18px;border-bottom:1px solid var(--line)}
-.sheet .q input{flex:1;min-width:0;height:44px;box-sizing:border-box;padding:0 12px;border:1px solid rgba(255,255,255,.28);border-radius:0;background:var(--bg);color:var(--tx);font-size:16px}
-.sheet .q input::placeholder{color:var(--mute);opacity:1}
-.sheet .q button{flex:none;display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:1px solid rgba(255,255,255,.28);background:none;cursor:pointer}
-.sheet .q svg{width:20px;height:20px;stroke:var(--t-text-soft);stroke-width:1.6}
-/* メニューを1画面に収める（2026-11-19 けん「A」）：4列の短い札。中が長いときも指で送れるように */
-.sheet{-webkit-overflow-scrolling:touch;touch-action:pan-y}.shbd{touch-action:none}
-.sheet .g2{grid-template-columns:repeat(4,1fr)}
-.sheet .g2 a{align-items:center;justify-content:space-between;text-align:center;gap:2px;min-height:56px;padding:6px 3px 5px;border-right:1px solid var(--line);font-size:13px}
-.sheet .g2 a:nth-child(odd){border-right:1px solid var(--line)}
-.sheet .g2 a:nth-child(4n),.sheet .g2 a:last-child{border-right:0}
-.sheet .g2 a:last-child:nth-child(odd){grid-column:auto;border-right:0}
-.sheet .g2 b{font-weight:600;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}
-.sheet .g2 small{font-size:11px;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}
-.sheet .sh2{padding:8px 14px 4px;font-size:11px}
-@media (max-height:760px){.sheet .sh2{display:none}}
-@media (max-height:600px){.sheet .q{padding:4px 12px 4px 18px}.sheet .g2 a{min-height:46px;padding:3px 2px;gap:0}.sheet .g2 b{line-height:1.2}.sheet .g2 small{line-height:1.2}}
-#annH{scroll-margin-top:80px}
-
-/* 有料noteへの導線（2026-11-06 けん：有料の買い目を売っていく） */
-.prb{display:block;background:var(--t-surface);border-bottom:1px solid rgba(255,138,31,.45)}
-.prb-in{max-width:600px;margin:0 auto;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px}
-.prb small{font-size:12px;color:var(--t-bg);background:var(--gold);padding:1px 5px;font-weight:700}
-.prb b{font-size:16px;color:var(--gold);font-weight:800;white-space:nowrap}
-.prb span{font-size:14px;color:var(--t-text-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.prb i{margin-left:auto;font-style:normal;font-size:20px;color:var(--gold)}
-.an.pri{border:1px solid var(--gold);background:var(--t-surface);padding:14px}
-.an.pri b{font-size:20px;color:var(--gold)}
-.an.pri span{color:var(--t-text-soft)}
-.an.pri em{margin-top:6px;align-self:flex-start;font-style:normal;font-size:14px;font-weight:700;color:var(--t-bg);background:var(--gold);padding:6px 12px}
-.ntl{display:flex;align-items:center;gap:8px;min-height:44px;margin-top:8px;padding:0 12px;border:1px solid rgba(255,138,31,.45);font-size:14px;font-weight:700;color:var(--gold)}
-.ntl i{margin-left:auto;font-style:normal;font-size:20px}
-
-.prb.p2{background:var(--t-surface)}
-.prb + .prb{border-top:0}
-/* 1画面目の一番上：YouTube 新チャンネルの告知（2026-11-11 けん「新チャンネル公開を認知してもらいたい」）。金は電子書籍の帯に譲り、ここは赤い再生の印だけで見分ける */
-.yto{display:flex;align-items:center;gap:12px;min-height:56px;margin:8px 0 0;padding:8px 12px;border:1px solid var(--line);background:var(--t-surface);color:var(--tx);text-decoration:none}
-.yto-av{flex:none;position:relative;width:44px;height:44px}
-.yto-av img{display:block;width:44px;height:44px;border-radius:50%;object-fit:cover;border:1px solid var(--line)}
-.yto-ic{position:absolute;right:-5px;bottom:-3px;width:22px;height:16px;display:flex;align-items:center;justify-content:center;background:#e0261b;border-radius:4px;box-shadow:0 0 0 2px var(--t-surface)}
-.yto-ic svg{width:8px;height:8px;fill:#fff}
-.yto-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.yto-l{font-size:12px;font-weight:700;color:var(--t-text-soft);letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.yto-l .yto-lv{display:inline-block;margin-right:6px;padding:0 5px;background:#e0261b;color:#fff;line-height:1.5}
-.yto-s{font-size:12px;color:var(--t-text-soft)}
-.yto-s[hidden]{display:none}
-.yto-t{font-size:16px;font-weight:800;line-height:1.3;color:var(--t-text);overflow-wrap:anywhere}
-.yto-go{flex:none;font-size:14px;font-weight:700;color:var(--blue);white-space:nowrap}
-@media (max-width:359px){.ytoW{display:none}} /* 320px幅では帯の右の文言を縮める（2026-11-13） */
-
-/* テーマ案の手直し（ui-ux-pro-max の点検：文字の色差4.5以上・押せる所44px以上・12px未満の文字なし） */
-.c.done,.hc.end{opacity:1}
-.c.done{background:transparent}
-.c.done .vn,.c.done .dy,.c.done .ft,.hc.end .v,.hc.end .k,.hc.end .w,.hc.end .w b,.hc.end .d,.hc.end .d b{color:var(--t-dim)}
-.c.done .gr,.hc.end .gr{background:transparent!important;color:var(--t-dim)!important;box-shadow:inset 0 0 0 1px var(--t-line-strong)}
-.brand{min-height:44px}
-.brand i{font-size:12px}
-.ip-note a,p a[href^="https://note.com"]{display:inline-flex;align-items:center;min-height:44px}
-
-:root{--t-teal:#5cc8b0}
-html[data-theme="shussohyo"]{--t-bg-deep:#e6eaee;--t-bg:#f2f4f6;--t-surface:#ffffff;--t-surface-2:#e9edf1;--t-line-strong:#b9c3cd;--t-mute-2:#5f6b78;--t-mute:#4a5663;--t-dim:#3d4955;--t-text-soft:#1f2a35;--t-text:#101923;--t-badge:#5f6b78;--accent:#b52a18;--accent-2:#1e4fb8;--t-teal:#17806b;--line:rgba(16,25,35,.12)}
-html[data-theme="minamo"]{--t-bg-deep:#041f26;--t-bg:#072a33;--t-surface:#0c3741;--t-surface-2:#124551;--t-line-strong:#3a6f7a;--t-mute-2:#6f9ea6;--t-mute:#98bec1;--t-dim:#b0d0d1;--t-text-soft:#d7e9e8;--t-text:#eef7f6;--t-badge:#2f6470;--accent:#f4c542;--accent-2:#6fe0d0}
-html[data-theme="shussohyo"] body{font-family:"BIZ UDPGothic",-apple-system,"Hiragino Sans",sans-serif}
-html[data-theme="minamo"] body{font-family:"M PLUS 1p",-apple-system,"Hiragino Sans",sans-serif}
-html[data-theme="shussohyo"] .gr.lf{color:#3a1020}
-
-/* ===== トップ案R：形の作り直し（2026-12-06）=====
-   ・24場の札：枠線をやめて面で分ける。場名は題字の書体。下に12レースの進み具合（終わった／次／これから／中止）
-   ・発売中は札の上端に強調色の線。次のレース番号を大きく
-   ・注目カード：レース番号と締切を大きく、場名を題字の書体
-   ・案内2行は箱をやめて1行の控えめな文に。段見出しの小さな添え書きは外す
-   ・押したときだけ小さく沈む（動きを減らす設定では動かない） */
-.grid{gap:3px}
-.c{border:0;background:var(--t-surface);padding:9px 8px 9px;min-height:104px;transition:transform 140ms var(--ease-out),background-color 140ms ease}
-.c:active{transform:scale(.97);background:var(--t-surface-2)}
-.c.live{box-shadow:inset 0 3px 0 var(--accent)}
-.c.done{background:var(--t-bg)}
-.c .vn{font:400 19px/1.25 "Dela Gothic One",sans-serif;letter-spacing:.02em}
-.c .md{margin-top:6px}
-.c .ft{display:flex;align-items:baseline;gap:4px;padding-top:6px;font-size:13px}
-.c .ft b{font:600 24px/1 "Barlow Condensed",sans-serif;color:var(--t-text);margin:0}
-.c .ft.end{font-size:13px}
-.mt{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;margin-top:7px}
-.mt i{display:block;height:5px;background:var(--t-surface-2)}
-.mt i.d{background:var(--t-mute-2)}
-.mt i.n{background:var(--accent)}
-.mt i.x{background:transparent;box-shadow:inset 0 0 0 1px var(--t-line-strong)}
-.c.done .mt i.d{background:var(--t-line-strong)}
-.hajime{background:transparent;border-left:0;padding:0 2px;margin-top:12px;color:var(--t-dim)}
-.ytn{background:transparent;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:4px 2px;margin-top:8px}
-.bk small{display:none}
-.bk{font:400 21px/1.3 "Dela Gothic One",sans-serif;letter-spacing:.03em;color:var(--t-text)}
-.hl{background:var(--t-bg-deep)}
-.hc{width:288px;border:0;background:var(--t-surface);padding:14px 16px 14px;gap:8px;transition:transform .12s ease-out}
-.hc:active{transform:scale(.98)}
-.hc .v{font:400 22px/1.2 "Dela Gothic One",sans-serif;letter-spacing:.02em}
-.hc .w b{font:600 34px/1 "Barlow Condensed",sans-serif}
-.hc .w .num{font-size:16px}
-.hc .d{border-top:0;padding-top:0}
-.lab{display:flex;gap:6px;align-items:center;max-width:600px;margin:10px auto 0;padding:0 12px;font-size:13px;color:var(--t-dim)}
-.lab a{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;border:1px solid var(--line);color:var(--t-text)}
-.lab a.on{background:var(--t-text);color:var(--t-bg)}
-@media (prefers-reduced-motion:reduce){.c,.hc{transition:none}.c:active,.hc:active{transform:none}}
-
-/* ===== トップ案S（2026-12-06）=====
-   主役：1画面目は「いま一番近い締切のレース」を特大で。残り時間は秒で減る
-   24場：場内の電光掲示板。橙の光る数字、締切5分以内は赤く脈打つ、15分以内は明るく
-   枠番6色：飾りではなく「何号艇か」を示す札として使う
-   動きは3つだけ：残り時間の減り方／締切を過ぎた瞬間に進み具合の線が埋まる／一覧と締切順の切り替え */
-:root{--t-bg-deep:#04070d;--t-bg:#070b14;--t-surface:#0d1422;--t-surface-2:#16203a;--t-line-strong:#3a4763;--t-mute-2:#6c7a92;--t-mute:#9aa7bb;--t-dim:#b4bfcf;--t-text-soft:#dfe5ee;--t-text:#f4f6fa;--t-badge:#3d4a62;--accent:#ffb21a;--accent-2:#ffd36b;--led:#ffb21a;--led-soft:#e0a43a;--hot:#ff5b3a;--board:#03050a}
-body{background:var(--t-bg)}
-.bebas,.nx-r,.nx-cd,.c .ft b,.hc .w b{font-family:"Bebas Neue","Barlow Condensed",sans-serif;font-weight:400;letter-spacing:.01em}
-/* 枠番の札 */
-.wk{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;flex:none;font:400 17px/1 "Bebas Neue","Barlow Condensed",sans-serif;font-style:normal}
-.wk1{background:#f4f4f4;color:#111}.wk2{background:#111;color:#fff;box-shadow:inset 0 0 0 1px #59647a}.wk3{background:#e2313a;color:#fff}.wk4{background:#2b6fdc;color:#fff}.wk5{background:#f2d02e;color:#111}.wk6{background:#2fa04f;color:#fff}
-/* 主役：次のレース */
-.nx{display:block;margin:0 -12px;padding:18px 16px 16px;background:var(--board);border-bottom:1px solid var(--line);color:var(--t-text);text-decoration:none;position:relative;overflow:hidden}
-.nx:active{background:#070b14}
-.nx-top{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--t-dim)}
-.nx-top .gr{margin:0}
-.nx-v{display:block;margin-top:6px;font:400 44px/1.05 "Dela Gothic One",sans-serif;letter-spacing:.02em}
-.nx-row{display:flex;align-items:flex-end;gap:14px;margin-top:4px}
-.nx-r{font-size:112px;line-height:.82;color:var(--t-text)}
-.nx-r small{font-size:56px}
-.nx-dl{display:flex;flex-direction:column;gap:2px;padding-bottom:6px;font-size:14px;color:var(--t-dim)}
-.nx-dl b{font:400 30px/1 "Bebas Neue","Barlow Condensed",sans-serif;color:var(--t-text)}
-.nx-cd{display:flex;align-items:baseline;gap:8px;margin-top:12px;font-size:64px;line-height:1;color:var(--led);text-shadow:0 0 18px rgba(255,178,26,.35)}
-.nx-cd small{font:700 14px/1 -apple-system,sans-serif;color:var(--t-dim);text-shadow:none}
-.nx.hot .nx-cd{color:var(--hot);text-shadow:0 0 18px rgba(255,91,58,.45)}
-.nx-b1{display:flex;align-items:center;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:15px}
-.nx-b1 .nm{font-weight:700}
-.nx-b1 .rt{margin-left:auto;display:flex;align-items:baseline;gap:6px;color:var(--t-dim);font-size:13px}
-.nx-b1 .rt b{font:400 28px/1 "Bebas Neue","Barlow Condensed",sans-serif;color:var(--t-text)}
-.nx-bar{height:4px;margin-top:8px;background:var(--t-surface-2)}
-.nx-bar i{display:block;height:100%;background:#f4f4f4;transform-origin:left;transition:transform 700ms var(--ease-out) 350ms}
-.nx-go{position:absolute;right:16px;top:18px;font-size:13px;font-weight:700;color:var(--led)}
-.nx-end{font:400 28px/1.3 "Dela Gothic One",sans-serif}
-.nx-end+p{margin:8px 0 0;font-size:15px;color:var(--t-dim)}
-/* 次の3レース */
-.nx3{margin:0 -12px;background:var(--board);border-bottom:1px solid var(--line)}
-.nx3 a{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 16px;border-top:1px solid var(--line);color:var(--t-text);text-decoration:none;font-size:15px}
-.nx3 a:first-child{border-top:0}
-.nx3 .tm{font:400 24px/1 "Bebas Neue","Barlow Condensed",sans-serif;color:var(--led-soft);width:52px}
-.nx3 .vv{font-weight:700}
-.nx3 .rr{font:400 22px/1 "Bebas Neue","Barlow Condensed",sans-serif}
-.nx3 .ln{margin-left:auto;color:var(--t-dim);font-size:13px}
-/* 24場：電光掲示板 */
-.grid{gap:2px;padding:2px;background:var(--board)}
-.c{background:#0a101c;min-height:108px}
-.c.done{background:#060a12}
-.c .vn{color:var(--t-text)}
-.c .ft{flex-wrap:wrap;column-gap:5px;row-gap:0}
-.c .ft b{font-size:30px;color:var(--led-soft)}
-.c.live .ft b{color:var(--led)}
-.c.h2 .ft b{color:var(--led);text-shadow:0 0 10px rgba(255,178,26,.45)}
-.c.h1 .ft b{color:var(--hot);text-shadow:0 0 12px rgba(255,91,58,.55)}
-.c.live{box-shadow:inset 0 3px 0 var(--led)}
-.c.h1{box-shadow:inset 0 3px 0 var(--hot);animation:hotEdge 1.6s ease-in-out infinite}
-@keyframes hotEdge{50%{box-shadow:inset 0 3px 0 rgba(255,91,58,.35)}}
-.mt i{height:6px;background:#1a2438;transition:background-color .4s}
-.mt i.d{background:#5b6880}
-.mt i.n{background:var(--led);box-shadow:0 0 6px rgba(255,178,26,.6)}
-.c.h1 .mt i.n{background:var(--hot)}
-.mt i.j{animation:tickIn .9s cubic-bezier(.2,.7,.2,1) both}
-@keyframes tickIn{0%{background:var(--led);transform:scaleY(2.2)}100%{background:#5b6880;transform:scaleY(1)}}
-.seg button.on{background:var(--led);color:#111;border-bottom-color:var(--led)}
-.hl{background:var(--t-bg-deep)}
-.hc .d .wk{width:20px;height:20px;font-size:15px;margin-right:4px;vertical-align:-3px}
-::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}
-@media (prefers-reduced-motion:reduce){.c.h1,.mt i.j{animation:none}.nx-bar i{transition:none}}
-
-/* 場のシート：札を押すと下からバネのように出る。半分の高さで止まり、つまみを上へ引くと全画面、下へ払うと閉じる。
-   後ろの画面は少し縮んで暗くなる。中身はその場の12レース（締切・1号艇・モーター番号を枠番の色で） */
-.vs-bd{position:fixed;inset:0;z-index:58;background:rgba(0,0,0,.6);opacity:0;transition:opacity .3s}
-.vs-bd.on{opacity:1}
-.vs{position:fixed;left:0;right:0;bottom:0;z-index:59;max-width:600px;margin:0 auto;height:92dvh;display:flex;flex-direction:column;background:#0d1422;border-top:1px solid var(--t-line-strong);transform:translateY(100%);transition:transform 480ms var(--ease-drawer);will-change:transform}
-.vs.drag{transition:none}
-.vs-h{flex:none;padding:8px 16px 10px;touch-action:none;cursor:grab}
-.vs-h .grip{display:block;width:44px;height:5px;margin:0 auto 10px;background:var(--t-line-strong)}
-.vs-t{display:flex;align-items:baseline;gap:10px}
-.vs-t b{font:400 30px/1.1 "Dela Gothic One",sans-serif}
-.vs-t span{font-size:14px;color:var(--t-dim)}
-.vs-x{margin-left:auto;min-width:44px;min-height:44px;border:0;background:none;color:var(--t-text);font-size:15px;font-weight:700}
-.vs .mt{margin-top:10px}
-.vs-in{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-.vr{display:block;padding:10px 16px 12px;border-top:1px solid var(--line);color:var(--t-text);text-decoration:none}
-.vr:active{background:var(--t-surface-2)}
-.vr-1{display:flex;align-items:baseline;gap:10px}
-.vr-1 .r{font:400 30px/1 "Bebas Neue","Barlow Condensed",sans-serif;min-width:56px}
-.vr-1 .tm{font:400 22px/1 "Bebas Neue","Barlow Condensed",sans-serif;color:var(--led-soft)}
-.vr-1 .k{font-size:13px;color:var(--t-dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
-.vr-1 .st{font-size:13px;font-weight:700;color:var(--t-dim);white-space:nowrap}
-.vr.nx-on{box-shadow:inset 3px 0 0 var(--led)}
-.vr.nx-on .tm,.vr.nx-on .st{color:var(--led)}
-.vr.past .r,.vr.past .tm{color:var(--t-mute-2)}
-.vr.cx .st{color:var(--hot)}
-.vr-2{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14px}
-.vr-2 .rt{margin-left:auto;color:var(--t-dim);font-size:13px}
-.vr-2 .rt b{color:var(--t-text);font-weight:700}
-.vr-3{display:flex;align-items:center;gap:4px;margin-top:8px;font-size:12px;color:var(--t-dim)}
-.vr-3 .wk{width:26px;height:20px;font-size:15px}
-.vs-in{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
-.vs-go{position:fixed;left:0;right:0;bottom:0;z-index:61;max-width:600px;margin:0 auto;display:flex;align-items:center;justify-content:center;min-height:52px;background:var(--led);color:#111;font-weight:800;font-size:16px;text-decoration:none;padding-bottom:env(safe-area-inset-bottom);transform:translateY(110%);transition:transform 300ms var(--ease-out) 80ms}
-html.vs-open .vs-go{transform:none}
-html.vs-open .wrap,html.vs-open header.bar,html.vs-open .cap{transform:scale(.965);transform-origin:50% 0;transition:transform 480ms var(--ease-drawer);filter:saturate(.7)}
-.wrap,header.bar,.cap{transition:transform .35s ease-out}
-@media (prefers-reduced-motion:reduce){.vs,.vs-bd{transition:none}html.vs-open .wrap,html.vs-open header.bar,html.vs-open .cap{transform:none}}
-
-/* ===== 動き（2026-12-07）=====
-   開いたとき：主役が下から順に立ち上がり、場名は左から現れる。24場の札は少しずつずれて並び、
-     その日初めてなら光る数字が電光掲示板のように点灯。12レースの線は左から伸びる。   動いている間：残り時間は変わった桁だけ下から入れ替わる。締切を過ぎたら主役が次のレースへ入れ替わる
-   押したとき：札が沈む。開催一覧と締切順の切り替えは橙の帯が横へ滑り、中身が順に出る。振動は既存の ugoki.js
-   シート：iOS の引き出しと同じ曲線で出て、中のレースが順に出る */
-:root{--ease-out:cubic-bezier(0.23,1,0.32,1);--ease-in-out:cubic-bezier(0.77,0,0.175,1);--ease-drawer:cubic-bezier(0.32,0.72,0,1)}
-.mt i{transform-origin:0 50%}
-.nx-cd .dg{display:inline-block}
-.seg{position:relative}
-.seg button{position:relative;z-index:1}
-.seg button.on{background:none;border-bottom-color:transparent;color:#111}
-.seg-ind{position:absolute;left:0;top:0;bottom:-1px;width:50%;background:var(--led);transition:transform 260ms var(--ease-in-out);z-index:0;pointer-events:none}
-.seg.b .seg-ind{transform:translateX(100%)}
-@media (prefers-reduced-motion:reduce){.seg-ind{transition:none}}
-
-.nx-v .ch{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.06em}
-.nx-v .ch>span{display:inline-block}
-html.dz-pre #nx>*,html.dz-pre #nx3>*,html.dz-pre #grid>a.c{opacity:0}
-
-/* ===== 検査係の指摘・第1弾 ===== */
+h1,h2,h3,p{margin:0}
+h2,h3{text-wrap:balance}p{text-wrap:pretty}
+.num{font-family:var(--f-num);font-variant-numeric:tabular-nums;letter-spacing:.01em}
 .vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-/* 主役：高さ190px前後にまとめ、1画面目に24場の札が並ぶように（C1） */
-.nx{padding:12px 16px 12px;min-height:186px}
-.nx-top{gap:8px;font-size:13px}
+[hidden]{display:none!important}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--c-led);outline-offset:2px}
+.wrap{max-width:600px;margin:0 auto;padding:0 var(--gut) var(--s5)}
+/* 盤面の帯：.wrap の左右余白を打ち消して端から端まで */
+.nx,.nx3,.cxl,.sbt-r,.sbt-more,.fol-box,.ip-box,.ann,.ans-g,.promo,.smap,.ch-rail{margin-left:calc(var(--gut) * -1);margin-right:calc(var(--gut) * -1)}
+
+/* ---------- 上部バー・日付の帯 ---------- */
+header.bar{position:sticky;top:0;z-index:30;background:var(--c-ink);border-bottom:1px solid var(--c-rule)}
+.bar-in{max-width:600px;height:64px;margin:0 auto;display:flex;align-items:center;gap:var(--s3);padding:0 var(--gut)}
+.brand{display:flex;align-items:center;gap:var(--s3);min-height:var(--hit)}
+.brand svg{height:40px;width:auto;flex:none;display:block}
+.brand .wm{display:flex;flex-direction:column;gap:var(--s1)}
+.brand b{font:400 var(--t-xl)/1 var(--f-disp);letter-spacing:.04em;white-space:nowrap}
+.brand i{font:400 var(--t-xs)/1 var(--f-disp);font-style:normal;letter-spacing:.3em;color:var(--c-text-3);white-space:nowrap}
+.bar .sp{flex:1}
+.bar .sr{display:flex;align-items:center;justify-content:center;width:var(--hit);height:var(--hit);margin-right:calc(var(--s3) * -1);padding:0;border:0;background:none;cursor:pointer}
+.bar .sr svg{width:22px;height:22px;stroke:var(--c-text);fill:none;stroke-width:1.6;stroke-linecap:round}
+.waku{display:flex;height:var(--s1)}.waku i{flex:1}
+.waku i:nth-child(1){background:var(--wk1)}.waku i:nth-child(2){background:var(--wk2);box-shadow:inset 0 0 0 1px var(--c-rule-2)}.waku i:nth-child(3){background:var(--wk3)}.waku i:nth-child(4){background:var(--wk4)}.waku i:nth-child(5){background:var(--wk5)}.waku i:nth-child(6){background:var(--wk6)}
+.cap{border-bottom:1px solid var(--c-rule)}
+.cap-in{max-width:600px;margin:0 auto;padding:var(--s2) var(--gut);display:flex;align-items:baseline;gap:var(--s3)}
+.cap .dt{font-size:var(--t-sm);font-weight:700;white-space:nowrap}
+.cap .tg{margin-left:auto;font-size:var(--t-xs);color:var(--c-text-2);white-space:nowrap}
+
+/* ---------- 札（小さな印）---------- */
+.gr{display:inline-block;flex:none;white-space:nowrap;padding:0 var(--s1);font:700 var(--t-xs)/20px var(--f-body);color:var(--c-text);background:transparent;box-shadow:inset 0 0 0 1px var(--c-rule-2)}
+.gr.g1{box-shadow:inset 0 0 0 1px var(--c-text)}.gr.sg{background:var(--g-sg);box-shadow:none}.gr.lf{background:var(--g-lady);color:var(--g-lady-tx);box-shadow:none}
+.wk{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;flex:none;font:400 var(--t-md)/1 var(--f-num);font-style:normal}
+.wk1{background:var(--wk1);color:#111}.wk2{background:var(--wk2);color:#fff;box-shadow:inset 0 0 0 1px var(--c-rule-2)}.wk3{background:var(--wk3);color:#fff}.wk4{background:var(--wk4);color:#fff}.wk5{background:var(--wk5);color:#111}.wk6{background:var(--wk6);color:#fff}
+.ic{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ic.nt,.ic.mn,.ic.lf{color:var(--c-text-3)}
+
+/* ---------- 見出し ---------- */
+/* 段のまとまり：小さな字だけ。線・大文字・字間の広げはしない */
+.bk{margin:var(--s7) 0 0;font-size:var(--t-sm);font-weight:700;color:var(--c-text-3)}
+.bk small{display:none}
+.sh{display:flex;align-items:baseline;gap:var(--s3);margin:var(--s5) 0 var(--s3);font:400 var(--t-lg)/1.3 var(--f-disp);letter-spacing:.02em}
+.bk+.sh,.bk+section .sh:first-child{margin-top:var(--s3)}
+.sh>span:not([id]):not(.meta):not(.num){display:none}
+.sh .meta,.sh .num{font:400 var(--t-xs)/1 var(--f-body);color:var(--c-text-3)}
+.sh a{margin-left:auto;display:inline-flex;align-items:center;justify-content:flex-end;min-height:var(--hit);min-width:var(--hit);font:700 var(--t-sm)/1 var(--f-body);color:var(--c-text-2)}
+.chh #chH2{font:inherit!important;color:inherit!important;letter-spacing:inherit!important}
+
+/* ---------- 主役：次の締切 ---------- */
+.nx{display:block;padding:var(--s3) var(--gut);background:var(--c-board);border-bottom:1px solid var(--c-rule);color:var(--c-text)}
+.nx:active{background:var(--c-panel)}
+.nx-top{display:flex;align-items:center;gap:var(--s2);min-width:0;font-size:var(--t-sm);color:var(--c-text-2)}
+.nx-top .gr{margin:0}
 .nx-top .kk{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-.nx-go{position:static;margin-left:auto;flex:none}
-.nx-main{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:6px}
-.nx-v{margin:0;font-size:30px;line-height:1.1}
-.nx-rr{display:flex;align-items:baseline;gap:10px;margin-top:2px}
-.nx-r{font-size:64px;line-height:.85}
-.nx-r small{font-size:30px}
-.nx-dl{flex-direction:row;align-items:baseline;gap:4px;padding:0;font-size:13px}
-.nx-dl b{font-size:22px}
-.nx-cd{flex-direction:column;align-items:flex-end;gap:2px;margin:0;font-size:44px;text-shadow:none}
-.nx-cd small{font-size:12px}
-.nx.hot .nx-cd{text-shadow:none}
-.nx-b1{margin-top:10px;padding-top:8px}
-.nx-b1 .rt b{font:700 15px/1 -apple-system,sans-serif}
-.nx-bar{height:3px;margin-top:6px}
-.nx-end{display:block;margin-top:8px}
-.nx-endp{margin:6px 0 0;font-size:14px;color:var(--t-dim)}
-.nx3{display:flex;min-height:46px}
-.nx3 a{flex:1 1 0;min-width:0;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:46px;padding:4px 12px;border-top:0;border-left:1px solid var(--line);font-size:13px}
-.nx3 a:first-child{border-left:0}
-.nx3 a b{font:400 18px/1 "Bebas Neue","Barlow Condensed",sans-serif;color:var(--led-soft)}
-.nx3 a span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;color:var(--t-text-soft)}
-.c{min-height:96px}
-.below{margin-top:4px}
-/* 光らせない・脈打たせない。締切15分以内だけ上端の線（H7・H8） */
-.c .ft b,.c.live .ft b,.c.h2 .ft b,.c.h1 .ft b{text-shadow:none}
-.c.live{box-shadow:none}
-.c.h2{box-shadow:inset 0 3px 0 var(--led)}
-.c.h1{box-shadow:inset 0 3px 0 var(--hot);animation:none}
-.mt i.n{box-shadow:none}
-.mt i.d,.c.done .mt i.d{background:#7a88a2}
-.vr.past .r,.vr.past .tm{color:#8b99b0}
-/* 札を押したときの縮みは ugoki.js 側の1つだけ（L14） */
-.c:active,.hc:active{transform:none}
-/* 閉じたシートは消す（H5）。帯も閉じている間は押せない */
-.vs[hidden],.vs-bd[hidden]{display:none!important}
-.vs-go{visibility:hidden;transition:transform 300ms var(--ease-out),visibility 0s linear 300ms}
-html.vs-open .vs-go{visibility:visible;transition:transform 300ms var(--ease-out) 80ms,visibility 0s}
-/* 後ろの画面は暗くするだけ（L9） */
-html.vs-open .wrap,html.vs-open header.bar,html.vs-open .cap{transform:none;filter:none}
+.nx-go{margin-left:auto;flex:none;font-size:var(--t-sm);color:var(--c-text-2)}
+.nx-main{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--s3);margin-top:var(--s2)}
+.nx-v{display:block;font:400 var(--t-xl)/1.2 var(--f-disp);letter-spacing:.02em}
+.nx-v .cc{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.06em}
+.nx-v .cc>span{display:inline-block}
+.nx-rr{display:flex;align-items:baseline;gap:var(--s3);margin-top:var(--s1)}
+.nx-r{font:400 var(--t-2xl)/.9 var(--f-num)}
+.nx-r small{font-size:var(--t-md)}
+.nx-dl{display:flex;align-items:baseline;gap:var(--s1);font-size:var(--t-sm);color:var(--c-text-2)}
+.nx-dl b{font:400 var(--t-lg)/1 var(--f-num);color:var(--c-text)}
+.nx-cd{display:flex;flex-direction:column;align-items:flex-end;gap:var(--s1);font:400 var(--t-xl)/1 var(--f-num);color:var(--c-text)}
+.nx-cd small{font:400 var(--t-xs)/1 var(--f-body);color:var(--c-text-3)}
+.nx-cd .dg{display:inline-block}
+.nx.hot .nx-cd{color:var(--c-led)}
+.nx-b1{display:flex;align-items:center;gap:var(--s2);margin-top:var(--s3);padding-top:var(--s2);border-top:1px solid var(--c-rule);font-size:var(--t-sm)}
+.nx-b1 .nm{font-weight:700}
+.nx-b1 .rt{margin-left:auto;color:var(--c-text-2);font-size:var(--t-xs)}
+.nx-b1 .rt b{font-size:var(--t-sm);color:var(--c-text)}
+.nx-bar{height:2px;margin-top:var(--s2);background:var(--c-panel-2)}
+.nx-bar i{display:block;height:100%;background:var(--c-text-3);transform-origin:left;transition:transform var(--d-sheet) var(--ease-out) var(--d-slow)}
+.nx-end{display:block;margin-top:var(--s2);font:400 var(--t-xl)/1.3 var(--f-disp)}
+.nx-end b{font:400 var(--t-2xl)/1 var(--f-num);color:var(--c-text)}
+.nx-tm{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s3);margin-top:var(--s3)}
+.nx-tm .tv{display:inline-flex;align-items:center;gap:var(--s1);font-size:var(--t-sm)}
+.nx-tm .tv small{font-size:var(--t-xs);color:var(--c-text-3)}
+.nx-endp{margin-top:var(--s2);font-size:var(--t-sm);color:var(--c-text-2)}
+/* 次の3レース */
+.nx3{display:flex;background:var(--c-board);border-bottom:1px solid var(--c-rule)}
+.nx3 a{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:center;min-height:48px;padding:var(--s1) var(--s3);border-left:1px solid var(--c-rule);font-size:var(--t-xs);color:var(--c-text-2)}
+.nx3 a:first-child{border-left:0;padding-left:var(--gut)}
+.nx3 a b{font:400 var(--t-md)/1 var(--f-num);color:var(--c-text-2)}
+.nx3 a span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cxl{padding:var(--s3) var(--gut);background:var(--c-warn-bg);border-bottom:1px solid var(--c-rule);color:var(--c-warn);font-size:var(--t-sm);font-weight:700}
 
-/* ===== 下半分の作り直し（検査 C2・H7） ===== */
-#hl{display:none!important}
-.cxl{margin:0 -12px;padding:10px 16px;background:#2a0f0c;border-bottom:1px solid var(--hot);color:#ffb4a3;font-size:14px;font-weight:700}
-.sub .meta,.sh .meta{color:var(--t-mute);font-size:12px;font-weight:500}
-/* 段見出し：細い帯＋小さな字。見出しの添え書きは外す */
-.bk{display:flex;align-items:center;gap:10px;margin:36px 0 4px;padding:0;border:0;font:700 12px/1 -apple-system,sans-serif;letter-spacing:.18em;color:var(--led-soft)}
-.bk::after{content:"";flex:1;height:1px;background:var(--t-line-strong)}
-.sh{display:flex;align-items:baseline;gap:10px;margin:22px 0 10px!important;font:400 21px/1.3 "Dela Gothic One",sans-serif;letter-spacing:.02em;color:var(--t-text)}
-.sh>span:not(.meta):not(.num):not([id]){display:none}
-.sh a{margin-left:auto;font:700 13px/1 -apple-system,sans-serif;color:var(--led)}
-/* 今日の注目：時刻表 */
-.sbt-n{margin:-4px 0 8px;font-size:13px;color:var(--t-dim)}
-.sbt-r{margin:0 -12px;background:var(--board);border-top:1px solid var(--line)}
-.sbr{display:grid;grid-template-columns:58px 1fr auto;grid-template-areas:"t m s" "t b s";column-gap:10px;row-gap:4px;align-items:center;min-height:64px;padding:10px 16px;border-bottom:1px solid var(--line);color:var(--t-text);text-decoration:none}
-.sbr .t{grid-area:t;font:400 26px/1 "Bebas Neue","Barlow Condensed",sans-serif;color:var(--led-soft)}
-.sbr .m{grid-area:m;display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
-.sbr .v{display:flex;align-items:center;gap:6px;font-size:15px}
-.sbr .v .gr{margin:0}
-.sbr .k{font-size:12px;font-weight:700;color:var(--t-dim);padding:2px 6px;box-shadow:inset 0 0 0 1px var(--t-line-strong)}
-.sbr .k.top{color:#111;background:var(--led);box-shadow:none}
-.sbr .b1{grid-area:b;display:flex;align-items:center;gap:6px;font-size:13px;min-width:0}
-.sbr .b1 small{color:var(--t-dim);font-size:12px}
-.sbr .s{grid-area:s;font-size:12px;font-weight:700;color:var(--t-dim)}
-.sbr.nx-on{box-shadow:inset 3px 0 0 var(--led)}
-.sbr.nx-on .s{color:var(--led)}
-.sbr.past .t,.sbr.past .v{color:#8b99b0}
-.sbt-more{display:block;width:100%;min-height:44px;margin:0;border:0;border-bottom:1px solid var(--line);background:var(--board);color:var(--t-dim);font-size:13px;font-weight:700}
-.sbt-e{margin:0;padding:16px;color:var(--t-dim);font-size:14px}
-/* 箱の枠をやめ、盤面の帯と区切り線に */
-.fol-box,.ip-box,.ann,.kn,.ans-c{border:0!important;border-radius:0!important;background:var(--board)!important;box-shadow:none!important}
-.fol-box,.ip-box,.ann{margin-left:-12px;margin-right:-12px}
-.ans-g{gap:2px!important}
-.ans-c .v{font:400 54px/1 "Bebas Neue","Barlow Condensed",sans-serif!important;color:var(--led)!important}
-.ans-c.kata .v{color:var(--t-text)!important}
-.ans-c .bar{height:6px!important;border-radius:0!important}
-.ans-c .bar i{border-radius:0!important}
-.kn{display:block;padding:14px 16px!important;margin:0 -12px}
-.ch-card{border:0!important;border-radius:0!important;background:var(--board)!important}
-.ch-rail{scroll-padding-inline:12px}
-/* サイトの地図 */
-.smap{margin:40px -12px 0;padding:20px 16px 8px;background:var(--board);border-top:1px solid var(--line)}
-.smap-q{display:flex;gap:0;margin:0 0 16px}
-.smap-q input{flex:1;min-width:0;height:46px;padding:0 12px;border:1px solid var(--t-line-strong);border-right:0;background:var(--t-bg);color:var(--t-text);font-size:16px;border-radius:0}
-.smap-q button{min-width:72px;height:46px;border:0;background:var(--led);color:#111;font-weight:800;font-size:15px}
-.smap-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
-.smap-g a{display:flex;align-items:center;min-height:44px;padding:0 4px;color:var(--t-text-soft);font-size:13px;text-decoration:none;border-bottom:1px solid var(--line)}
-
-/* ===== 再検査の指摘 ===== */
+/* ---------- 切り替え・件数 ---------- */
+.seg{position:relative;display:flex;margin:var(--s4) 0 0;border-bottom:1px solid var(--c-rule)}
+.seg button{position:relative;z-index:1;flex:1;display:flex;align-items:center;justify-content:center;gap:var(--s2);height:48px;background:none;border:0;color:var(--c-text-2);font-size:var(--t-md);font-weight:700;cursor:pointer;transition:color var(--d-base) var(--ease-in-out)}
+.seg button.on{color:var(--c-text)}
+.seg svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.seg-ind{position:absolute;left:0;bottom:-1px;width:50%;height:2px;background:var(--c-led);transition:transform var(--d-base) var(--ease-in-out);pointer-events:none}
+.seg.b .seg-ind{transform:translateX(100%)}
 .ugTabBar{display:none!important}
-html{scroll-padding-bottom:72px;color-scheme:dark}
-a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--led);outline-offset:2px}
-/* 余白の決まりを1つに：データの盤面は端から端まで、文章は内側（N4） */
-.ans-g,.promo,#chBox{margin-left:-12px!important;margin-right:-12px!important}
-.ans-f,.ntl,.ans-d,.ch-note{margin-left:0;margin-right:0}
-.ann .an{display:flex;flex-direction:column;gap:2px;margin:0!important;padding:12px 16px!important;border:0!important;border-radius:0!important;border-bottom:1px solid var(--line)!important;background:transparent!important}
-.ann .an span{white-space:normal!important;overflow:visible!important}
-#ytNew{display:none!important}
-.ans-c .v{font-size:46px!important}
-/* 主役：終わったあとの明日の開催 */
-.nx-end b{font:400 34px/1 "Bebas Neue","Barlow Condensed",sans-serif;color:var(--led)}
-.nx-tm{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px}
-.nx-tm .tv{display:inline-flex;align-items:center;gap:5px;font-size:15px}
-.nx-tm .tv .gr{margin:0}
-.nx-tm .tv small{font-size:12px;color:var(--t-dim)}
-/* 時刻表：時刻の列は中身の幅（書体が遅れて届いても重ならない） */
-.sbr{grid-template-columns:min-content 1fr auto}
-.mt i.u{background:#2a3754}
+/* 共通の動きの部品（ugoki.css）の金を、決まりの色へ */
+body .ugDots i.ugOn{background:var(--c-text)}
+body .ugChk svg{stroke:var(--c-text)}
+.sub{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s3);min-height:24px;margin:var(--s3) 0 var(--s2);font-size:var(--t-sm);color:var(--c-text-2)}
+.sub b{font:400 var(--t-lg)/1 var(--f-num);color:var(--c-text);margin-right:2px}
+.sub .meta{font-size:var(--t-xs);color:var(--c-text-3)}
+
+/* ---------- 24場の電光掲示板（ここだけ大胆に） ---------- */
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s1);margin:0 calc(var(--gut) * -1);padding:var(--s1);background:var(--c-board)}
+.grid.wait{min-height:440px}
+.grid.off{display:none}
+.c{position:relative;display:flex;flex-direction:column;min-height:96px;padding:var(--s2) var(--s2) var(--s2);background:var(--c-panel);transition:background-color var(--d-fast) ease}
+.c:active{background:var(--c-panel-2)}
+.c.done{background:var(--c-ink)}
+.c.done .vn,.c.done .dy,.c.done .ft{color:var(--c-text-3)}
+.c.done .gr{background:transparent!important;color:var(--c-text-3)!important;box-shadow:inset 0 0 0 1px var(--c-rule-2)}
+.c .vn{position:relative;display:block;padding-right:var(--s3);font:400 var(--t-md)/1.3 var(--f-disp);letter-spacing:.02em;white-space:nowrap}
+.c .vn .ics{position:absolute;right:-2px;top:-2px;display:flex;flex-direction:column}
+.c .vn .ics .ic{width:13px;height:13px}
+.c .md{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s1);margin-top:var(--s1)}
+.c .dy{flex:none;font-size:var(--t-xs);color:var(--c-text-2);white-space:nowrap}
+.c .ft{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:var(--s1);margin-top:auto;padding-top:var(--s1);font-size:var(--t-xs);color:var(--c-text-2)}
+.c .ft b{font:400 var(--t-lg)/1 var(--f-num);color:var(--c-text);margin:0}
+.c .ft.cx{align-self:flex-start;padding:0 var(--s1);box-shadow:inset 0 0 0 1px var(--c-rule-2);color:var(--c-text);font-weight:700}
+.c.h2{box-shadow:inset 0 2px 0 var(--c-text-3)}
+.c.h1{box-shadow:inset 0 2px 0 var(--c-led)}
+.c.off{min-height:var(--hit);padding:0;align-items:center;justify-content:center;background:none;font-size:var(--t-sm);color:var(--c-text-3)}
+/* 12レースの進み具合 */
+.mt{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:1px;margin-top:var(--s2)}
+.mt i{display:block;height:5px;background:var(--c-panel-2);transform-origin:0 50%}
+.mt i.d{background:var(--c-text-3)}
+.mt i.n{background:var(--c-text)}
+.mt i.x{background:transparent;box-shadow:inset 0 0 0 1px var(--c-rule-2)}
+.mt i.j{animation:dzTick var(--d-sheet) var(--ease-out) both}
+@keyframes dzTick{0%{background:var(--c-text);transform:scaleY(2.2)}100%{background:var(--c-text-3);transform:scaleY(1)}}
+.offl{margin:var(--s2) 0 0;font-size:var(--t-sm);line-height:1.6;color:var(--c-text-3)}
+.grid.wait~.offl[hidden]{display:block!important;min-height:3.4em;visibility:hidden}
+.lg{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s4);margin:var(--s3) 0 0;font-size:var(--t-xs);color:var(--c-text-2)}
+.lg span{display:inline-flex;align-items:center;gap:var(--s1)}
+.lg i{display:inline-block;width:12px;height:2px;background:var(--c-text-3)}
+/* 締切順 */
+.list{display:none;margin:0 calc(var(--gut) * -1)}
+.list.on{display:block}
+.row{display:grid;grid-template-columns:min-content 1fr auto;column-gap:var(--s3);row-gap:2px;align-items:baseline;min-height:56px;padding:var(--s3) var(--gut);border-bottom:1px solid var(--c-rule)}
+.row .tm{grid-row:1/3;align-self:center;font:400 var(--t-xl)/1 var(--f-num)}
+.row .vv{font-size:var(--t-md);font-weight:700}
+.row .vv .num{font-size:var(--t-lg);margin-left:var(--s2)}
+.row .kk{font-size:var(--t-xs);color:var(--c-text-2);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}
+.row .dd{grid-column:2/4;font-size:var(--t-sm);color:var(--c-text-2)}
+.row .dd b{color:var(--c-text)}
+.row.past .tm,.row.past .vv{color:var(--c-text-3)}
+.list .more{margin:0;width:100%}
+.more,.sbt-more,.fol-more{display:flex;align-items:center;justify-content:center;width:calc(100% + var(--gut) * 2);min-height:48px;padding:0 var(--gut);background:var(--c-board);border:0;border-bottom:1px solid var(--c-rule);color:var(--c-text-2);font-size:var(--t-sm);font-weight:700;cursor:pointer}
+.fail{display:block;margin:var(--s3) 0;padding:var(--s3);box-shadow:inset 0 0 0 1px var(--c-rule-2);font-size:var(--t-md);color:var(--c-text-2)}
+
+/* ---------- 一覧の下の小さな行 ---------- */
+.below{margin-top:var(--s4)}
+.raihou{margin:var(--s2) 0 0;font-size:var(--t-sm);line-height:1.6;color:var(--c-text-2);font-variant-numeric:tabular-nums}
+.raihou b{color:var(--c-text);font-weight:700}
+.raihou span{display:block}
+.hajime{display:flex;align-items:center;gap:var(--s3);margin:var(--s2) 0 0;font-size:var(--t-sm);line-height:1.6;color:var(--c-text-2)}
+.hajime span{flex:1;min-width:0}
+.hajime a{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:var(--hit);min-width:var(--hit);font-weight:700;color:var(--c-text)}
+#ytNew,#hl{display:none!important}
+
+/* ---------- 行の一覧（時刻表・フォロー・お知らせ） ---------- */
+.sbt-n{margin:calc(var(--s1) * -1) 0 var(--s3);font-size:var(--t-sm);color:var(--c-text-2)}
+.sbt-r,.fol-box,.ip-box,.ann{background:var(--c-board);border-top:1px solid var(--c-rule)}
+.sbr{display:grid;grid-template-columns:min-content 1fr auto;grid-template-areas:"t m s" "t b s";column-gap:var(--s3);row-gap:var(--s1);align-items:center;min-height:64px;padding:var(--s3) var(--gut);border-bottom:1px solid var(--c-rule)}
+.sbr:active,.fol-r:active,.an:active,.row:active{background:var(--c-panel)}
+.sbr .t{grid-area:t;font:400 var(--t-xl)/1 var(--f-num);color:var(--c-text)}
+.sbr .m{grid-area:m;display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap;min-width:0}
+.sbr .v{display:flex;align-items:center;gap:var(--s1);font-size:var(--t-md)}
+.sbr .k{font-size:var(--t-xs);font-weight:700;color:var(--c-text-2);padding:0 var(--s1);line-height:20px;box-shadow:inset 0 0 0 1px var(--c-rule-2)}
+.sbr .k.top{color:#111;background:var(--c-text);box-shadow:none}
+.sbr .b1{grid-area:b;display:flex;align-items:center;gap:var(--s2);font-size:var(--t-sm);min-width:0}
+.sbr .b1 small{font-size:var(--t-xs);color:var(--c-text-2)}
+.sbr .s{grid-area:s;font-size:var(--t-xs);font-weight:700;color:var(--c-text-2)}
+.sbr.nx-on{box-shadow:inset 2px 0 0 var(--c-text)}
+.sbr.nx-on .s{color:var(--c-text)}
+.sbr.past .t,.sbr.past .v{color:var(--c-text-3)}
+.sbt-e{padding:var(--s4) var(--gut);font-size:var(--t-sm);color:var(--c-text-2)}
+.fol-r{display:flex;align-items:center;gap:var(--s3);min-height:56px;padding:0 var(--gut);border-bottom:1px solid var(--c-rule)}
+.fol-k{flex:none;min-width:40px;padding:0 var(--s1);font-size:var(--t-xs);line-height:20px;text-align:center;color:var(--c-text-2);box-shadow:inset 0 0 0 1px var(--c-rule-2)}
+.fol-n{flex:none;max-width:9em;font-size:var(--t-md);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fol-v{flex:1;min-width:0;font-size:var(--t-sm);color:var(--c-text-2);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fol-v b{color:var(--c-text);font-weight:700}
+.fol-box.shut>.fol-r:nth-child(n+4){display:none}
+.an{display:flex;flex-direction:column;gap:var(--s1);min-height:56px;padding:var(--s3) var(--gut);border-bottom:1px solid var(--c-rule)}
+.an small{font-size:var(--t-xs);color:var(--c-text-3)}
+.an b{font-size:var(--t-md);font-weight:700;line-height:1.4}
+.an span{font-size:var(--t-sm);line-height:1.6;color:var(--c-text-2)}
+.an.pri b{color:var(--c-text)}
+.an.pri em{margin-top:var(--s2);align-self:flex-start;font-style:normal;font-size:var(--t-sm);font-weight:700;color:#111;background:var(--c-led);padding:var(--s1) var(--s3)}
+
+/* ---------- 今日の1本 ---------- */
+.ip-t{padding:var(--s3) var(--gut) 0;font-size:var(--t-md);font-weight:700;line-height:1.5}
+.ip-v{margin-top:var(--s1);padding:0 var(--gut) var(--s3);font-size:var(--t-sm);line-height:1.6;color:var(--c-text-2)}
+.ip-v b{font:400 var(--t-xl)/1 var(--f-num);color:var(--c-text)}
+.ip-v .zn{display:inline-block;white-space:nowrap;margin-left:.6em}
+.ip-d{border-top:1px solid var(--c-rule)}
+.ip-d summary,.ans-d summary{display:flex;align-items:center;min-height:48px;padding:0 var(--gut);font-size:var(--t-sm);font-weight:700;color:var(--c-text);cursor:pointer;list-style:none}
+.ip-d summary::-webkit-details-marker,.ans-d summary::-webkit-details-marker{display:none}
+.ip-d summary::after,.ans-d summary::after{content:"+";margin-left:auto;color:var(--c-text-3);font-size:var(--t-md)}
+.ip-d[open] summary::after,.ans-d[open] summary::after{content:"\2212"}
+.ip-r{display:flex;align-items:center;gap:var(--s3);min-height:var(--hit);padding:0 var(--gut);border-top:1px solid var(--c-rule);font-size:var(--t-sm)}
+.ip-r .n{flex:none;width:5.5em;font-weight:700;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.ip-r .j{flex:1;min-width:0;color:var(--c-text-2);font-size:var(--t-xs)}
+.ip-r .v{flex:none;min-width:7.5em;text-align:right;color:var(--c-text-2);font-variant-numeric:tabular-nums}
+.ip-r .v b{color:var(--c-text);font-weight:700}
+.ip-nm{overflow-wrap:anywhere}
+.ip-go{display:inline-flex;align-items:center;min-height:var(--hit);color:var(--c-text);font-weight:700;font-size:var(--t-sm)}
+.ip-f{padding:var(--s2) var(--gut) var(--s3);border-top:1px solid var(--c-rule);font-size:var(--t-xs);line-height:1.6;color:var(--c-text-3)}
+
+/* ---------- 場の朝刊（横送り） ---------- */
+.ch-rail{display:flex;gap:var(--s1);overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:var(--gut);scrollbar-width:none;padding:var(--s1) var(--gut);background:var(--c-board)}
+.ch-rail::-webkit-scrollbar{display:none}
+.ch-card{flex:0 0 74%;max-width:300px;scroll-snap-align:start;display:flex;flex-direction:column;gap:var(--s1);min-height:128px;padding:var(--s3) var(--s4);background:var(--c-panel);box-shadow:inset 0 2px 0 var(--c-rule-2)}
+.ch-card.g-sg{box-shadow:inset 0 2px 0 var(--g-sg)}.ch-card.g-g1{box-shadow:inset 0 2px 0 var(--c-text)}.ch-card.g-g2{box-shadow:inset 0 2px 0 var(--c-text-2)}.ch-card.g-lady{box-shadow:inset 0 2px 0 var(--g-lady)}
+.ch-v{font-size:var(--t-xs);color:var(--c-text-2)}
+.ch-v b{font-size:var(--t-sm);font-weight:700;color:var(--c-text);margin-right:var(--s1)}
+.ch-t{font-size:var(--t-md);font-weight:700;line-height:1.4}
+.ch-l{font-size:var(--t-sm);line-height:1.6;color:var(--c-text-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ch-go{display:none}
+.ch-gb{display:inline-block;font-size:var(--t-xs);font-weight:700;padding:0 var(--s1);margin-right:var(--s1);line-height:20px;color:var(--c-text);box-shadow:inset 0 0 0 1px var(--c-rule-2);vertical-align:1px}
+.ch-gb.g1{box-shadow:inset 0 0 0 1px var(--c-text)}.ch-gb.sg{background:var(--g-sg);box-shadow:none}.ch-gb.lady{background:var(--g-lady);color:var(--g-lady-tx);box-shadow:none}
+.ch-note{margin-top:var(--s2);font-size:var(--t-xs);line-height:1.6;color:var(--c-text-3)}
+#annH{scroll-margin-top:80px}
+#kbTop .sh{margin:var(--s3) 0 var(--s2)}
+
+/* ---------- 答え合わせ（数字の盤面） ---------- */
+.ans-g{display:grid;grid-template-columns:1fr 1fr;gap:var(--s1);padding:var(--s1);background:var(--c-board)}
+.ans-c{display:flex;flex-direction:column;padding:var(--s3) var(--s4) var(--s4);background:var(--c-panel)}
+@supports (grid-template-rows:subgrid){.ans-g{grid-template-rows:auto auto auto auto}.ans-c{display:grid;grid-row:span 4;grid-template-rows:subgrid;row-gap:0;align-content:start}.ans-c .v{align-self:end}}
+.ans-c .k{display:block;font-size:var(--t-xs);line-height:1.6;color:var(--c-text-2)}
+.ans-c .nw{white-space:nowrap}
+.ans-c .v{display:block;margin:var(--s2) 0 var(--s1);font:400 var(--t-3xl)/1 var(--f-num)}
+.ans-c .v{color:var(--c-text)}
+.ans-c .u{font-size:var(--t-xs);color:var(--c-text-2)}
+.ans-c .u b{color:var(--c-text);font-weight:700}
+.ans-c .bars{display:grid;gap:var(--s1);margin-top:var(--s3)}
+.ans-c .bar{height:6px;background:var(--c-panel-2)}
+.ans-c .bar i{display:block;height:100%}
+.ans-c.are .bar.me i{background:var(--c-text-2)}.ans-c.kata .bar.me i{background:var(--c-ok)}
+.ans-c .bar.base i{background:var(--c-text-3)}
+.ans-f{margin-top:var(--s3);font-size:var(--t-xs);line-height:1.6;color:var(--c-text-3)}
+.ntl{display:flex;align-items:center;gap:var(--s2);min-height:48px;margin-top:var(--s3);padding:0 var(--s3);box-shadow:inset 0 0 0 1px var(--c-rule-2);font-size:var(--t-sm);font-weight:700;color:var(--c-text)}
+.ntl i{display:none}
+.ans-d{margin-top:var(--s2);box-shadow:inset 0 0 0 1px var(--c-rule)}
+.ans-d summary{padding:0 var(--s3)}
+.ans-b{padding:var(--s1) var(--s3) var(--s3);font-size:var(--t-sm);line-height:1.6;color:var(--c-text-2)}
+.ans-b h3{margin:var(--s4) 0 var(--s1);font-size:var(--t-sm);color:var(--c-text)}
+.ans-b p{margin:var(--s1) 0}
+.ans-b .day{padding:var(--s2) var(--s3);background:var(--c-panel)}
+.ans-b .day b{color:var(--c-text)}
+.ans-b table{width:100%;border-collapse:collapse;margin:var(--s2) 0;font-size:var(--t-xs)}
+.ans-b th,.ans-b td{border:1px solid var(--c-rule);padding:var(--s1) var(--s2);text-align:left;vertical-align:top}
+.ans-b a{display:inline-block;padding:var(--s3) 0;margin:calc(var(--s3) * -1) 0;color:var(--c-text);text-decoration:underline}
+
+/* ---------- 読みもの ---------- */
+.kn{display:block;padding:var(--s3) 0 var(--s4);border-top:1px solid var(--c-rule);border-bottom:1px solid var(--c-rule)}
+.kn-no{display:block;font-size:var(--t-xs);color:var(--c-text-3)}
+.kn-t{display:block;margin-top:var(--s1);font-size:var(--t-lg);font-weight:700;line-height:1.4}
+.kn-d{margin-top:var(--s2);font-size:var(--t-sm);line-height:1.6;color:var(--c-text-2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+
+/* ---------- あべの発信 ---------- */
+.promo{background:var(--c-board);border-top:1px solid var(--c-rule)}
+.yto{display:flex;align-items:center;gap:var(--s3);min-height:64px;padding:var(--s2) var(--gut);border-bottom:1px solid var(--c-rule)}
+.yto-av{flex:none;position:relative;width:var(--hit);height:var(--hit)}
+.yto-av img{display:block;width:var(--hit);height:var(--hit);border-radius:50%;object-fit:cover}
+.yto-ic{position:absolute;right:-5px;bottom:-3px;width:22px;height:16px;display:flex;align-items:center;justify-content:center;background:#e0261b;border-radius:4px;box-shadow:0 0 0 2px var(--c-board)}
+.yto-ic svg{width:8px;height:8px;fill:#fff}
+.yto-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--s1)}
+.yto-l{font-size:var(--t-xs);font-weight:700;color:var(--c-text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yto-s{font-size:var(--t-xs);color:var(--c-text-2)}
+.yto-t{font-size:var(--t-md);font-weight:700;line-height:1.3}
+.yto-go{flex:none;font-size:var(--t-sm);font-weight:700;color:var(--c-text)}
+.sns{padding:var(--s3) var(--gut) var(--s4);border-bottom:1px solid var(--c-rule)}
+.sns-t{display:block;font-size:var(--t-sm);font-weight:700;line-height:1.4}
+.sns-new{display:inline-block;font-style:normal;font-size:var(--t-xs);font-weight:700;line-height:1.5;padding:0 var(--s1);color:#111;background:var(--c-text);vertical-align:1px}
+.sns-row{display:grid;grid-template-columns:1fr 1fr;gap:var(--s1);margin-top:var(--s2)}
+.sns-a{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:56px;padding:var(--s1) var(--s2);color:#fff;line-height:1.3}
+.sns-a b{font-size:var(--t-md);font-weight:700}.sns-a small{font-size:var(--t-xs)}
+.sns-x{background:#000;box-shadow:inset 0 0 0 1px var(--c-rule-2)}.sns-ig{background:#b3245f}
+@media (max-width:359px){.ytoW{display:none}}
+
+/* ---------- サイトの地図・フッター ---------- */
+.smap{margin-top:var(--s6);padding:var(--s5) var(--gut) var(--s2);background:var(--c-board);border-top:1px solid var(--c-rule)}
+.smap-q{display:flex;margin:0 0 var(--s4)}
+.smap-q input{flex:1;min-width:0;height:48px;padding:0 var(--s3);border:1px solid var(--c-rule-2);border-right:0;background:var(--c-ink);color:var(--c-text);font-size:var(--t-md)}
+.smap-q input::placeholder{color:var(--c-text-3);opacity:1}
+.smap-q button{min-width:72px;height:48px;border:0;background:var(--c-led);color:#111;font-weight:700;font-size:var(--t-sm)}
+.smap-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.smap-g a{display:flex;align-items:center;min-height:var(--hit);padding:0 var(--s1);border-bottom:1px solid var(--c-rule);color:var(--c-text-2);font-size:var(--t-sm)}
+.site-ft{margin:var(--s6) 0 0;padding:var(--s4) 0 var(--s2);border-top:1px solid var(--c-rule);text-align:center;font-size:var(--t-xs);line-height:1.6;color:var(--c-text-3)}
+
+/* ---------- 下のタブ・メニュー ---------- */
+.tb{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--c-ink);border-top:1px solid var(--c-rule);padding-bottom:env(safe-area-inset-bottom);transform:translateZ(0)}
+.tb-in{max-width:600px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);height:var(--tabbar)}
+.tb a,.tb button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s1);background:none;border:0;font-size:var(--t-xs);font-weight:700;color:var(--c-text-3);cursor:pointer}
+.tb .on{color:var(--c-text)}
+.tb svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.shbd{position:fixed;inset:0;z-index:28;background:rgba(0,0,0,.6);touch-action:none}
+.sheet{position:fixed;left:0;right:0;bottom:calc(var(--tabbar) + env(safe-area-inset-bottom));z-index:29;max-height:calc(100dvh - 128px - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;background:var(--c-ink);border-top:1px solid var(--c-rule);touch-action:pan-y}
+.sheet-in{max-width:600px;margin:0 auto;display:grid;grid-template-columns:repeat(2,1fr)}
+.sheet .sh2{grid-column:1/-1;padding:var(--s2) var(--gut) var(--s1);font-size:var(--t-xs);color:var(--c-text-3);border-bottom:1px solid var(--c-rule)}
+.sheet .q{grid-column:1/-1;display:flex;align-items:center;gap:var(--s2);padding:var(--s3) var(--gut);border-bottom:1px solid var(--c-rule)}
+.sheet .q input{flex:1;min-width:0;height:var(--hit);padding:0 var(--s3);border:1px solid var(--c-rule-2);background:var(--c-board);color:var(--c-text);font-size:var(--t-md)}
+.sheet .q input::placeholder{color:var(--c-text-3);opacity:1}
+.sheet .q button{flex:none;display:flex;align-items:center;justify-content:center;width:var(--hit);height:var(--hit);padding:0;border:1px solid var(--c-rule-2);background:none;cursor:pointer}
+.sheet .q svg{width:20px;height:20px;stroke:var(--c-text);stroke-width:1.6;fill:none}
+.sheet .g2{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr)}
+.sheet .g2 a{display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;gap:2px;min-height:56px;padding:var(--s1) 2px;border-right:1px solid var(--c-rule);border-bottom:1px solid var(--c-rule);font-size:var(--t-sm)}
+.sheet .g2 a:nth-child(4n),.sheet .g2 a:last-child{border-right:0}
+.sheet .g2 b{font-weight:700;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}
+.sheet .g2 small{display:block;font-size:var(--t-xs);line-height:1.3;color:var(--c-text-3);word-break:keep-all;overflow-wrap:anywhere}
+@media (max-height:760px){.sheet .sh2{display:none}}
+
+/* ---------- 場のシート ---------- */
+.vs-bd{position:fixed;inset:0;z-index:58;background:rgba(0,0,0,.6);opacity:0;transition:opacity var(--d-slow) ease}
+.vs-bd.on{opacity:1}
+.vs{position:fixed;left:0;right:0;bottom:0;z-index:59;max-width:600px;margin:0 auto;height:92dvh;display:flex;flex-direction:column;background:var(--c-panel);border-top:1px solid var(--c-rule-2);transform:translateY(100%);transition:transform var(--d-sheet) var(--ease-drawer);will-change:transform}
+.vs.drag{transition:none}
+.vs-h{flex:none;padding:var(--s2) var(--gut) var(--s3);touch-action:none;cursor:grab}
+.vs-h .grip{display:block;width:var(--hit);height:5px;margin:0 auto var(--s3);background:var(--c-rule-2)}
+.vs-t{display:flex;align-items:baseline;gap:var(--s3)}
+.vs-t b{font:400 var(--t-2xl)/1.1 var(--f-disp)}
+.vs-t span{font-size:var(--t-sm);color:var(--c-text-2)}
+.vs-x{margin-left:auto;min-width:var(--hit);min-height:var(--hit);border:0;background:none;color:var(--c-text);font-size:var(--t-sm);font-weight:700}
+.vs-in{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.vr{display:block;padding:var(--s3) var(--gut);border-top:1px solid var(--c-rule)}
+.vr:active{background:var(--c-panel-2)}
+.vr-1{display:flex;align-items:baseline;gap:var(--s3)}
+.vr-1 .r{min-width:52px;font:400 var(--t-2xl)/1 var(--f-num)}
+.vr-1 .tm{font:400 var(--t-lg)/1 var(--f-num);color:var(--c-text-2)}
+.vr-1 .k{flex:1;min-width:0;font-size:var(--t-xs);color:var(--c-text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vr-1 .st{font-size:var(--t-xs);font-weight:700;color:var(--c-text-2);white-space:nowrap}
+.vr.nx-on{box-shadow:inset 2px 0 0 var(--c-text)}
+.vr.nx-on .tm,.vr.nx-on .st{color:var(--c-text)}
+.vr.past .r,.vr.past .tm{color:var(--c-text-3)}
+.vr.cx .st{color:var(--c-warn)}
+.vr.nx-on.soon .st{color:var(--c-led)}
+.vr-2{display:flex;align-items:center;gap:var(--s2);margin-top:var(--s2);font-size:var(--t-sm)}
+.vr-2 .rt{margin-left:auto;color:var(--c-text-2);font-size:var(--t-xs)}
+.vr-2 .rt b{color:var(--c-text);font-weight:700}
+.vr-3{display:flex;align-items:center;gap:var(--s1);margin-top:var(--s2);font-size:var(--t-xs);color:var(--c-text-2)}
+.vr-3 .wk{width:28px;height:20px;font-size:var(--t-md)}
+.vs .mt{margin-top:var(--s3)}
+.vs-go{position:fixed;left:0;right:0;bottom:0;z-index:61;max-width:600px;margin:0 auto;display:flex;align-items:center;justify-content:center;min-height:52px;padding-bottom:env(safe-area-inset-bottom);background:var(--c-led);color:#111;font-weight:700;font-size:var(--t-md);transform:translateY(110%);visibility:hidden;transition:transform var(--d-slow) var(--ease-out),visibility 0s linear var(--d-slow)}
+html.vs-open .vs-go{transform:none;visibility:visible;transition:transform var(--d-slow) var(--ease-out) var(--d-fast),visibility 0s}
+
+/* ---------- 押したときの反応・動きを減らす設定 ---------- */
+a[href]:active,button:not(:disabled):active,summary:active{opacity:.7;transition:opacity 0s linear .05s}
+.c:active,.nx:active,.sbr:active,.row:active,.fol-r:active,.vr:active{opacity:1}
+@media (prefers-reduced-motion:reduce){
+  .seg-ind,.vs,.vs-bd,.vs-go,.nx-bar i,.c{transition:none}
+  .mt i.j{animation:none}
+}
+@media (max-width:359px){
+  .c{padding:var(--s1)}.c .vn{font-size:var(--t-md);padding-right:var(--s3)}.cap .tg{white-space:normal;text-align:right;line-height:1.4}
+}
+
 </style>
 <link rel="stylesheet" href="./assets/ugoki.css?v=a0c08edf">
 </head>
@@ -682,7 +478,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 <div class="nx3 ugBoard" id="nx3" hidden></div>
 <p class="cxl" id="cxL" hidden></p>
 <section class="fol" id="kbTop" hidden aria-label="保存した買い目">
-  <h2 class="sh" style="margin-top:18px">保存した買い目<a href="./note/#bets">一覧</a></h2>
+  <h2 class="sh">保存した買い目<a href="./note/#bets">一覧</a></h2>
   <div class="fol-box" id="kbTopRows"></div>
 </section>
 <script>
@@ -779,7 +575,7 @@ window.dzFold=function(rows,key){
 <script>/* 来訪の1行は todayTop.json が届いてから入るので、出る行数ぶんの高さを先に空けておく（連続来訪が続く人は2行・2026-11-10） */(function(){var el=document.getElementById("raihouLine"),n=1;try{var V=JSON.parse(localStorage.getItem("dz_visit")||"{}")||{},j=new Date(Date.now()+9*3600e3),td=j.toISOString().slice(0,10).replace(/-/g,""),yd=new Date(j.getTime()-864e5).toISOString().slice(0,10).replace(/-/g,""),st=+V.streak||0;if((V.last===td&&st>=2)||(V.last===yd&&st>=1))n=2;}catch(e){}el.style.minHeight=(n*1.6)+"em";el.hidden=false;})();</script>
 <p class="raihou ima" id="imaLine" hidden></p>
 <script>/* 今見ている人数（assets/imaMiteru.js が入れる・5人以上のときだけ）。このタブで前に出ていたら、1行ぶんの高さを先に空けて下がずれないようにする（2026-11-13） */(function(){try{var v=JSON.parse(sessionStorage.getItem("dzIma")||"{}");if(v&&v.n>=5&&Date.now()-v.t<600000){var el=document.getElementById("imaLine");el.style.minHeight="1.6em";el.hidden=false;}}catch(e){}})();</script>
-<p class="hajime" id="hajime" hidden><span>はじめての方へ：場をタップすると、その場の12レースが下から開きます</span><a href="./torisetsu/">使い方 ›</a></p>
+<p class="hajime" id="hajime" hidden><span>はじめての方へ：場をタップすると、その場の12レースが下から開きます</span><a href="./torisetsu/">使い方</a></p>
 <script>/* 初回の日だけの1行案内（2026-12-04 けん裁定 1a）。最初に来た日を端末に覚え、その日のうちだけ出す */(function(){try{var t=new Date(Date.now()+9*3600e3).toISOString().slice(0,10),k="dz_hajime",v=localStorage.getItem(k);if(!v){localStorage.setItem(k,t);v=t;}if(v===t)document.getElementById("hajime").hidden=false;}catch(e){}})();</script>
 <a class="ytn" id="ytNew" href="./in/top/youtube-new/" target="_blank" rel="noopener" hidden><span class="ytn-ic" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M3 1.5v11l9.5-5.5z"/></svg></span><span class="ytn-t"><b>新しい動画</b>初心者でも迷わない3連単の買い方</span><span class="ytn-go">›</span></a>
 <script>/* 上の1行は描画の前に出す（後から出ると開催一覧が下へずれる）。期間は下の帯の告知と同じ */(function(){var n=Date.now();if(n>=Date.UTC(2026,11,4,9)&&n<Date.UTC(2026,11,10,15))document.getElementById("ytNew").hidden=false;})();</script>
@@ -797,11 +593,11 @@ window.dzFold=function(rows,key){
   <button type="button" class="sbt-more" id="sbTM" hidden aria-expanded="false"></button>
 </section>
 <section class="fol" id="fol" hidden aria-label="フォロー中の今日">
-  <h2 class="sh" style="margin-top:18px">フォロー中の今日<a href="./racers/">出走表へ</a></h2>
+  <h2 class="sh">フォロー中の今日<a href="./racers/">出走表へ</a></h2>
   <div class="fol-box" id="folRows"></div>
 </section>
 <section class="ip" id="ipS" hidden aria-labelledby="ipH">
-  <h2 class="sh" id="ipH" style="margin-top:18px">今日の1本<span>当地が得意な選手</span></h2>
+  <h2 class="sh" id="ipH">今日の1本<span>当地が得意な選手</span></h2>
   <div class="ip-box">
     <p class="ip-t" id="ipT"></p>
     <p class="ip-v" id="ipV"></p>
@@ -811,12 +607,12 @@ window.dzFold=function(rows,key){
 </section>
 
 <div class="bk">読む・知る<small>お知らせ・場の朝刊・答え合わせ・検証</small></div>
-  <h2 class="sh" id="annH" style="margin-top:14px" hidden>お知らせ</h2>
+  <h2 class="sh" id="annH" hidden>お知らせ</h2>
 <section class="ann" id="annS" aria-label="お知らせ" hidden>
     <a class="an upd" id="updL" href="./updates/" hidden><small id="updD">更新</small><span id="updT"></span></a>
 </section>
 
-<h2 class="sh chh" id="chHead" hidden><span id="chH2" style="font-size:16px;font-weight:800;color:var(--tx);letter-spacing:.06em">場の朝刊</span><span id="chSub"></span></h2>
+<h2 class="sh chh" id="chHead" hidden><span id="chH2">場の朝刊</span><span id="chSub"></span></h2>
 <div class="ch" id="chBox" hidden>
   <div class="ch-rail" id="chRail" role="list"></div>
   <p class="ch-note">前日までの確定データで書いた、場ごとの読みものです。予想・買い目は扱いません。</p>
@@ -829,7 +625,7 @@ window.dzFold=function(rows,key){
     <div class="ans-c kata"><span class="k">朝「堅め」と見た <span class="nw"><b class="num" id="nKata">—</b> レース</span></span><b class="v num" id="v-kata">—</b><span class="u">が堅く決着／いつもは <b class="num" id="bKata">—</b></span>
       <div class="bars" aria-hidden="true"><div class="bar me"><i id="barKata" style="width:0"></i></div><div class="bar base"><i id="barKataB" style="width:0"></i></div></div></div>
   </div>
-  <p class="ans-f num">棒は上が見立て、下がいつも（全レース）。毎朝の見立てを夜に答え合わせ ─ <span id="v-total">—</span>レース<span id="v-asof"></span>。有料noteとは仕組みも集計も別です。</p>
+  <p class="ans-f num">棒は上が見立て、下がいつも（全レース）。毎朝の見立てを夜に答え合わせ。<span id="v-total">—</span>レース<span id="v-asof"></span>。有料noteとは仕組みも集計も別です。</p>
   <a class="ntl" href="https://note.com/abeken2000" target="_blank" rel="noopener">買い目は有料noteで（この答え合わせとは別の仕組み）<i aria-hidden="true">›</i></a>
   <details class="ans-d"><summary>前日の結果と、数え方</summary><div class="ans-b">
     <div class="day" id="dayBox"><b class="num" id="dDate">—</b> の答え合わせ（<span class="num" id="dN">—</span>レース）<br>「荒れる」と見た <b class="num" id="dHn">—</b> 本のうち <b class="num" id="dHh">—</b> 本が荒れた／「堅め」と見た <b class="num" id="dKn">—</b> 本のうち <b class="num" id="dKh">—</b> 本が堅く決着<br><span id="dNote"></span></div>
@@ -858,20 +654,20 @@ window.dzFold=function(rows,key){
 </a>
 <div class="bk">あべの発信<small>YouTube・SNS</small></div>
 <div class="promo">
-<a class="yto" href="./in/top/youtube-obi/" target="_blank" rel="noopener"><span class="yto-av" aria-hidden="true"><img src="./assets/youtubeIcon.jpg" width="44" height="44" alt=""><span class="yto-ic"><svg viewBox="0 0 14 14"><path d="M3 1.5v11l9.5-5.5z"/></svg></span></span><span class="yto-b"><span class="yto-l" id="ytoL">YouTube｜新チャンネル開設</span><span class="yto-t">あべけんいち</span><span class="yto-s" id="ytoS" hidden></span></span><span class="yto-go" id="ytoG"><span class="ytoW">チャンネル</span>登録 ›</span></a>
-<script>/* YouTube 2本目の告知（2026-12-04 けん「アルゴリズムがあるからチャンネルへの誘導にしたい」）。動画ではなくチャンネルへつなぐ。12/4 18:00 から 12/11 0:00（日本時間）まで、上の1行と下の帯の文面を変える。期限を過ぎたら上の1行は出さず、帯は元の「新チャンネル開設」に戻る */(function(){var n=Date.now();if(n<Date.UTC(2026,11,4,9)||n>=Date.UTC(2026,11,10,15))return;var l=document.getElementById("ytoL"),s=document.getElementById("ytoS");if(l)l.textContent="YouTube｜新しい動画を公開";if(s){s.textContent="初心者でも迷わない3連単の買い方";s.hidden=false;}})();</script>
+<a class="yto" href="./in/top/youtube-obi/" target="_blank" rel="noopener"><span class="yto-av" aria-hidden="true"><img src="./assets/youtubeIcon.jpg" width="44" height="44" alt=""><span class="yto-ic"><svg viewBox="0 0 14 14"><path d="M3 1.5v11l9.5-5.5z"/></svg></span></span><span class="yto-b"><span class="yto-l" id="ytoL">YouTube　新チャンネル開設</span><span class="yto-t">あべけんいち</span><span class="yto-s" id="ytoS" hidden></span></span><span class="yto-go" id="ytoG"><span class="ytoW">チャンネル</span>登録</span></a>
+<script>/* YouTube 2本目の告知（2026-12-04 けん「アルゴリズムがあるからチャンネルへの誘導にしたい」）。動画ではなくチャンネルへつなぐ。12/4 18:00 から 12/11 0:00（日本時間）まで、上の1行と下の帯の文面を変える。期限を過ぎたら上の1行は出さず、帯は元の「新チャンネル開設」に戻る */(function(){var n=Date.now();if(n<Date.UTC(2026,11,4,9)||n>=Date.UTC(2026,11,10,15))return;var l=document.getElementById("ytoL"),s=document.getElementById("ytoS");if(l)l.textContent="YouTube　新しい動画を公開";if(s){s.textContent="初心者でも迷わない3連単の買い方";s.hidden=false;}})();</script>
 <div class="sns"><span class="sns-t">公式SNSをはじめました <i class="sns-new">NEW</i></span><div class="sns-row"><a class="sns-a sns-x" href="./in/top/sns-x/" target="_blank" rel="noopener"><b>X</b><small>@abekennichi123</small></a><a class="sns-a sns-ig" href="./in/top/sns-ig/" target="_blank" rel="noopener"><b>Instagram</b><small>@abekenichi456</small></a></div></div>
 </div>
 <nav class="smap" aria-label="サイトの地図">
   <form class="smap-q" role="search" action="./players/"><input type="search" name="toban" placeholder="選手名・登番で探す" aria-label="選手名・登番で探す" enterkeyhint="search" autocomplete="off"><button type="submit">探す</button></form>
   <div class="smap-g"><a href="./racers/">出走表</a><a href="./highlights/">見どころ</a><a href="./results/">結果</a><a href="./motor/">モーター</a><a href="./motor-maintenance/">モーター整備</a><a href="./ichimark/">1マークの見立て</a><a href="./players/">選手図鑑</a><a href="./stadium/">24場</a><a href="./banzuke/">24場番付</a><a href="./payouts/">万舟のツボ</a><a href="./kensho/">検証</a><a href="./fan/">場の文化</a><a href="./announcers/">実況アナ図鑑</a><a href="./uranai/">選手占い</a><a href="./note/">自分の記録</a><a href="./torisetsu/">トリセツ</a><a href="./glossary/">用語辞典</a><a href="./updates/">更新履歴</a></div>
 </nav>
-<footer class="ft">
+<footer class="site-ft">
   舟券の購入は20歳になってから。<br>
   無理のない範囲で楽しみましょう。<br>
   ボートレース公式とは関係のない、個人のサイトです。<br>
   データは公式サイトなどの公開情報をもとに集計しています。<br>
-  © 2026 データ攻め ── 制作・運営 阿部
+  © 2026 データ攻め　制作・運営 阿部
 </footer>
 </div>
 
@@ -993,18 +789,19 @@ window.dzFold=function(rows,key){
     }).join("");
     var ol=document.getElementById("offL"); if(ol){ ol.textContent=offs.length?("休み："+offs.join("・")):""; ol.hidden=!offs.length; }
     var hd=String(d["開催日"]||"");
-    var __sb=held+"/"+n; if(window.__sbPrev!==__sb){ window.__sbPrev=__sb; document.getElementById("sbL").innerHTML='<b class="num">'+held+'</b>場で開催・<span class="num">'+n+'</span>レース'; }
+    var __sb=held+"/"+n; if(window.__sbPrev!==__sb){ window.__sbPrev=__sb; document.getElementById("sbL").innerHTML='<b class="num">'+held+'</b>場で開催　<span class="num">'+n+'</span>レース'; }
     if(hd.length===8){var cd=new Date(Date.UTC(+hd.slice(0,4),+hd.slice(4,6)-1,+hd.slice(6,8)));document.getElementById("capD").textContent=(+hd.slice(4,6))+"月"+(+hd.slice(6,8))+"日（"+"日月火水木金土".charAt(cd.getUTCDay())+"）";}
     /* 締切順：これからのレースを先に。終わったレースは「終わったレースも見る」で出す */
     all.sort(function(a,b){return a.t<b.t?-1:a.t>b.t?1:0;});
     var up=isToday?all.filter(function(x){return x.t>hm;}):all, past=isToday?all.filter(function(x){return x.t<=hm;}):[];
-    var rows=(showAll?past.concat(up):up).map(function(x){
+    var upShow=showAll?up:up.slice(0,8), upRest=up.length-upShow.length;
+    var rows=(showAll?past.concat(up):upShow).map(function(x){
       return '<a class="row'+(isToday&&x.t<=hm?' past':'')+'" href="./racers/#v'+x.j+'"><span class="tm num">'+esc(x.t)+'</span>'
         +'<span class="vv">'+VN[x.j]+'<span class="num">'+x.r+'R</span></span><span class="kk">'+esc(han(x.k))+'</span>'
         +'<span class="dd">'+inLine(x.j,x.r)+'</span></a>';
     }).join("");
     if(!up.length&&!showAll) rows='<div class="row"><span class="dd">今日の発売はすべて終わりました</span></div>';
-    document.getElementById("list").innerHTML=rows+(past.length&&!showAll?'<button class="more" id="moreAll">終わったレースも見る（'+past.length+'）</button>':'');
+    document.getElementById("list").innerHTML=rows+((past.length||upRest)&&!showAll?'<button class="more" id="moreAll">すべて表示（'+[upRest?"ほか"+upRest+"件":"",past.length?"終わったレース"+past.length+"件":""].filter(Boolean).join("、")+'）</button>':'');
     var ma=document.getElementById("moreAll"); if(ma) ma.onclick=function(){showAll=true;render();};
     /* 今日の注目：グレード戦と優勝戦 */
     var order={"SG":0,"G1":1,"PG1":1,"G2":2,"G3":3,"一般":4};
@@ -1032,7 +829,7 @@ window.dzFold=function(rows,key){
   /* ===== 動き ===== */
   var __RM=matchMedia("(prefers-reduced-motion: reduce)").matches, __E="cubic-bezier(0.23, 1, 0.32, 1)", __introDone=false, __lastKey=null, __cdPrev="";
   function __up(el,i,dist,dur,base){ if(!el||!el.animate) return;
-    el.animate(__RM?[{opacity:0},{opacity:1}]:[{opacity:0,transform:"translateY("+dist+"px)"},{opacity:1,transform:"none"}],{duration:__RM?180:dur,delay:(base||0)+i,easing:__E,fill:"backwards"}); }
+    el.animate(__RM?[{opacity:0},{opacity:1}]:[{opacity:0,transform:"translateY("+dist+"px)"},{opacity:1,transform:"none"}],{duration:__RM?140:dur,delay:(base||0)+i,easing:__E,fill:"backwards"}); }
   function __countUp(el,to){ if(!el) return; if(__RM){el.textContent=to;return;} var t0=performance.now(),D0=650;
     (function f(t){var p=Math.min(1,(t-t0)/D0),e=1-Math.pow(1-p,3);el.textContent=Math.round(to*e);if(p<1)requestAnimationFrame(f);})(t0); }
   function __intro(){
@@ -1040,19 +837,19 @@ window.dzFold=function(rows,key){
     __chars(document.querySelector("#nx .nx-v"),0);
     var first=true; try{var td=ymd();first=localStorage.getItem("dzIntroDay")!==td;localStorage.setItem("dzIntroDay",td);}catch(e){}
     if(!first) return;
-    document.querySelectorAll("#nx .nx-rr,#nx .nx-cd,#nx .nx-b1,#nx .nx-end,#nx .nx-endp,#nx3 a").forEach(function(p,i){__up(p,i*50,10,320,350);});
+    document.querySelectorAll("#nx .nx-rr,#nx .nx-cd,#nx .nx-b1,#nx .nx-end,#nx .nx-endp,#nx3 a").forEach(function(p,i){__up(p,i*50,10,320,320);});
     document.querySelectorAll("#grid a.c").forEach(function(c,i){
       var dl=Math.min(i*30,330)+450; __up(c,dl,8,320,0);
-      if(__RM) return; var bb=c.querySelector(".ft b"); if(bb) bb.animate([{opacity:0},{opacity:1,offset:.3},{opacity:.35,offset:.45},{opacity:1}],{duration:420,delay:dl+200,easing:"linear",fill:"backwards"});
+      if(__RM) return; var bb=c.querySelector(".ft b"); if(bb) bb.animate([{opacity:0},{opacity:1,offset:.3},{opacity:.35,offset:.45},{opacity:1}],{duration:320,delay:dl+200,easing:"linear",fill:"backwards"});
     });
   }
-  function __chars(root,base){ if(__RM||!root) return; root.querySelectorAll(".ch>span").forEach(function(c,i){
-      c.animate([{transform:"translateY(105%)"},{transform:"none"}],{duration:520,delay:(base||0)+i*90,easing:__E,fill:"backwards"}); }); }
+  function __chars(root,base){ if(__RM||!root) return; root.querySelectorAll(".cc>span").forEach(function(c,i){
+      c.animate([{transform:"translateY(105%)"},{transform:"none"}],{duration:480,delay:(base||0)+i*90,easing:__E,fill:"backwards"}); }); }
   /* 残り時間：変わった桁だけ下から入れ替える */
   function __setCd(el,str){
     if(el.childNodes.length!==str.length||__RM){ el.innerHTML=str.split("").map(function(ch){return '<span class="dg">'+ch+'</span>';}).join(""); __cdPrev=str; return; }
     for(var i=0;i<str.length;i++){ if(str[i]!==__cdPrev[i]){ var d=el.childNodes[i]; d.textContent=str[i];
-      if(/\d/.test(str[i])) d.animate([{transform:"translateY(40%)",opacity:.2},{transform:"none",opacity:1}],{duration:180,easing:__E}); } }
+      if(/\d/.test(str[i])) d.animate([{transform:"translateY(40%)",opacity:.2},{transform:"none",opacity:1}],{duration:140,easing:__E}); } }
     __cdPrev=str;
   }
   /* 中身の入れ替え（切り替え・主役の交代）：順に下から */
@@ -1081,7 +878,7 @@ window.dzFold=function(rows,key){
       var TG=(GS&&GS.days&&GS.days[tm])||{}, tj=Object.keys(TG).sort(), gi=function(x){return x==="一般"?0:1;};
       tj.sort(function(a,b){return gi(TG[b]["区分"])-gi(TG[a]["区分"])||(a<b?-1:1);});
       el.href=tj.length?"./highlights/":"./results/";
-      el.innerHTML='<span class="nx-top"><span>今日の発売はすべて終わりました</span><span class="nx-go">'+(tj.length?'見どころへ':'結果へ')+'</span></span>'
+      el.innerHTML='<span class="nx-top"><span>'+(tj.length?'今日の発売はすべて終わりました':'今日の発売')+'</span><span class="nx-go">'+(tj.length?'見どころへ':'結果へ')+'</span></span>'
         +(tj.length?'<span class="nx-end">明日の開催 <b>'+tj.length+'</b>場</span><span class="nx-tm">'+tj.map(function(j){var x=TG[j],g=grLabel(x["区分"]);var st=String(x["開始日"])===tm?"初日":String(x["終了日"])===tm?"最終日":"";
             return '<span class="tv"><b>'+esc(VN[j]||j)+'</b>'+(g!=="一般"?'<span class="gr '+grCls(g)+'">'+esc(g)+'</span>':'')+(st?'<small>'+st+'</small>':'')+'</span>';}).join("")+'</span><p class="nx-endp">明日の見どころは18時に出ます。</p>'
           :'<span class="nx-end">すべて終わりました</span><p class="nx-endp">着順と払戻は結果ページで見られます。</p>');
@@ -1089,19 +886,20 @@ window.dzFold=function(rows,key){
       return;
     }
     var r=up[0], j=r["場コード"], rn=parseInt(r["レース"],10), key=j+"-"+rn;
-    __tg=__mn(r["締切時刻"])*60;
+    __tg=isToday?__mn(r["締切時刻"])*60:null;   /* データが今日の分でないとき（日付の変わり目など）は数えない */
     if(__lastKey===key&&document.getElementById("nxCdV")){ tick(); return; }   /* 同じレースなら作り直さない（棒が伸び直さない） */
     var g=gs[j]?grLabel(gs[j]["区分"]):(kaku[j]||"一般"), lf=lady.indexOf(j)>=0||!!(gs[j]&&gs[j]["レディース"]);
     var b=r["1号艇"]||{}, rate=b.inWinRate!=null&&b.inN?Number(b.inWinRate):null, vn=String(r["場名"]||VN[j]);
     el.href="./racers/#v"+j+"r"+rn;
     el.innerHTML='<span class="nx-top">'+(g!=="一般"?'<span class="gr '+grCls(g)+'">'+esc(g)+'</span>':'')+(lf?'<span class="gr lf">女子</span>':'')+'<span>'+esc(han(r["日目"]||""))+'</span><span class="kk">'+esc(han(r["企画名"]||""))+'</span><span class="nx-go">出走表へ</span></span>'
-      +'<div class="nx-main"><div class="nx-l"><span class="nx-v" aria-label="'+esc(vn)+'">'+vn.split("").map(function(c){return '<span class="ch" aria-hidden="true"><span>'+esc(c)+'</span></span>';}).join("")+'</span>'
+      +'<div class="nx-main"><div class="nx-l"><span class="nx-v" aria-label="'+esc(vn)+'">'+vn.split("").map(function(c){return '<span class="cc" aria-hidden="true"><span>'+esc(c)+'</span></span>';}).join("")+'</span>'
       +'<span class="nx-rr"><span class="nx-r">'+rn+'<small>R</small></span><span class="nx-dl">締切 <b>'+esc(r["締切時刻"])+'</b></span></span></div>'
       +'<div class="nx-cd" id="nxCd" role="timer" aria-live="off"><small>締切まで</small><span id="nxCdV" aria-hidden="true"></span><span class="vh" id="nxCdA"></span></div></div>'
       +(b["氏名"]?'<div class="nx-b1"><i class="wk wk1" aria-label="1号艇">1</i><span class="nm">'+esc(b["氏名"])+'</span>'+(rate!=null?'<span class="rt">イン1着 <b>'+rate.toFixed(1)+'%</b>（'+b.inN+'走）</span>':'')+'</div>'
         +(rate!=null?'<div class="nx-bar"><i style="transform:scaleX(0)"></i></div>':''):'');
     if(rate!=null) requestAnimationFrame(function(){requestAnimationFrame(function(){var i=el.querySelector(".nx-bar i");if(i)i.style.transform="scaleX("+(rate/100)+")";});});
     var swap=__lastKey&&__lastKey!=="end"&&__lastKey!==key; __lastKey=key; __cdPrev=""; tick();
+    if(!isToday){ var cv=document.getElementById("nxCdV"); if(cv) cv.textContent="—"; }
     if(swap){ __chars(el.querySelector(".nx-v"),0); __swapIn(el.querySelectorAll(".nx-rr,.nx-cd,.nx-b1")); }
     if(!__tk) __tk=setInterval(tick,1000);
   }
@@ -1112,8 +910,8 @@ window.dzFold=function(rows,key){
     if(!v) return;
     if(left<=0){ __tg=null; render(); return; }
     var str, m=Math.ceil(left/60);
-    if(left>120){ var h=Math.floor(m/60); str=h?h+"時間"+(m%60)+"分":m+"分"; }
-    else str=Math.floor(left/60)+":"+("0"+left%60).slice(-2);
+    /* 分だけ。秒は出さない（毎秒動くとうるさい・検査74点） */
+    if(left<60) str="まもなく"; else { var h=Math.floor(m/60); str=h?h+"時間"+(m%60)+"分":m+"分"; }
     __setCd(v,str);
     var a=document.getElementById("nxCdA"), t="締切まであと"+m+"分"; if(a&&a.textContent!==t) a.textContent=t;
     el.classList.toggle("hot",left<=300);
@@ -1129,7 +927,8 @@ window.dzFold=function(rows,key){
     var g0=d["生成元"]&&d["生成元"]["highlights"], ut=g0?String(g0).slice(11,16):"";
     if(ut){ document.getElementById("gU").textContent="データ "+ut+" 取得"; }
     /* 中止の帯 */
-    var cl=Object.keys(CH).filter(function(j){var f=parseInt(CH[j]["から"],10);return f>=1&&f<=12;}).map(function(j){var f=parseInt(CH[j]["から"],10);return (VN[j]||j)+(f===1?" 全レース":" "+f+"R以降");});
+    var heldJ={}; (d["レース"]||[]).forEach(function(r){heldJ[r["場コード"]]=1;});
+    var cl=Object.keys(CH).filter(function(j){var f=parseInt(CH[j]["から"],10);return heldJ[j]&&f>=1&&f<=12;}).map(function(j){var f=parseInt(CH[j]["から"],10);return (VN[j]||j)+(f===1?" 全レース":" "+f+"R以降");});
     var ce=document.getElementById("cxL"); if(cl.length){ ce.textContent="中止　"+cl.join("　"); ce.hidden=false; } else ce.hidden=true;
     /* 山場のレース */
     var RX=/優勝戦|準優|ドリーム|選抜戦$|^特選$|^記者特選$/;
@@ -1152,7 +951,7 @@ window.dzFold=function(rows,key){
     var show=__sbOpen?rows:fut.slice(0,5);
     document.getElementById("sbTR").innerHTML=show.length?show.map(function(x){return x.html;}).join(""):'<p class="sbt-e">今日の山場のレースは締め切りました。</p>';
     var rest=rows.length-show.length, mb=document.getElementById("sbTM");
-    mb.hidden=!rest&&!__sbOpen; mb.textContent=__sbOpen?"締切前の5件だけにする":"すべて表示（締切済み "+pst.length+"件・ほか "+Math.max(0,fut.length-5)+"件）"; mb.setAttribute("aria-expanded",__sbOpen);
+    mb.hidden=!rest&&!__sbOpen; var ex=Math.max(0,fut.length-5); mb.textContent=__sbOpen?"締切前の5件だけにする":"すべて表示（"+[pst.length?"締切済み"+pst.length+"件":"",ex?"ほか"+ex+"件":""].filter(Boolean).join("、")+"）"; mb.setAttribute("aria-expanded",__sbOpen);
     box.hidden=false;
   }
   document.getElementById("sbTM").addEventListener("click",function(){ __sbOpen=!__sbOpen; lowerRender(); });
@@ -1171,13 +970,13 @@ window.dzFold=function(rows,key){
       if(!rs.length) return false;
       var nx=null; rs.forEach(function(r){var n=parseInt(r["レース"],10); if(!nx&&!(cf&&n>=cf)&&(!isToday||(r["締切時刻"]||"")>hm)) nx=r;});
       document.getElementById("vsT").textContent=rs[0]["場名"]||VN[j];
-      document.getElementById("vsS").textContent=han(rs[0]["日目"]||"")+"・"+rs.length+"レース";
+      document.getElementById("vsS").textContent=han(rs[0]["日目"]||"")+"　"+rs.length+"レース";
       document.getElementById("vsM").innerHTML=rs.map(function(r){var n=parseInt(r["レース"],10);return '<i class="'+(cf&&n>=cf?'x':r===nx?'n':(isToday&&(r["締切時刻"]||"")<=hm)?'d':'u')+'"></i>';}).join("");
       document.getElementById("vsIn").innerHTML=rs.map(function(r){
         var n=parseInt(r["レース"],10), cx=cf&&n>=cf, past=!cx&&isToday&&(r["締切時刻"]||"")<=hm, isN=r===nx, b=r["1号艇"]||{}, m=__mn(r["締切時刻"])-__mn(hm);
         var st=cx?"中止":past?"締切済み":isN?(isToday?"あと"+m+"分":"最初のレース"):"";
         var mo=(r["機番"]||[]).map(function(x,i){return '<i class="wk wk'+(i+1)+'">'+esc(x)+'</i>';}).join("");
-        return '<a class="vr'+(cx?' cx':'')+(past?' past':'')+(isN?' nx-on':'')+'" href="./racers/#v'+j+'r'+n+'">'
+        return '<a class="vr'+(cx?' cx':'')+(past?' past':'')+(isN?' nx-on':'')+(isN&&isToday&&m<=5?' soon':'')+'" href="./racers/#v'+j+'r'+n+'">'
           +'<span class="vr-1"><span class="r">'+n+'R</span><span class="tm">'+esc(r["締切時刻"]||"")+'</span><span class="k">'+esc(han(r["企画名"]||""))+'</span><span class="st">'+st+'</span></span>'
           +(b["氏名"]?'<span class="vr-2"><i class="wk wk1" aria-label="1号艇">1</i><b>'+esc(b["氏名"])+'</b>'+(b.inWinRate!=null&&b.inN?'<span class="rt">イン1着 <b>'+Number(b.inWinRate).toFixed(1)+'%</b>（'+b.inN+'走）</span>':'')+'</span>':'')
           +(mo?'<span class="vr-3">モーター'+mo+'</span>':'')+'</a>';
@@ -1200,7 +999,7 @@ window.dzFold=function(rows,key){
     }
     function close(fromPop){
       if(state==="closed") return; state="closed";
-      vs.style.transition="transform 300ms var(--ease-drawer)"; setTimeout(function(){vs.style.transition="";},320); setY(vh(),!RM); bd.classList.remove("on"); root.classList.remove("vs-open"); document.body.style.overflow="";
+      vs.style.transition="transform var(--d-slow) var(--ease-drawer)"; setTimeout(function(){vs.style.transition="";},340); setY(vh(),!RM); bd.classList.remove("on"); root.classList.remove("vs-open"); document.body.style.overflow="";
       setTimeout(function(){ if(state==="closed"){ vs.hidden=true; bd.hidden=true; } },RM?0:420);
       if(pushed&&!fromPop){ pushed=false; try{history.back();}catch(e){} } else pushed=false;
       if(lastFocus&&lastFocus.focus) lastFocus.focus({preventScroll:true});
@@ -1523,11 +1322,11 @@ function lineBoxes(){
     if(!Array.isArray(d)) return;
     d=d.filter(function(x){return x&&/^\d{4}-\d{2}-\d{2}$/.test(String(x.date||""));}); if(!d.length) return;
     var x=d[0], ds=String(x.date);
-    document.getElementById("updD").textContent="更新 "+parseInt(ds.slice(5,7),10)+"/"+parseInt(ds.slice(8,10),10)+(x.page?"｜"+String(x.page):"");
+    document.getElementById("updD").textContent=parseInt(ds.slice(5,7),10)+"/"+parseInt(ds.slice(8,10),10)+"更新"+(x.page?"　"+String(x.page):"");
     document.getElementById("updT").textContent=String(x.text||"");
     var L=document.getElementById("updL");
     d.slice(1,3).forEach(function(y){ var a=document.createElement("a"), ys=String(y.date); a.className="an upd"; a.href="./updates/";
-      a.innerHTML='<small></small><span></span>'; a.firstChild.textContent="更新 "+parseInt(ys.slice(5,7),10)+"/"+parseInt(ys.slice(8,10),10)+(y.page?"｜"+String(y.page):""); a.lastChild.textContent=String(y.text||"");
+      a.innerHTML='<small></small><span></span>'; a.firstChild.textContent=parseInt(ys.slice(5,7),10)+"/"+parseInt(ys.slice(8,10),10)+"更新"+(y.page?"　"+String(y.page):""); a.lastChild.textContent=String(y.text||"");
       L.parentNode.appendChild(a); });
     document.getElementById("updL").hidden=false;
     document.getElementById("annH").hidden=false; document.getElementById("annS").hidden=false;
