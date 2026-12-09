@@ -162,6 +162,7 @@ header.bar{position:sticky;top:0;z-index:30;background:var(--c-ink);border-botto
 .nx-cd small{font:400 var(--t-xs)/1 var(--f-body);color:var(--c-text-3)}
 .nx-cd .dg{display:inline-block}
 .nx.hot .nx-cd{color:var(--c-led)}
+.nx.hot .nx-cd small{color:var(--c-led);font-weight:700}
 .nx-b1{display:flex;align-items:center;gap:var(--s2);margin-top:var(--s3);padding-top:var(--s2);border-top:1px solid var(--c-rule);font-size:var(--t-sm)}
 .nx-b1 .nm{font-weight:700}
 .nx-b1 .rt{margin-left:auto;color:var(--c-text-2);font-size:var(--t-xs)}
@@ -256,7 +257,7 @@ body .ugChk svg{stroke:var(--c-text)}
 .c .ft b{font:400 var(--t-lg)/1 var(--f-num);color:var(--c-text);margin:0}
 .c .ft.cx{align-self:flex-start;padding:0 var(--s1);box-shadow:inset 0 0 0 1px var(--c-rule-2);color:var(--c-text);font-weight:700}
 .c.h2{box-shadow:inset 0 2px 0 var(--c-text-3)}
-.c.h1{box-shadow:inset 0 2px 0 var(--c-led)}
+.c.h1{box-shadow:inset 0 4px 0 var(--c-led)}
 .c.off{min-height:var(--hit);padding:0;align-items:center;justify-content:center;background:none;font-size:var(--t-sm);color:var(--c-text-3)}
 /* 12レースの進み具合 */
 .mt{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:1px;margin-top:var(--s2);align-self:end}
@@ -968,7 +969,7 @@ window.dzFold=function(rows,key){
     el.innerHTML='<span class="nx-top">'+(g!=="一般"?'<span class="gr '+grCls(g)+'">'+esc(g)+'</span>':'')+(lf?'<span class="gr lf">女子</span>':'')+'<span>'+esc(han(r["日目"]||""))+'</span><span class="kk">'+esc(han(r["企画名"]||""))+'</span><span class="nx-go">出走表へ</span></span>'
       +'<div class="nx-main"><div class="nx-l"><span class="nx-v" aria-label="'+esc(vn)+'">'+vn.split("").map(function(c){return '<span class="cc" aria-hidden="true"><span>'+esc(c)+'</span></span>';}).join("")+'</span>'
       +'<span class="nx-rr"><span class="nx-r">'+rn+'<small>R</small></span><span class="nx-dl">締切 <b>'+esc(r["締切時刻"])+'</b></span></span></div>'
-      +'<div class="nx-cd" id="nxCd" role="timer" aria-live="off"><small>締切まで</small><span id="nxCdV" aria-hidden="true"></span><span class="vh" id="nxCdA"></span></div></div>'
+      +'<div class="nx-cd" id="nxCd" role="timer" aria-live="off"><small id="nxCdL">締切まで</small><span id="nxCdV" aria-hidden="true"></span><span class="vh" id="nxCdA"></span></div></div>'
       +(b["氏名"]?'<div class="nx-b1"><i class="wk wk1" aria-label="1号艇">1</i><span class="nm">'+esc(b["氏名"])+'</span>'+__kyu(b)+(rate!=null?'<span class="rt">イン1着 <b>'+rate.toFixed(1)+'%</b>（'+b.inN+'走）</span>':'')+'</div>'
         +(rate!=null?'<div class="nx-bar"><i style="transform:scaleX(0)"></i></div>':''):'');
     if(rate!=null) requestAnimationFrame(function(){requestAnimationFrame(function(){var i=el.querySelector(".nx-bar i");if(i)i.style.transform="scaleX("+(rate/100)+")";});});
@@ -989,6 +990,7 @@ window.dzFold=function(rows,key){
     __setCd(v,str);
     var a=document.getElementById("nxCdA"), t="締切まであと"+m+"分"; if(a&&a.textContent!==t) a.textContent=t;
     el.classList.toggle("hot",left<=300);
+    var lb=document.getElementById("nxCdL"), lt=left<=300?"まもなく締切":"締切まで"; if(lb&&lb.textContent!==lt) lb.textContent=lt;
   }
 
   /* ===== 直近の結果（results/data/開催日.json。確定したものだけ・予想は出さない） ===== */
