@@ -53,10 +53,11 @@ def rule_for(path, rules):
 
 def git_show(ref, path, cwd=None):
     """最新の main の版を返す。無ければ None。git の失敗は握りつぶさずに例外にする。"""
-    exists = subprocess.run(["git", "cat-file", "-e", "%s:%s" % (ref, path)], cwd=cwd, capture_output=True)
+    git_exe = os.environ.get("DZ_GIT", "git")
+    exists = subprocess.run([git_exe, "cat-file", "-e", "%s:%s" % (ref, path)], cwd=cwd, capture_output=True)
     if exists.returncode != 0:
         return None
-    p = subprocess.run(["git", "show", "%s:%s" % (ref, path)], cwd=cwd, capture_output=True)
+    p = subprocess.run([git_exe, "show", "%s:%s" % (ref, path)], cwd=cwd, capture_output=True)
     if p.returncode != 0:
         raise RuntimeError("git show %s:%s が失敗: %s" % (ref, path, p.stderr.decode("utf-8", "replace")[-200:]))
     return p.stdout

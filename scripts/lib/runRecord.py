@@ -94,7 +94,8 @@ def record(job, status, **kw):
 
 
 def push_record(rec, repo=ROOT):
-    """記録1行を、取り直した最新の main の health/runs/<日付>.jsonl の末尾に足して push する。"""
+    """記録1行を、取り直した最新の main の health/runs/<日付>.jsonl の末尾に足して push する。
+    戻り値：0 = 記録した（OK・SKIP）／1 = 記録した（FAIL）／2 = 記録の push に失敗"""
     import tempfile
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import safePush
@@ -104,7 +105,7 @@ def push_record(rec, repo=ROOT):
                                           appends={rel: json.dumps(rec, ensure_ascii=False) + "\n"})
     if code != 0:
         print("記録の push に失敗: %s" % why, file=sys.stderr)
-        return 1
+        return 2
     print("%s %s 件数=%s 理由=%s → %s" % (rec["job"], rec["status"], rec["count"], rec["reason"] or "-", rel))
     return 1 if rec["status"] == "FAIL" else 0
 

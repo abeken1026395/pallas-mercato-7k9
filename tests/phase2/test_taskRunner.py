@@ -1,0 +1,185 @@
+# -*- coding: utf-8 -*-
+"""Phase 2 のタスク専用 clone の再現テスト（2026-12-06）。
+
+実行：python -m pytest tests/phase2 -q
+小さな試験用リポジトリ（bare の origin と clone）で、taskRunner の流れを確かめる。
+"""
+import datetime
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import threading
+import unittest
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(ROOT, "scripts", "lib"))
+sys.path.insert(0, os.path.join(ROOT, "tests", "phase1"))
+
+import taskRunner  # noqa: E402
+from test_anzensouchi import Remote, git  # noqa: E402
+
+JST = taskRunner.JST
+KEXTRA = "data/senshuCard/kExtra.csv"
+
+
+def at(hhmm, day=7):
+    h, m = map(int, hhmm.split(":"))
+    return datetime.datetime(2026, 12, day, h, m, tzinfo=JST)
+
+
+def seed_file(r, rel, data):
+    d = r.clone("seed2_%d" % abs(hash(rel + str(len(data)))))
+    p = os.path.join(d, rel)
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, "wb") as f:
+        f.write(data)
+    git(["add", rel], d)
+    git(["commit", "-q", "-m", "seed"], d)
+    git(["push", "-q", "origin", "HEAD:main"], d)
+
+
+def job_cfg(script, outputs, schedule=("06:40", "09:40"), no_change="新しい日なし"):
+    return {"common": {}, "jobs": {"t": {
+        "schedule": list(schedule),
+        "steps": [{"cmd": ["{PY}", "-c", script]}],
+        "outputs": outputs,
+        "noChangeReason": no_change,
+        "message": "auto: test"}}}
+
+
+def runs(r, day="20261207"):
+    chk = r.clone("chk_%d" % len(os.listdir(r.tmp.name)))
+    p = os.path.join(chk, "health", "runs", day + ".jsonl")
+    if not os.path.isfile(p):
+        return []
+    return [json.loads(l) for l in open(p, encoding="utf-8") if l.strip()]
+
+
+def file_on_main(r, rel):
+    chk = r.clone("chkf_%d" % len(os.listdir(r.tmp.name)))
+    p = os.path.join(chk, rel)
+    return open(p, "rb").read() if os.path.isfile(p) else None
+
+
+APPEND = "open(r'%s','ab').write(b'2,b\\r\\n')" % KEXTRA.replace("/", os.sep)
+
+
+class TestRunner(unittest.TestCase):
+    def setUp(self):
+        self.r = Remote()
+        seed_file(self.r, KEXTRA, b"d,x\r\n1,a\r\n")
+        self.clone = self.r.clone("task1")
+        self.quiet = tempfile.mktemp(suffix=".log")
+
+    def run_job(self, cfg, now):
+        return taskRunner.Runner("t", cfg, self.clone, now=now, log=self.quiet).run()
+
+    def test_ok_writes_and_records(self):
+        """新しい行があれば、ガードを通して push し、OK を記録する"""
+        st = self.run_job(job_cfg(APPEND, [{"path": KEXTRA, "fromRepo": True}]), at("06:40"))
+        self.assertEqual(st, "OK")
+        self.assertEqual(file_on_main(self.r, KEXTRA), b"d,x\r\n1,a\r\n2,b\r\n")
+        self.assertEqual([x["status"] for x in runs(self.r)], ["OK"])
+
+    def test_no_change_is_skip_with_reason(self):
+        """何も変わらなければ SKIP（理由つき）。「何もしなかった成功」にしない"""
+        st = self.run_job(job_cfg("pass", [{"path": KEXTRA, "fromRepo": True}]), at("06:40"))
+        self.assertEqual(st, "SKIP")
+        self.assertEqual(runs(self.r)[-1]["reason"], "新しい日なし")
+
+    def test_already_ok_today_is_skip(self):
+        """再試行の便は、その日に OK があれば書かずに SKIP"""
+        cfg = job_cfg(APPEND, [{"path": KEXTRA, "fromRepo": True}])
+        self.assertEqual(self.run_job(cfg, at("06:40")), "OK")
+        self.assertEqual(self.run_job(cfg, at("09:40")), "SKIP")
+        self.assertEqual(runs(self.r)[-1]["reason"], "本日分は OK 済み（先の便）")
+        self.assertEqual(file_on_main(self.r, KEXTRA), b"d,x\r\n1,a\r\n2,b\r\n")
+
+    def test_failure_retries_then_fails_on_last_run(self):
+        """失敗：後の便があれば SKIP（次の便で再試行）、最後の便なら FAIL（事故18）"""
+        cfg = job_cfg("import sys; sys.exit(3)", [{"path": KEXTRA, "fromRepo": True}])
+        self.assertEqual(self.run_job(cfg, at("06:40")), "SKIP")
+        self.assertEqual(runs(self.r)[-1]["reason"], "次の便 09:40 で再試行")
+        self.assertEqual(self.run_job(cfg, at("09:40")), "FAIL")
+        self.assertIn("最後の便で失敗", runs(self.r)[-1]["reason"])
+
+    def test_guard_refusal_is_not_written(self):
+        """生成物が既存より大きく減ったら書かない（ガード B）"""
+        shrink = "open(r'%s','wb').write(b'd,x\\r\\n')" % KEXTRA.replace("/", os.sep)
+        seed_file(self.r, KEXTRA, b"d,x\r\n" + b"".join(b"%d,a\r\n" % i for i in range(50)))
+        st = self.run_job(job_cfg(shrink, [{"path": KEXTRA, "fromRepo": True}], schedule=("06:40",)), at("06:40"))
+        self.assertEqual(st, "FAIL")
+        self.assertEqual(file_on_main(self.r, KEXTRA).count(b"\r\n"), 51)
+
+    def test_dirty_clone_does_not_stop_the_job(self):
+        """事故17：clone に誰かの変更が残っていても、最新の main にそろえてから動く（何もせず終わらない）"""
+        with open(os.path.join(self.clone, "README"), "w") as f:
+            f.write("dirty\n")
+        st = self.run_job(job_cfg(APPEND, [{"path": KEXTRA, "fromRepo": True}]), at("06:40"))
+        self.assertEqual(st, "OK")
+
+    def test_ignore_keys(self):
+        """dailyBfiles：生成時刻だけが違うなら SKIP（選手データ変更なし）"""
+        rel = "docs/data/rankHistory.json"
+        seed_file(self.r, rel, json.dumps({"生成": "a", "選手": {"1": {"r": "A1"}}}, ensure_ascii=False).encode())
+        out = "{STAGE}" + os.sep + rel.replace("/", os.sep)
+        script = "import json,sys; json.dump({'生成':'b','選手':{'1':{'r':'A1'}}}, open(sys.argv[1],'w',encoding='utf-8'), ensure_ascii=False)"
+        cfg = {"common": {}, "jobs": {"t": {"schedule": ["06:40"], "steps": [{"cmd": ["{PY}", "-c", script, out]}],
+                                          "outputs": [{"path": rel, "ignoreKeys": ["生成"]}],
+                                          "noChangeReason": "選手データ変更なし", "message": "auto: t"}}}
+        self.assertEqual(self.run_job(cfg, at("06:40")), "SKIP")
+        self.assertEqual(runs(self.r)[-1]["reason"], "選手データ変更なし")
+
+
+class TestLock(unittest.TestCase):
+    def test_second_job_waits_instead_of_colliding(self):
+        """事故11：同じ時刻に2本が動いても、ロックで1本ずつになる（片方が止まって終わらない）"""
+        d = tempfile.mkdtemp()
+        lock = os.path.join(d, "clone.lock")
+        order = []
+
+        def worker(name, hold):
+            with taskRunner.Lock(lock, 1, lambda m: None):
+                order.append(name + ":in")
+                threading.Event().wait(hold)
+                order.append(name + ":out")
+        a = threading.Thread(target=worker, args=("a", 0.5))
+        a.start()
+        threading.Event().wait(0.1)
+        orig_sleep = taskRunner.time.sleep
+        taskRunner.time.sleep = lambda s: orig_sleep(0.05)
+        try:
+            b = threading.Thread(target=worker, args=("b", 0))
+            b.start()
+            a.join()
+            b.join()
+        finally:
+            taskRunner.time.sleep = orig_sleep
+        self.assertEqual(order, ["a:in", "a:out", "b:in", "b:out"])
+
+    def test_lock_timeout_raises(self):
+        d = tempfile.mkdtemp()
+        lock = os.path.join(d, "clone.lock")
+        open(lock, "w").write("1")
+        with self.assertRaises(TimeoutError):
+            with taskRunner.Lock(lock, 0, lambda m: None):
+                pass
+
+
+class TestConfig(unittest.TestCase):
+    def test_jobs_config_shape(self):
+        cfg = json.load(open(os.path.join(ROOT, "scripts", "lib", "taskJobs.json"), encoding="utf-8"))
+        for name in ("senshuCardKWeekly", "dailyBfiles"):
+            j = cfg["jobs"][name]
+            self.assertTrue(j["schedule"] and j["steps"] and j["outputs"] and j["noChangeReason"] and j["message"])
+        exp = json.load(open(os.path.join(ROOT, "scripts", "lib", "expectedJobs.json"), encoding="utf-8"))["jobs"]
+        names = {e["job"]: e for e in exp}
+        self.assertIn("本日分は OK 済み", names["dailyBfiles"]["okSkip"])
+        self.assertIn(cfg["jobs"]["dailyBfiles"]["noChangeReason"], names["dailyBfiles"]["okSkip"])
+        self.assertIn(cfg["jobs"]["senshuCardKWeekly"]["noChangeReason"], names["senshuCardKWeekly"]["okSkip"])
+
+
+if __name__ == "__main__":
+    unittest.main()

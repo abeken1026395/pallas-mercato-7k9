@@ -3,22 +3,26 @@
  "jobs": [
   {
    "job": "senshuCardKWeekly",
-   "by": "08:00",
+   "by": "10:30",
    "days": [
     "mon"
    ],
    "since": null,
-   "okSkip": [],
-   "note": "Phase 2 の1本目。移したら since を入れる"
+   "okSkip": [
+    "新しい日なし",
+    "本日分は OK 済み"
+   ],
+   "note": "Phase 2 の1本目。タスクを専用 clone に切り替えた日を since に入れる"
   },
   {
    "job": "dailyBfiles",
-   "by": "08:00",
+   "by": "10:30",
    "since": null,
    "okSkip": [
-    "更新なし（Bファイル未公開）"
+    "選手データ変更なし",
+    "本日分は OK 済み"
    ],
-   "note": "Phase 2 の1本目"
+   "note": "Phase 2 の1本目。タスクを専用 clone に切り替えた日を since に入れる"
   },
   {
    "job": "kansenki-daytime",
