@@ -27,7 +27,9 @@ permissions:
 
 jobs:
   update:
-    runs-on: ubuntu-latest
+    # ubuntu-latest が 2026-12 に Ubuntu 26.04 に変わり、Playwright 1.56 の chromium が入らなくなった（12/08 の失敗）。
+    # OS を 24.04 に固定する。26.04 に上げるときは Playwright の対応版と一緒に上げる。
+    runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
