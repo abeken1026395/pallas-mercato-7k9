@@ -437,7 +437,7 @@ body .ugChk svg{stroke:var(--c-text)}
 .vr-3{display:flex;align-items:center;gap:var(--s1);margin-top:var(--s2);font-size:var(--t-xs);color:var(--c-text-2)}
 .vr-3 .wk{width:28px;height:20px;font-size:var(--t-md)}
 .vs .mt{margin-top:var(--s3)}
-.vs-go{position:fixed;left:0;right:0;bottom:0;z-index:61;max-width:600px;margin:0 auto;display:flex;align-items:center;justify-content:center;min-height:52px;padding-bottom:env(safe-area-inset-bottom);background:var(--c-led);color:#111;font-weight:700;font-size:var(--t-md);transform:translateY(110%);visibility:hidden;transition:transform var(--d-slow) var(--ease-out),visibility 0s linear var(--d-slow)}
+.vs-go{position:fixed;left:0;right:0;bottom:0;z-index:61;max-width:600px;margin:0 auto;display:flex;align-items:center;justify-content:center;min-height:52px;padding-bottom:env(safe-area-inset-bottom);background:var(--c-panel-2);color:var(--c-led);border-top:1px solid var(--c-rule-2);font-weight:700;font-size:var(--t-md);transform:translateY(110%);visibility:hidden;transition:transform var(--d-slow) var(--ease-out),visibility 0s linear var(--d-slow)}
 html.vs-open .vs-go{transform:none;visibility:visible;transition:transform var(--d-slow) var(--ease-out) var(--d-fast),visibility 0s}
 
 /* ---------- 押したときの反応・動きを減らす設定 ---------- */
@@ -451,7 +451,12 @@ a[href]:active,button:not(:disabled):active,summary:active{opacity:.7;transition
   .c{padding:var(--s1)}.c .vn{font-size:var(--t-md);padding-right:var(--s3)}.cap .tg{white-space:normal;text-align:right;line-height:1.4}
 }
 
+/* 1号艇の級別（todayTop.json の 級別 をそのまま。A1だけ白で強め、他は控えめ） */
+.kyu{display:inline-block;flex:none;font-size:var(--t-xs);font-weight:700;line-height:1;padding:3px 5px;border:1px solid var(--c-rule-2);color:var(--c-text-3);letter-spacing:0;margin-left:var(--s1);vertical-align:middle}
+.kyu-A1{color:var(--c-text);border-color:var(--c-text)}
+.kyu-A2{color:var(--c-text-2)}
 </style>
+<script>window.__kyu=function(b){var k=b&&b["級別"];return /^(A1|A2|B1|B2)$/.test(k||"")?'<span class="kyu kyu-'+k+'" aria-label="級別 '+k+'">'+k+'</span>':"";};</script>
 <link rel="stylesheet" href="./assets/ugoki.css?v=a0c08edf">
 </head>
 <body>
@@ -751,7 +756,7 @@ window.dzFold=function(rows,key){
   function inLine(j,r){
     var x=(D&&D["レース"]||[]).filter(function(t){return t["場コード"]===j&&parseInt(t["レース"])===r;})[0];
     var b=x&&x["1号艇"]; if(!b||b.inWinRate==null||!b.inN) return "";
-    return '<i class="wk wk1" aria-label="1号艇">1</i><b>'+esc(b["氏名"])+'</b>　イン1着 <b class="num">'+Number(b.inWinRate).toFixed(1)+'%</b>（'+b.inN+'走）';
+    return '<i class="wk wk1" aria-label="1号艇">1</i><b>'+esc(b["氏名"])+'</b>'+__kyu(b)+'　イン1着 <b class="num">'+Number(b.inWinRate).toFixed(1)+'%</b>（'+b.inN+'走）';
   }
   function ensureHL(){ /* 1号艇の数字は todayTop.json に入ったので、highlights.json は読まない（2026-11-06） */ }
   function render(){
@@ -895,7 +900,7 @@ window.dzFold=function(rows,key){
       +'<div class="nx-main"><div class="nx-l"><span class="nx-v" aria-label="'+esc(vn)+'">'+vn.split("").map(function(c){return '<span class="cc" aria-hidden="true"><span>'+esc(c)+'</span></span>';}).join("")+'</span>'
       +'<span class="nx-rr"><span class="nx-r">'+rn+'<small>R</small></span><span class="nx-dl">締切 <b>'+esc(r["締切時刻"])+'</b></span></span></div>'
       +'<div class="nx-cd" id="nxCd" role="timer" aria-live="off"><small>締切まで</small><span id="nxCdV" aria-hidden="true"></span><span class="vh" id="nxCdA"></span></div></div>'
-      +(b["氏名"]?'<div class="nx-b1"><i class="wk wk1" aria-label="1号艇">1</i><span class="nm">'+esc(b["氏名"])+'</span>'+(rate!=null?'<span class="rt">イン1着 <b>'+rate.toFixed(1)+'%</b>（'+b.inN+'走）</span>':'')+'</div>'
+      +(b["氏名"]?'<div class="nx-b1"><i class="wk wk1" aria-label="1号艇">1</i><span class="nm">'+esc(b["氏名"])+'</span>'+__kyu(b)+(rate!=null?'<span class="rt">イン1着 <b>'+rate.toFixed(1)+'%</b>（'+b.inN+'走）</span>':'')+'</div>'
         +(rate!=null?'<div class="nx-bar"><i style="transform:scaleX(0)"></i></div>':''):'');
     if(rate!=null) requestAnimationFrame(function(){requestAnimationFrame(function(){var i=el.querySelector(".nx-bar i");if(i)i.style.transform="scaleX("+(rate/100)+")";});});
     var swap=__lastKey&&__lastKey!=="end"&&__lastKey!==key; __lastKey=key; __cdPrev=""; tick();
@@ -944,7 +949,7 @@ window.dzFold=function(rows,key){
         +'<span class="t">'+esc(r["締切時刻"]||"")+'</span>'
         +'<span class="m"><span class="v"><b>'+esc(r["場名"]||VN[j])+'</b> '+rn+'R'+(g!=="一般"?'<span class="gr '+grCls(g)+'">'+esc(g)+'</span>':'')+'</span>'
         +'<span class="k'+(top?' top':'')+'">'+esc(k)+'</span></span>'
-        +(b["氏名"]?'<span class="b1"><i class="wk wk1" aria-label="1号艇">1</i>'+esc(b["氏名"])+(b.inWinRate!=null&&b.inN?'<small>イン1着 '+Number(b.inWinRate).toFixed(1)+'%</small>':'')+'</span>':'')
+        +(b["氏名"]?'<span class="b1"><i class="wk wk1" aria-label="1号艇">1</i>'+esc(b["氏名"])+__kyu(b)+(b.inWinRate!=null&&b.inN?'<small>イン1着 '+Number(b.inWinRate).toFixed(1)+'%</small>':'')+'</span>':'')
         +'<span class="s">'+(cx?'中止':done?'締切済み':isN?'次':'')+'</span></a>'};
     });
     var fut=rows.filter(function(x){return !x.done;}), pst=rows.filter(function(x){return x.done;});
@@ -978,7 +983,7 @@ window.dzFold=function(rows,key){
         var mo=(r["機番"]||[]).map(function(x,i){return '<i class="wk wk'+(i+1)+'">'+esc(x)+'</i>';}).join("");
         return '<a class="vr'+(cx?' cx':'')+(past?' past':'')+(isN?' nx-on':'')+(isN&&isToday&&m<=5?' soon':'')+'" href="./racers/#v'+j+'r'+n+'">'
           +'<span class="vr-1"><span class="r">'+n+'R</span><span class="tm">'+esc(r["締切時刻"]||"")+'</span><span class="k">'+esc(han(r["企画名"]||""))+'</span><span class="st">'+st+'</span></span>'
-          +(b["氏名"]?'<span class="vr-2"><i class="wk wk1" aria-label="1号艇">1</i><b>'+esc(b["氏名"])+'</b>'+(b.inWinRate!=null&&b.inN?'<span class="rt">イン1着 <b>'+Number(b.inWinRate).toFixed(1)+'%</b>（'+b.inN+'走）</span>':'')+'</span>':'')
+          +(b["氏名"]?'<span class="vr-2"><i class="wk wk1" aria-label="1号艇">1</i><b>'+esc(b["氏名"])+'</b>'+__kyu(b)+(b.inWinRate!=null&&b.inN?'<span class="rt">イン1着 <b>'+Number(b.inWinRate).toFixed(1)+'%</b>（'+b.inN+'走）</span>':'')+'</span>':'')
           +(mo?'<span class="vr-3">モーター'+mo+'</span>':'')+'</a>';
       }).join("");
       document.getElementById("vsGo").href="./racers/#v"+j+(nx?"r"+parseInt(nx["レース"],10):"");
