@@ -138,7 +138,7 @@ header.bar{position:sticky;top:0;z-index:30;background:var(--c-ink);border-botto
 .bk+.sh,.bk+section .sh:first-child{margin-top:var(--s3)}
 .sh>span:not([id]):not(.meta):not(.num){display:none}
 .sh .meta,.sh .num{font:400 var(--t-xs)/1 var(--f-body);color:var(--c-text-3)}
-.sh a{margin-left:auto;display:inline-flex;align-items:center;min-height:var(--hit);font:700 var(--t-sm)/1 var(--f-body);color:var(--c-text-2)}
+.sh a{margin-left:auto;display:inline-flex;align-items:center;justify-content:flex-end;min-height:var(--hit);min-width:var(--hit);font:700 var(--t-sm)/1 var(--f-body);color:var(--c-text-2)}
 .chh #chH2{font:inherit!important;color:inherit!important;letter-spacing:inherit!important}
 
 /* ---------- 主役：次の締切 ---------- */
@@ -153,11 +153,11 @@ header.bar{position:sticky;top:0;z-index:30;background:var(--c-ink);border-botto
 .nx-v .cc{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.06em}
 .nx-v .cc>span{display:inline-block}
 .nx-rr{display:flex;align-items:baseline;gap:var(--s3);margin-top:var(--s1)}
-.nx-r{font:400 var(--t-3xl)/.85 var(--f-num)}
-.nx-r small{font-size:var(--t-lg)}
+.nx-r{font:400 var(--t-2xl)/.9 var(--f-num)}
+.nx-r small{font-size:var(--t-md)}
 .nx-dl{display:flex;align-items:baseline;gap:var(--s1);font-size:var(--t-sm);color:var(--c-text-2)}
 .nx-dl b{font:400 var(--t-lg)/1 var(--f-num);color:var(--c-text)}
-.nx-cd{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font:400 var(--t-2xl)/1 var(--f-num);color:var(--c-text)}
+.nx-cd{display:flex;flex-direction:column;align-items:flex-end;gap:var(--s1);font:400 var(--t-xl)/1 var(--f-num);color:var(--c-text)}
 .nx-cd small{font:400 var(--t-xs)/1 var(--f-body);color:var(--c-text-3)}
 .nx-cd .dg{display:inline-block}
 .nx.hot .nx-cd{color:var(--c-led)}
@@ -193,7 +193,7 @@ header.bar{position:sticky;top:0;z-index:30;background:var(--c-ink);border-botto
 body .ugDots i.ugOn{background:var(--c-text)}
 body .ugChk svg{stroke:var(--c-text)}
 .sub{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s3);min-height:24px;margin:var(--s3) 0 var(--s2);font-size:var(--t-sm);color:var(--c-text-2)}
-.sub b{font:400 var(--t-xl)/1 var(--f-num);color:var(--c-text);margin-right:2px}
+.sub b{font:400 var(--t-lg)/1 var(--f-num);color:var(--c-text);margin-right:2px}
 .sub .meta{font-size:var(--t-xs);color:var(--c-text-3)}
 
 /* ---------- 24場の電光掲示板（ここだけ大胆に） ---------- */
@@ -205,27 +205,25 @@ body .ugChk svg{stroke:var(--c-text)}
 .c.done{background:var(--c-ink)}
 .c.done .vn,.c.done .dy,.c.done .ft{color:var(--c-text-3)}
 .c.done .gr{background:transparent!important;color:var(--c-text-3)!important;box-shadow:inset 0 0 0 1px var(--c-rule-2)}
-.c .vn{position:relative;display:block;padding-right:var(--s3);font:400 var(--t-lg)/1.25 var(--f-disp);letter-spacing:.02em;white-space:nowrap}
+.c .vn{position:relative;display:block;padding-right:var(--s3);font:400 var(--t-md)/1.3 var(--f-disp);letter-spacing:.02em;white-space:nowrap}
 .c .vn .ics{position:absolute;right:-2px;top:-2px;display:flex;flex-direction:column}
 .c .vn .ics .ic{width:13px;height:13px}
 .c .md{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s1);margin-top:var(--s1)}
 .c .dy{flex:none;font-size:var(--t-xs);color:var(--c-text-2);white-space:nowrap}
 .c .ft{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:var(--s1);margin-top:auto;padding-top:var(--s1);font-size:var(--t-xs);color:var(--c-text-2)}
-.c .ft b{font:400 var(--t-xl)/1 var(--f-num);color:var(--c-text);margin:0}
+.c .ft b{font:400 var(--t-lg)/1 var(--f-num);color:var(--c-text);margin:0}
 .c .ft.cx{align-self:flex-start;padding:0 var(--s1);box-shadow:inset 0 0 0 1px var(--c-rule-2);color:var(--c-text);font-weight:700}
 .c.h2{box-shadow:inset 0 2px 0 var(--c-text-3)}
 .c.h1{box-shadow:inset 0 2px 0 var(--c-led)}
-.c.h1 .ft b{color:var(--c-led)}
 .c.off{min-height:var(--hit);padding:0;align-items:center;justify-content:center;background:none;font-size:var(--t-sm);color:var(--c-text-3)}
 /* 12レースの進み具合 */
 .mt{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:1px;margin-top:var(--s2)}
-.mt i{display:block;height:5px;background:#33405c;transform-origin:0 50%}
-.mt i.d{background:#7f8ca5}
+.mt i{display:block;height:5px;background:var(--c-panel-2);transform-origin:0 50%}
+.mt i.d{background:var(--c-text-3)}
 .mt i.n{background:var(--c-text)}
-.c.h1 .mt i.n{background:var(--c-led)}
 .mt i.x{background:transparent;box-shadow:inset 0 0 0 1px var(--c-rule-2)}
 .mt i.j{animation:dzTick var(--d-sheet) var(--ease-out) both}
-@keyframes dzTick{0%{background:var(--c-text);transform:scaleY(2.2)}100%{background:#7f8ca5;transform:scaleY(1)}}
+@keyframes dzTick{0%{background:var(--c-text);transform:scaleY(2.2)}100%{background:var(--c-text-3);transform:scaleY(1)}}
 .offl{margin:var(--s2) 0 0;font-size:var(--t-sm);line-height:1.6;color:var(--c-text-3)}
 .grid.wait~.offl[hidden]{display:block!important;min-height:3.4em;visibility:hidden}
 .lg{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s4);margin:var(--s3) 0 0;font-size:var(--t-xs);color:var(--c-text-2)}
@@ -279,7 +277,7 @@ body .ugChk svg{stroke:var(--c-text)}
 .fol-v{flex:1;min-width:0;font-size:var(--t-sm);color:var(--c-text-2);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fol-v b{color:var(--c-text);font-weight:700}
 .fol-box.shut>.fol-r:nth-child(n+4){display:none}
-.an{display:flex;flex-direction:column;gap:2px;min-height:56px;padding:var(--s3) var(--gut);border-bottom:1px solid var(--c-rule)}
+.an{display:flex;flex-direction:column;gap:var(--s1);min-height:56px;padding:var(--s3) var(--gut);border-bottom:1px solid var(--c-rule)}
 .an small{font-size:var(--t-xs);color:var(--c-text-3)}
 .an b{font-size:var(--t-md);font-weight:700;line-height:1.4}
 .an span{font-size:var(--t-sm);line-height:1.6;color:var(--c-text-2)}
@@ -348,7 +346,7 @@ body .ugChk svg{stroke:var(--c-text)}
 .ans-b .day b{color:var(--c-text)}
 .ans-b table{width:100%;border-collapse:collapse;margin:var(--s2) 0;font-size:var(--t-xs)}
 .ans-b th,.ans-b td{border:1px solid var(--c-rule);padding:var(--s1) var(--s2);text-align:left;vertical-align:top}
-.ans-b a{color:var(--c-text);text-decoration:underline}
+.ans-b a{display:inline-block;padding:var(--s3) 0;margin:calc(var(--s3) * -1) 0;color:var(--c-text);text-decoration:underline}
 
 /* ---------- 読みもの ---------- */
 .kn{display:block;padding:var(--s3) 0 var(--s4);border-top:1px solid var(--c-rule);border-bottom:1px solid var(--c-rule)}
@@ -363,7 +361,7 @@ body .ugChk svg{stroke:var(--c-text)}
 .yto-av img{display:block;width:var(--hit);height:var(--hit);border-radius:50%;object-fit:cover}
 .yto-ic{position:absolute;right:-5px;bottom:-3px;width:22px;height:16px;display:flex;align-items:center;justify-content:center;background:#e0261b;border-radius:4px;box-shadow:0 0 0 2px var(--c-board)}
 .yto-ic svg{width:8px;height:8px;fill:#fff}
-.yto-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.yto-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--s1)}
 .yto-l{font-size:var(--t-xs);font-weight:700;color:var(--c-text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .yto-s{font-size:var(--t-xs);color:var(--c-text-2)}
 .yto-t{font-size:var(--t-md);font-weight:700;line-height:1.3}
@@ -378,7 +376,7 @@ body .ugChk svg{stroke:var(--c-text)}
 @media (max-width:359px){.ytoW{display:none}}
 
 /* ---------- サイトの地図・フッター ---------- */
-.smap{margin-top:var(--s7);padding:var(--s5) var(--gut) var(--s2);background:var(--c-board);border-top:1px solid var(--c-rule)}
+.smap{margin-top:var(--s6);padding:var(--s5) var(--gut) var(--s2);background:var(--c-board);border-top:1px solid var(--c-rule)}
 .smap-q{display:flex;margin:0 0 var(--s4)}
 .smap-q input{flex:1;min-width:0;height:48px;padding:0 var(--s3);border:1px solid var(--c-rule-2);border-right:0;background:var(--c-ink);color:var(--c-text);font-size:var(--t-md)}
 .smap-q input::placeholder{color:var(--c-text-3);opacity:1}
@@ -656,8 +654,8 @@ window.dzFold=function(rows,key){
 </a>
 <div class="bk">あべの発信<small>YouTube・SNS</small></div>
 <div class="promo">
-<a class="yto" href="./in/top/youtube-obi/" target="_blank" rel="noopener"><span class="yto-av" aria-hidden="true"><img src="./assets/youtubeIcon.jpg" width="44" height="44" alt=""><span class="yto-ic"><svg viewBox="0 0 14 14"><path d="M3 1.5v11l9.5-5.5z"/></svg></span></span><span class="yto-b"><span class="yto-l" id="ytoL">YouTube｜新チャンネル開設</span><span class="yto-t">あべけんいち</span><span class="yto-s" id="ytoS" hidden></span></span><span class="yto-go" id="ytoG"><span class="ytoW">チャンネル</span>登録</span></a>
-<script>/* YouTube 2本目の告知（2026-12-04 けん「アルゴリズムがあるからチャンネルへの誘導にしたい」）。動画ではなくチャンネルへつなぐ。12/4 18:00 から 12/11 0:00（日本時間）まで、上の1行と下の帯の文面を変える。期限を過ぎたら上の1行は出さず、帯は元の「新チャンネル開設」に戻る */(function(){var n=Date.now();if(n<Date.UTC(2026,11,4,9)||n>=Date.UTC(2026,11,10,15))return;var l=document.getElementById("ytoL"),s=document.getElementById("ytoS");if(l)l.textContent="YouTube｜新しい動画を公開";if(s){s.textContent="初心者でも迷わない3連単の買い方";s.hidden=false;}})();</script>
+<a class="yto" href="./in/top/youtube-obi/" target="_blank" rel="noopener"><span class="yto-av" aria-hidden="true"><img src="./assets/youtubeIcon.jpg" width="44" height="44" alt=""><span class="yto-ic"><svg viewBox="0 0 14 14"><path d="M3 1.5v11l9.5-5.5z"/></svg></span></span><span class="yto-b"><span class="yto-l" id="ytoL">YouTube　新チャンネル開設</span><span class="yto-t">あべけんいち</span><span class="yto-s" id="ytoS" hidden></span></span><span class="yto-go" id="ytoG"><span class="ytoW">チャンネル</span>登録</span></a>
+<script>/* YouTube 2本目の告知（2026-12-04 けん「アルゴリズムがあるからチャンネルへの誘導にしたい」）。動画ではなくチャンネルへつなぐ。12/4 18:00 から 12/11 0:00（日本時間）まで、上の1行と下の帯の文面を変える。期限を過ぎたら上の1行は出さず、帯は元の「新チャンネル開設」に戻る */(function(){var n=Date.now();if(n<Date.UTC(2026,11,4,9)||n>=Date.UTC(2026,11,10,15))return;var l=document.getElementById("ytoL"),s=document.getElementById("ytoS");if(l)l.textContent="YouTube　新しい動画を公開";if(s){s.textContent="初心者でも迷わない3連単の買い方";s.hidden=false;}})();</script>
 <div class="sns"><span class="sns-t">公式SNSをはじめました <i class="sns-new">NEW</i></span><div class="sns-row"><a class="sns-a sns-x" href="./in/top/sns-x/" target="_blank" rel="noopener"><b>X</b><small>@abekennichi123</small></a><a class="sns-a sns-ig" href="./in/top/sns-ig/" target="_blank" rel="noopener"><b>Instagram</b><small>@abekenichi456</small></a></div></div>
 </div>
 <nav class="smap" aria-label="サイトの地図">
@@ -912,8 +910,8 @@ window.dzFold=function(rows,key){
     if(!v) return;
     if(left<=0){ __tg=null; render(); return; }
     var str, m=Math.ceil(left/60);
-    if(left>120){ var h=Math.floor(m/60); str=h?h+"時間"+(m%60)+"分":m+"分"; }
-    else str=Math.floor(left/60)+":"+("0"+left%60).slice(-2);
+    /* 分だけ。秒は出さない（毎秒動くとうるさい・検査74点） */
+    if(left<60) str="まもなく"; else { var h=Math.floor(m/60); str=h?h+"時間"+(m%60)+"分":m+"分"; }
     __setCd(v,str);
     var a=document.getElementById("nxCdA"), t="締切まであと"+m+"分"; if(a&&a.textContent!==t) a.textContent=t;
     el.classList.toggle("hot",left<=300);
@@ -929,7 +927,8 @@ window.dzFold=function(rows,key){
     var g0=d["生成元"]&&d["生成元"]["highlights"], ut=g0?String(g0).slice(11,16):"";
     if(ut){ document.getElementById("gU").textContent="データ "+ut+" 取得"; }
     /* 中止の帯 */
-    var cl=Object.keys(CH).filter(function(j){var f=parseInt(CH[j]["から"],10);return f>=1&&f<=12;}).map(function(j){var f=parseInt(CH[j]["から"],10);return (VN[j]||j)+(f===1?" 全レース":" "+f+"R以降");});
+    var heldJ={}; (d["レース"]||[]).forEach(function(r){heldJ[r["場コード"]]=1;});
+    var cl=Object.keys(CH).filter(function(j){var f=parseInt(CH[j]["から"],10);return heldJ[j]&&f>=1&&f<=12;}).map(function(j){var f=parseInt(CH[j]["から"],10);return (VN[j]||j)+(f===1?" 全レース":" "+f+"R以降");});
     var ce=document.getElementById("cxL"); if(cl.length){ ce.textContent="中止　"+cl.join("　"); ce.hidden=false; } else ce.hidden=true;
     /* 山場のレース */
     var RX=/優勝戦|準優|ドリーム|選抜戦$|^特選$|^記者特選$/;
@@ -1000,7 +999,7 @@ window.dzFold=function(rows,key){
     }
     function close(fromPop){
       if(state==="closed") return; state="closed";
-      vs.style.transition="transform 300ms var(--ease-drawer)"; setTimeout(function(){vs.style.transition="";},320); setY(vh(),!RM); bd.classList.remove("on"); root.classList.remove("vs-open"); document.body.style.overflow="";
+      vs.style.transition="transform var(--d-slow) var(--ease-drawer)"; setTimeout(function(){vs.style.transition="";},340); setY(vh(),!RM); bd.classList.remove("on"); root.classList.remove("vs-open"); document.body.style.overflow="";
       setTimeout(function(){ if(state==="closed"){ vs.hidden=true; bd.hidden=true; } },RM?0:420);
       if(pushed&&!fromPop){ pushed=false; try{history.back();}catch(e){} } else pushed=false;
       if(lastFocus&&lastFocus.focus) lastFocus.focus({preventScroll:true});
