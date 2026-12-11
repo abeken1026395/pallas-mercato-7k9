@@ -175,6 +175,14 @@ a[href]:active,button:not(:disabled):active,summary:active,[role=button]:active,
 .hajime span{flex:1;min-width:0}
 .hajime a{flex:none;color:var(--gold);font-weight:700;display:inline-flex;align-items:center;min-height:44px;padding:0 10px}
 .hajime[hidden]{display:none}
+/* 1画面目の公式LINEの帯（2026-12-11 けん「公式LINEへオプト強めたいからまたトップに載せてくれ」）。緑地に濃紺の字（白字は緑とのコントラストが足りない） */
+.lnb{display:flex;align-items:center;gap:12px;min-height:56px;margin:10px 0 0;padding:8px 12px;border:1px solid rgba(6,199,85,.55);background:#10291f;color:#fff;text-decoration:none}
+.lnb-ic{flex:none;width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:#06c755;border-radius:10px}
+.lnb-ic svg{width:26px;height:26px;fill:#fff}
+.lnb-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.lnb-l{font-size:12px;font-weight:700;color:#bfe9cf;letter-spacing:.04em}
+.lnb-t{font-size:16px;font-weight:800;line-height:1.3;overflow-wrap:anywhere}
+.lnb-go{flex:none;display:flex;align-items:center;min-height:44px;padding:0 12px;background:#06c755;color:#06210f;font-size:14px;font-weight:800;white-space:nowrap}
 .ytn{display:flex;align-items:center;gap:10px;min-height:44px;margin:10px 0 0;padding:4px 12px;border:1px solid var(--line);background:#1a2638;color:#fff;text-decoration:none;font-size:14px;line-height:1.4}
 .ytn[hidden]{display:none}
 .ytn-ic{flex:none;width:22px;height:16px;display:flex;align-items:center;justify-content:center;background:#e0261b;border-radius:4px}
@@ -461,6 +469,7 @@ window.dzFold=function(rows,key){
 </script>
 <p class="hajime" id="hajime" hidden><span>はじめての方へ：場をタップすると、その場の出走表が開きます</span><a href="./torisetsu/">使い方 ›</a></p>
 <script>/* 初回の日だけの1行案内（2026-12-04 けん裁定 1a）。最初に来た日を端末に覚え、その日のうちだけ出す */(function(){try{var t=new Date(Date.now()+9*3600e3).toISOString().slice(0,10),k="dz_hajime",v=localStorage.getItem(k);if(!v){localStorage.setItem(k,t);v=t;}if(v===t)document.getElementById("hajime").hidden=false;}catch(e){}})();</script>
+<a class="lnb" href="./in/top/line-obi/" target="_blank" rel="noopener"><span class="lnb-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3C6.5 3 2 6.6 2 11c0 3.9 3.5 7.2 8.3 7.9.3.1.8.2.9.5.1.3.1.7 0 1l-.1.9c0 .3-.2 1 .9.6 1.1-.5 6-3.5 8.2-6C21.4 14.3 22 12.7 22 11c0-4.4-4.5-8-10-8z"/></svg></span><span class="lnb-b"><span class="lnb-l">公式LINE</span><span class="lnb-t">あべけんいち公式</span></span><span class="lnb-go">友だち追加 ›</span></a>
 <a class="ytn" id="ytNew" href="./in/top/youtube-new/" target="_blank" rel="noopener" hidden><span class="ytn-ic" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M3 1.5v11l9.5-5.5z"/></svg></span><span class="ytn-t"><b>新しい動画</b>初心者でも迷わない3連単の買い方</span><span class="ytn-go">›</span></a>
 <script>/* 上の1行は描画の前に出す（後から出ると開催一覧が下へずれる）。期間は下の帯の告知と同じ */(function(){var n=Date.now();if(n>=Date.UTC(2026,11,4,9)&&n<Date.UTC(2026,11,10,15))document.getElementById("ytNew").hidden=false;})();</script>
   <div class="seg" role="tablist">
