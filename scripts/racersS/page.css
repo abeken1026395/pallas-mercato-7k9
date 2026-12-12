@@ -204,6 +204,11 @@ body.kb-has{padding-bottom:calc(var(--tabbar) + var(--hit) + var(--s5) + env(saf
 .rs .dzom-btn{border-bottom:0!important;text-decoration:underline;text-underline-offset:3px;min-width:var(--hit)}
 .kb-sk2{min-width:var(--hit);justify-content:flex-end}
 
+/* ===== 12/13 けん「場名が白すぎてちかちかする」：太い題字の大きな文字だけ少し落とす（地との差 14.3:1） ===== */
+.rs{--c-head:#d6dce6}
+.vr .venue-name{color:var(--c-head);font-size:var(--t-lg)}
+.vr-nx b,.race-head .rt,.pg-h h1{color:var(--c-head)}
+
 /* ===== 12/13 場名をキルゴUで（赤は使わない・色は --c-head） ===== */
 .kg{display:block;fill:currentColor;overflow:visible;max-width:100%;height:auto}
 .vr .venue-name{display:inline-flex;align-items:flex-end;gap:var(--s1);line-height:1}
