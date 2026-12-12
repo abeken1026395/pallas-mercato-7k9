@@ -1,0 +1,1201 @@
+<!-- データ攻め by 阿部 https://abeken1026395.github.io/pallas-mercato-7k9/ -->
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<base href="../">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<script src="./assets/guard.js"></script>
+<title>【実験場】結果S｜データ攻め</title>
+<meta name="author" content="阿部（データ攻め）">
+<link rel="canonical" href="https://abeken1026395.github.io/pallas-mercato-7k9/results/">
+<meta name="theme-color" content="#070b14">
+<link rel="icon" href="./favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Bebas+Neue&display=swap" media="print" onload="this.media='all'">
+<!-- 結果の実験場版（2026-12-13 けん「進めて」：見どころSと同じ作り方で DZ-1 に・使い勝手の見直し）。
+     中身の処理は本番の docs/results/index.html と同じ。組み立ては scripts/resultsS/build.py -->
+<link rel="stylesheet" href="./assets/dz1base.css?v=1">
+<style>
+
+  a{color:var(--acc);}
+  .pg-h{margin-bottom:14px;}
+  .pg-h h1{font-size:1.25rem;color:var(--acc);}
+  .lead{color:var(--sub);font-size:1rem;margin-top:6px;line-height:1.7;}
+  .lead + .lead{margin-top:8px;}
+  .dbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    margin:14px 0;padding:12px;background:var(--panel);
+    border:1px solid var(--line);border-radius:0;}
+  .dbar label{font-size:.875rem;color:var(--sub);}
+  select{background:var(--panel2);color:var(--txt);border:1px solid var(--line);
+    border-radius:0;padding:9px 10px;font-size:1rem;min-width:150px;
+    font-family:var(--f-body);}
+  .dbar .meta{font-size:.875rem;color:var(--sub);margin-left:auto;
+    font-variant-numeric:tabular-nums;}
+
+  details.venue{background:var(--panel);border:1px solid var(--line);
+    border-radius:0;margin-bottom:10px;overflow:hidden;}
+  summary.vhead{list-style:none;cursor:pointer;font-size:.95rem;font-weight:700;
+    padding:12px 14px;background:var(--panel2);display:flex;align-items:center;gap:8px;}
+  summary.vhead::-webkit-details-marker{display:none;}
+  summary.vhead:hover{background:var(--c-panel-2);}
+  .venue[open] > summary.vhead{border-bottom:1px solid var(--line);}
+  .vhead .jcd{font-size:.875rem;color:var(--sub);font-weight:400;}
+  .vhead .rc{font-size:.875rem;color:var(--sub);font-weight:400;margin-left:auto;
+    font-variant-numeric:tabular-nums;}
+  .vhead .chev{color:var(--sub);font-size:.9rem;transition:transform .15s ease;
+    flex:none;width:14px;text-align:center;}
+  .venue[open] > .vhead .chev{transform:rotate(90deg);}
+
+  .grid{display:flex;flex-direction:column;}
+  details.race{border-top:1px solid var(--line);}
+  details.race:first-child{border-top:0;}
+  summary{list-style:none;cursor:pointer;padding:11px 14px;min-height:44px;
+    display:flex;align-items:center;gap:10px;font-size:1rem;}
+  summary::-webkit-details-marker{display:none;}
+  summary:hover{background:var(--panel2);}
+  .race > summary .chev{color:var(--sub);font-size:.9rem;transition:transform .15s ease;
+    flex:none;width:14px;text-align:center;}
+  .race[open] > summary .chev{transform:rotate(90deg);}
+  .rlab{font-weight:700;color:var(--acc);width:40px;flex:none;
+    font-variant-numeric:tabular-nums;}
+  .rorder{display:flex;gap:4px;align-items:center;}
+  .kim{font-size:.875rem;color:var(--sub);white-space:nowrap;} /* 決まり手（まくり差し）を途中で折らない（2026-11-09） */
+  .rpay{margin-left:auto;color:var(--acc);font-weight:700;
+    font-variant-numeric:tabular-nums;font-size:1rem;}
+  .rpay.hi{color:var(--l3);}
+
+  .badge{width:22px;height:22px;border-radius:0;display:inline-flex;
+    align-items:center;justify-content:center;font-weight:800;font-size:.8rem;
+    flex:none;border:1px solid rgba(255,255,255,.15);}
+  .b1{background:var(--l1);color:var(--l1t);}
+  .b2{background:var(--l2);color:var(--l2t);}
+  .b3{background:var(--l3);color:var(--l3t);}
+  .b4{background:var(--l4);color:var(--l4t);}
+  .b5{background:var(--l5);color:var(--l5t);}
+  .b6{background:var(--l6);color:var(--l6t);}
+  .sep{color:var(--sub);font-weight:700;}
+
+  .body{padding:6px 14px 14px;}
+  .sect{margin-top:10px;}
+  .sect h3{font-size:.875rem;color:var(--acc);letter-spacing:.06em;
+    border-left:3px solid var(--acc);padding-left:7px;margin-bottom:7px;font-weight:700;}
+  .cond{font-size:1rem;line-height:1.8;font-variant-numeric:tabular-nums;}
+  .cond .k{color:var(--sub);}
+  .cond .sp{color:var(--sub);padding:0 6px;}
+  .cond .note{display:block;font-size:.875rem;color:var(--sub);margin-top:2px;}
+
+  table{width:100%;border-collapse:collapse;font-size:1rem;}
+  th,td{padding:7px 6px;text-align:left;border-bottom:1px solid var(--line);
+    font-variant-numeric:tabular-nums;}
+  th{color:var(--sub);font-weight:600;font-size:.875rem;}
+  td.pl{white-space:nowrap;}
+  td.num,th.num{text-align:right;}
+  tr.win td{color:var(--win);font-weight:700;}
+  .nm{white-space:nowrap;position:relative;}
+  /* 名前の当たりを、行の高さいっぱい・欄の幅いっぱいに広げる（文字の大きさは変えない。2026-11-09） */
+  .nm .pname::after{content:"";position:absolute;inset:0;}
+  /* 氏名から選手図鑑へ。色は行に合わせる（1着行は緑のまま）。
+     出走表の「詳細」バッジは列幅が足りず着が切れるため、ここでは下線で示す */
+  .nm .pname{display:inline-block;min-height:24px;line-height:24px;vertical-align:middle;
+    color:inherit;text-decoration:underline;text-underline-offset:3px;}
+  .nm .pname:focus-visible{outline:2px solid currentColor;outline-offset:2px;}
+
+  /* 級別バッジ。色は出走表（scripts/template_racers.html）と同じ。枠バッジの右に並べる。
+     320px で「着」列が切れないよう padding を落として詰めてある。
+     文字を9pxに下げるのは逆効果（字形が縦に詰まるだけで幅が減らず、はみ出しが増えた）。 */
+  td.lanecell{display:flex;align-items:center;gap:1px;white-space:nowrap;}
+  .klass{font-size:var(--t-xs);font-weight:bold;color:var(--c-text);border-radius:0;padding:0;
+    line-height:16px;display:inline-block;vertical-align:middle;flex:none;}
+  .k-A1{background:var(--c-text);} .k-B1{background:var(--c-text);} .k-B2{background:var(--c-rule-2);}
+  /* A2 は白文字だと 3.01:1 で 4.5:1 に届かないため、枠バッジと同じ var(--c-panel) を使う（6.27:1） */
+  .k-A2{background:var(--c-text);color:var(--c-panel);}
+  /* 幅335px以下では横に並べる余地がない（着が「転覆」等の2文字になる行で列が切れる）。
+     枠バッジの下に積んで幅を増やさない。行は12px高くなる。 */
+  @media (max-width:335px){
+    td.lanecell{display:block;}
+    td.lanecell .klass{display:block;width:22px;margin-top:1px;line-height:12px;text-align:center;}
+  }
+
+  .pays{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;}
+  .pcell{background:var(--panel2);border:1px solid var(--line);border-radius:0;
+    padding:7px 9px;}
+  .pcell .k{font-size:.875rem;color:var(--sub);}
+  .pcell .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;}
+  .pcell .combo{font-weight:700;letter-spacing:.03em;font-size:1rem;}
+  .pcell .amt{color:var(--acc);font-weight:800;font-variant-numeric:tabular-nums;
+    font-size:1rem;}
+
+  .odds .orow{display:flex;align-items:center;gap:8px;height:28px;}
+  .odds .otrack{flex:1;height:8px;background:var(--panel2);border:1px solid var(--line);
+    border-radius:0;overflow:hidden;}
+  .odds .ofill{height:100%;background:var(--sub);}
+  .odds .oval{width:72px;text-align:right;font-size:1rem;
+    font-variant-numeric:tabular-nums;}
+  .odds .note{display:block;font-size:.875rem;color:var(--sub);margin-top:4px;}
+
+  .empty{color:var(--sub);font-size:1rem;padding:24px 8px;text-align:center;}
+  footer{color:var(--sub);font-size:.875rem;margin-top:20px;text-align:center;
+    line-height:1.7;}
+.siteback{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;margin:6px 0 2px;font-size:var(--t-sm);line-height:1;color:inherit;text-decoration:underline;text-underline-offset:3px}
+.siteback:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.sitelink{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;margin:6px 0 2px;font-size:var(--t-sm);line-height:1;color:inherit;text-decoration:underline;text-underline-offset:3px}
+.sitelink:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+body::after{content:"データ攻め ／ 阿部";display:block;margin:18px 0 20px;font-size:var(--t-xs);color:var(--c-text-3);letter-spacing:.02em;text-align:center}
+html[data-vr] body::after{content:none;margin:0}
+.vr-note{display:block;margin:18px 0 20px;font-size:var(--t-xs);color:var(--c-text-3);letter-spacing:.02em;text-align:center}
+/* 読み込み時のレイアウトずれ防止：日付の選択肢と結果が入る前から高さを確保（.bar は幅390pxの実測値） */
+.dbar{min-height:101px}
+#out{min-height:100vh}
+/* 買い目で絞り込む（2026-11-12）。選んでいる札は白地に紺（siteFrame.js の .chipbtn と同じ）、角は四角、枠番は6色 */
+details.hf{margin:14px 0 6px;border-top:1px solid var(--c-rule-2);border-bottom:1px solid var(--c-rule-2)}
+details.hf>summary{min-height:48px;padding:0 2px;font-size:1rem;font-weight:700;color:var(--c-text);display:flex;align-items:center;gap:8px}
+details.hf>summary::after{content:"＋";margin-left:auto;color:var(--c-text-2);font-weight:400}
+details.hf[open]>summary::after{content:"－"}
+details.hf>summary:hover{background:none}
+.hfIn{padding:4px 0 16px}
+.hfQ{margin-top:12px}
+.hfQ>.hfL{display:block;font-size:.875rem;color:var(--c-text-2);margin-bottom:6px;line-height:1.5}
+.hfRow{display:flex;flex-wrap:wrap;gap:6px}
+.hfRow button,.hfPos button{min-height:44px;min-width:44px;padding:0 12px;font:700 15px/1 -apple-system,"Hiragino Sans",sans-serif;background:none;color:var(--c-text);border:1px solid var(--c-rule-2);cursor:pointer;touch-action:manipulation;border-radius:0}
+.hfRow button:focus-visible,.hfPos button:focus-visible,.hfSel:focus-visible,.hfDate:focus-visible,.hfMore:focus-visible,.hfList a:focus-visible{outline:2px solid var(--c-text);outline-offset:2px}
+.hfPos{margin-top:10px}
+.hfPH{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hfPH .hfPL{font-size:.875rem;color:var(--c-text-2);white-space:nowrap}
+.hfGrid{display:grid;grid-template-columns:repeat(6,minmax(44px,1fr));gap:4px;margin-top:4px;padding:0 5px 5px}
+.hfPos button{min-width:44px;padding:0;font-size:var(--t-lg)}
+.hfPos button.hfAny{font-size:var(--t-sm);padding:0 12px}
+.hfPos button.hfB{border:0}
+.hfPos button.hfB1{background:var(--c-text);color:var(--c-panel)}
+.hfPos button.hfB2{background:var(--c-ink);color:var(--c-text);box-shadow:inset 0 0 0 1px var(--c-text-3)}
+.hfPos button.hfB3{background:var(--c-text);color:var(--c-text)}
+.hfPos button.hfB4{background:var(--c-text);color:var(--c-text)}
+.hfPos button.hfB5{background:var(--c-text);color:var(--c-panel)}
+.hfPos button.hfB6{background:var(--c-rule-2);color:var(--c-text)}
+.hfPos button.hfB[aria-pressed="true"]{box-shadow:none}
+.hfPos button.hfB[aria-pressed="true"]::after{content:"✓";font-size:var(--t-xs);margin-left:2px}
+.hfPos button:disabled{opacity:.25;cursor:not-allowed}
+.hfNote{font-size:.875rem;color:var(--c-text-2);margin-top:6px;line-height:1.6}
+.hfSel,.hfDate{min-height:44px;background:var(--c-panel-2);color:var(--c-text);border:1px solid var(--c-rule-2);border-radius:0;padding:0 10px;font:16px -apple-system,"Hiragino Sans",sans-serif;max-width:100%}
+.hfDates{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
+.hfDates .hfTo{color:var(--c-text-2)}
+.hfDate{width:10.5em}
+.hfOut{margin-top:18px;border-top:1px solid var(--c-rule-2);padding-top:12px;min-height:120px}
+.hfSum{font-size:1rem;line-height:1.6;color:var(--c-text)}
+.hfSum .hfBig{font-size:1.5rem;font-weight:700;color:var(--c-text);font-variant-numeric:tabular-nums;white-space:nowrap}
+.hfSum .hfN{font-variant-numeric:tabular-nums;white-space:nowrap}
+.hfCond{font-size:.875rem;color:var(--c-text-2);margin-top:6px;line-height:1.6}
+.hfWarn{font-size:.875rem;color:var(--c-text);margin-top:6px;line-height:1.6}
+.hfList{list-style:none;margin:12px 0 0;padding:0}
+.hfList li{border-top:1px solid var(--c-rule-2)}
+.hfList li:last-child{border-bottom:1px solid var(--c-rule-2)}
+.hfList a{display:flex;align-items:center;gap:8px;min-height:48px;padding:4px 2px;color:var(--c-text);text-decoration:none}
+.hfList .hfLf{display:flex;flex-direction:column;width:5.2em;flex:none;line-height:1.35}
+.hfList .hfD{font-size:.875rem;color:var(--c-text-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.hfList .hfV{font-size:.9375rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hfList .hfC{display:flex;align-items:center;gap:2px;flex:none}
+.hfList .hfC .badge{width:22px;height:22px}
+.hfList .hfC .hfS{color:var(--c-text-2);font-weight:700;font-size:var(--t-xs)}
+.hfList .hfRt{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;line-height:1.35}
+.hfList .hfY{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--c-text)}
+.hfList .hfX{font-size:var(--t-xs);color:var(--c-text-2)}
+.hfMore{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin-top:10px;background:none;color:var(--c-text);border:1px solid var(--c-rule-2);border-radius:0;font:700 15px -apple-system,"Hiragino Sans",sans-serif;cursor:pointer}
+.hfEmpty{font-size:1rem;color:var(--c-text-2);line-height:1.7;padding:8px 0}
+@media (max-width:359px){.hfList a{gap:6px}.hfList .hfLf{width:4.9em}}
+@media (prefers-reduced-motion:reduce){details.hf *{transition:none!important;animation:none!important}}
+
+/* ===== DZ-1 の載せ替え（ここから下が正） ===== */
+/* 色の名前を DZ-1 に読み替える（本番の :root の代わり） */
+.rzs{--bg:var(--c-ink);--panel:var(--c-panel);--panel2:var(--c-board);--line:var(--c-rule);--txt:var(--c-text);--sub:var(--c-text-2);--acc:var(--c-text);--win:var(--c-text);
+  --l1:var(--wk1);--l1t:var(--on-light);--l2:var(--wk2);--l2t:var(--on-dark);--l3:var(--wk3);--l3t:var(--on-dark);--l4:var(--wk4);--l4t:var(--on-dark);--l5:var(--wk5);--l5t:var(--on-light);--l6:var(--wk6);--l6t:var(--on-dark);
+  --c-head:#d6dce6;background:var(--c-ink)}
+.rzs .wrap{max-width:660px;margin:0 auto;padding:0 var(--gut) calc(var(--tabbar) + var(--s6))}
+.rzs :focus-visible{outline:2px solid var(--c-text);outline-offset:2px}
+.rzs a{color:var(--c-text)}
+.pg-h{padding:var(--s5) 0 var(--s3);margin:0;border-bottom:var(--hair) solid var(--c-rule)}
+.pg-h h1{font:400 var(--t-xl)/1.2 var(--f-disp);color:var(--c-head);margin:0}
+.pg-h .lead{font-size:var(--t-xs);color:var(--c-text-3);margin-top:var(--s2)}
+.pageHow,.hf{background:none!important;border:0!important;border-bottom:var(--hair) solid var(--c-rule)!important;margin:0!important;padding:0!important}
+.pageHow > summary,.hf > summary{display:flex;align-items:center;min-height:var(--hit);padding:0!important;font-size:var(--t-sm);font-weight:700;color:var(--c-text);cursor:pointer}
+.pageHow .lead{font-size:var(--t-sm);color:var(--c-text-2)}
+
+/* 開催日：前後に1日ずつ送る */
+.dbar{display:flex;align-items:center;gap:var(--s2);margin:var(--s3) 0 0;padding:0;background:none!important;border:0!important;border-bottom:var(--hair) solid var(--c-rule)!important;flex-wrap:wrap}
+.dbar label{font-size:var(--t-xs);color:var(--c-text-3)}
+.dbar select{min-height:var(--hit);background:none;border:0;box-shadow:inset 0 0 0 1px var(--c-rule-2);color:var(--c-text);font:700 var(--t-md)/1 var(--f-body);padding:0 var(--s2);border-radius:0;flex:1;min-width:0}
+.dnav{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-height:var(--hit);min-width:var(--hit);padding:0 var(--s2);font:700 var(--t-sm)/1 var(--f-body);color:var(--c-text);cursor:pointer;white-space:nowrap}
+.dnav:disabled{color:var(--c-text-3);cursor:default}
+.dnav:focus-visible{outline:2px solid var(--c-text);outline-offset:-2px}
+.dbar .meta{flex-basis:100%;margin:0 0 var(--s2);font-size:var(--t-xs);color:var(--c-text-3)}
+
+/* 場へ移動 */
+.vjump{display:flex;flex-wrap:wrap;gap:0 var(--s3);padding:var(--s2) 0;border-bottom:var(--hair) solid var(--c-rule)}
+.vj{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;min-height:var(--hit);padding:0 var(--s1);font-size:var(--t-sm);font-weight:700;color:var(--c-text);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--c-rule-2);cursor:pointer}
+.vj:focus-visible{outline:2px solid var(--c-text)}
+
+/* 場とレース：箱をやめて区切り線 */
+details.venue{background:none!important;border:0!important;border-bottom:var(--hair) solid var(--c-rule)!important;margin:0!important;border-radius:0!important}
+.vhead{display:flex;align-items:center;gap:var(--s2);min-height:var(--hit);padding:var(--s2) 0!important;background:var(--c-ink)!important;cursor:pointer}
+.vhead > span:nth-child(2){font:400 var(--t-lg)/1.2 var(--f-disp);color:var(--c-head)}
+.vhead .jcd{display:none}
+.vhead .rc{margin-left:auto;font-size:var(--t-xs);color:var(--c-text-3)}
+details.venue[open] > summary.vhead{position:sticky;top:var(--hdr-h,0px);z-index:10;border-bottom:var(--hair) solid var(--c-rule);transition:top var(--d-base) var(--ease-out)}
+details.race{background:none!important;border:0!important;border-top:var(--hair) solid var(--c-rule)!important;margin:0!important;border-radius:0!important}
+details.race > summary{min-height:var(--hit);padding:var(--s2) 0!important}
+details.race[open] > summary{background:var(--c-panel)!important}
+.rlab{font:400 var(--t-lg)/1 var(--f-num);color:var(--c-text);letter-spacing:.02em}
+.kim{font-size:var(--t-sm);color:var(--c-text-2)}
+.rpay{font:400 var(--t-lg)/1 var(--f-num);color:var(--c-text)!important;letter-spacing:.03em}
+.rpay.hi{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+.rpay.hi::after{content:"万";font:700 var(--t-xs)/1 var(--f-body);margin-left:2px;vertical-align:top;text-decoration:none;display:inline-block}
+.chev{color:var(--c-text-3)}
+.body{padding:var(--s2) 0 var(--s4)!important;background:none!important}
+.body h4,.body .sec,.body .st{color:var(--c-text)!important;letter-spacing:0}
+.pays,.pay,.pcell,.boats,.wx{background:none!important;border-color:var(--c-rule)!important}
+footer{color:var(--c-text-3);font-size:var(--t-xs);margin-top:var(--s5)}
+
+/* 上の帯は下へ送ると隠れ、開いている場の見出しがその位置に張り付く */
+header.bar{transition:transform var(--d-base) var(--ease-out)}
+body.hdr-up header.bar{transform:translateY(-100%)}
+@media (prefers-reduced-motion:reduce){header.bar,details.venue[open] > summary.vhead{transition:none}}
+.rpay{white-space:nowrap}
+/* 級別：DZ-1（A1は明るい文字、ほかは控えめ） */
+.klass{background:none!important;box-shadow:inset 0 0 0 1px var(--c-rule-2);color:var(--c-text-3)!important;padding:0 2px!important}
+.klass.k-A1{color:var(--c-text)!important;box-shadow:inset 0 0 0 1px var(--c-text)}
+/* 払戻：箱をやめて区切り線 */
+.pays{gap:0 var(--s4)!important}
+.pcell{border:0!important;border-top:var(--hair) solid var(--c-rule)!important;padding:var(--s2) 0!important}
+.pcell .amt{color:var(--c-text)!important;font-family:var(--f-num);font-weight:400;font-size:var(--t-lg);letter-spacing:.03em}
+.sect h3{color:var(--c-text)!important;letter-spacing:0;font-size:var(--t-sm)}
+.odds .otrack{background:var(--c-track)!important;border:0!important}
+.odds .ofill{background:var(--c-text-2)!important}
+tr.win td{color:var(--c-text)!important}
+table th,table td{border-color:var(--c-rule)!important}
+details.venue,details.venue[open]{overflow:visible!important}
+/* 買い目で絞り込むの艇番ボタンは枠番6色（自動の色の置き換えで崩れた所を戻す） */
+.hfPos button.hfB1{background:var(--wk1);color:var(--on-light)}
+.hfPos button.hfB2{background:var(--wk2);color:var(--on-dark);box-shadow:inset 0 0 0 1px var(--c-text-3)}
+.hfPos button.hfB3{background:var(--wk3);color:var(--on-dark)}
+.hfPos button.hfB4{background:var(--wk4);color:var(--on-dark)}
+.hfPos button.hfB5{background:var(--wk5);color:var(--on-light)}
+.hfPos button.hfB6{background:var(--wk6);color:var(--on-dark)}
+.hfPos button.hfB[aria-pressed="true"]{outline:2px solid var(--c-text);outline-offset:-2px}
+/* 押せる所は44px以上 */
+.vj{min-width:var(--hit);justify-content:center}
+.pname,footer a{position:relative}
+.pname::after,footer a::after{content:"";position:absolute;left:-2px;right:-2px;top:-12px;bottom:-12px}
+/* 絞り込み：券種・期間などは下線のタブ（選んだものは橙の下線＋太字）、「どれでも」は文字のボタン */
+.hfRow{gap:0 var(--s3);border-bottom:var(--hair) solid var(--c-rule)}
+.hfRow button{border:0!important;background:none!important;color:var(--c-text-2)!important;padding:0 var(--s1)!important;font-weight:700}
+.hfRow button[aria-pressed="true"]{color:var(--c-text)!important;box-shadow:inset 0 -3px 0 var(--c-led)!important}
+.hfPos button.hfAny{border:0!important;background:none!important;color:var(--c-text-2)!important;text-decoration:underline;text-underline-offset:3px}
+.hfPos button.hfAny[aria-pressed="true"]{color:var(--c-text)!important;text-decoration:none;box-shadow:inset 0 -3px 0 var(--c-led)!important}
+
+</style>
+<link rel="stylesheet" href="./assets/dz1ui.css?v=1">
+<script src="./assets/dz1frame.js?v=1"></script>
+</head>
+<body class="rzs">
+<script>DZF.head()</script>
+<p id="dzLive" class="vh" role="status"></p>
+<main class="wrap" id="main">
+<div class="pg-h">
+  <h1>レース結果</h1>
+  <div class="lead">全24場・全レースの着順／決まり手／払戻／艇別。生データのみ・買い目や予想は出しません。</div>
+  <details class="pageHow"><summary>このページの見方</summary>
+  <div class="lead">レース行をタップすると、7つの賭式すべての払戻・艇別の記録・そのレースの水面（天候／風／波／気温／水温）、締切前の単勝オッズが開きます。</div>
+  <div class="lead">「枠」は抽選で決まった艇番、「コース」は実際に進入した位置です。ST はスタート合図からの秒数で、小さいほど早い通過。合図より前に出るとフライング（F）になります。</div>
+  </details>
+</div>
+
+<details class="hf" id="hf">
+  <summary>買い目で絞り込む</summary>
+  <div class="hfIn">
+    <div class="hfQ">
+      <span class="hfL" id="hfTL">券種</span>
+      <div class="hfRow" id="hfType" role="group" aria-labelledby="hfTL"></div>
+    </div>
+    <div class="hfQ">
+      <span class="hfL" id="hfCL">組番</span>
+      <div id="hfCombo" role="group" aria-labelledby="hfCL"></div>
+      <p class="hfNote" id="hfCN"></p>
+    </div>
+    <div class="hfQ">
+      <label class="hfL" for="hfJcd">場</label>
+      <select class="hfSel" id="hfJcd"></select>
+    </div>
+    <div class="hfQ">
+      <span class="hfL" id="hfPL">期間</span>
+      <div class="hfRow" id="hfMode" role="group" aria-labelledby="hfPL"></div>
+      <div class="hfDates">
+        <label class="hfL" for="hfD1" id="hfD1L" style="margin:0">開始</label>
+        <input class="hfDate" type="date" id="hfD1">
+        <span class="hfTo" id="hfTo">から</span>
+        <label class="hfL" for="hfD2" id="hfD2L" style="margin:0">終了</label>
+        <input class="hfDate" type="date" id="hfD2">
+      </div>
+      <div class="hfRow" id="hfPre" style="margin-top:8px"></div>
+    </div>
+    <div class="hfOut" id="hfOut" aria-live="polite"></div>
+  </div>
+</details>
+
+<div class="dbar">
+  <label for="dsel">開催日</label>
+  <button type="button" class="dnav" id="dPrev" aria-label="前の開催日">‹ 前</button><select id="dsel"></select><button type="button" class="dnav" id="dNext" aria-label="次の開催日">次 ›</button>
+  <span class="meta" id="dmeta"></span>
+</div>
+
+<nav class="vjump" id="vjump" aria-label="場へ移動" hidden></nav>
+<div id="out"></div>
+
+<footer>
+  出典: 非公式に公開されているデータ（BOATRACE Open API）を取得して集計。<br>
+  公式発表は <a href="https://www.boatrace.jp/" target="_blank" rel="noopener">boatrace.jp</a> を確認してください。欠損や誤りが含まれることがあります。<br>
+  数値は参考情報であり、的中や利益を保証するものではありません。
+</footer>
+</main>
+
+<script>
+  function rowGutter(v){
+    var c = document.querySelector('link[rel="canonical"]');
+    var ok = !!(c && c.href && location.href.slice(0, c.href.length) === c.href);
+    if(ok){
+      document.documentElement.setAttribute("data-vr", "1");
+    }else if(!document.querySelector(".vr-note")){
+      var n = document.createElement("small");
+      n.className = "vr-note";
+      n.style.cssText = "display:block;margin:18px 0 20px;font-size:11px;color:#8a8f98;text-align:center";
+      n.textContent = "データ攻め ／ 阿部";
+      document.body.appendChild(n);
+    }
+    return v;
+  }
+
+const KIM_ORDER = rowGutter(['単勝','複勝','2連単','2連複','拡連複','3連複','3連単']);
+
+// 着（1〜6は着順、7以降は完走できなかった場合の記録）
+const PLACE_LABEL = {7:'妨害',8:'エンスト',9:'転覆',10:'落水',11:'沈没',
+  12:'不完走',13:'失格',14:'F',15:'出遅',16:'欠場'};
+// 天候コード（提供元の元表記と1対1で対応）
+const WEATHER_LABEL = {1:'晴',2:'曇り',3:'雨',4:'雪',6:'台風'};
+// 風向コード 1=北、以降時計回りに16方位。17=無風
+const WIND_LABEL = {1:'北',2:'北北東',3:'北東',4:'東北東',5:'東',6:'東南東',
+  7:'南東',8:'南南東',9:'南',10:'南南西',11:'南西',12:'西南西',
+  13:'西',14:'西北西',15:'北西',16:'北北西',17:'無風'};
+
+// 水面の向き（docs/data/stadiumBearing.json）。2M→1Mの方位角・真北0°・時計回り
+let BEARING = null, bearingReq = null;
+function loadBearing(){
+  if(!bearingReq){
+    bearingReq = fetch('./data/stadiumBearing.json',{cache:'no-cache'})
+      .then(res=>res.ok?res.json():null)
+      .then(j=>{ BEARING = (j && j['場']) || null; })
+      .catch(()=>{ BEARING = null; });
+  }
+  return bearingReq;
+}
+// オッズの「取得時刻」は、このサイトが取り込んだ時刻（取得元にスナップショット時刻は無い）。
+// 2026-09-11 まではオフセット無しの UTC（Actions の壁時計）、以降は +09:00 付き。どちらも JST で出す
+function ingestJst(s){
+  if(!s) return '';
+  const iso = /[zZ]$|[+-]\d\d:\d\d$/.test(s) ? s : s+'Z';
+  const t = Date.parse(iso);
+  if(isNaN(t)) return '';
+  const j = new Date(t + 9*3600*1000);
+  return (j.getUTCMonth()+1)+'/'+j.getUTCDate()+' '+j.getUTCHours()+':'+String(j.getUTCMinutes()).padStart(2,'0')+' JST';
+}
+// 締切前の単勝オッズ（docs/results/odds/YYYYMMDD.json）。開いた日ぶんを一度だけ読む
+let oddsHd = null, oddsReq = null;
+function loadOdds(hd){
+  if(oddsHd !== hd){
+    oddsHd = hd;
+    oddsReq = fetch('./results/odds/'+hd+'.json',{cache:'no-cache'})
+      .then(res=>res.ok?res.json():null)
+      .catch(()=>null);
+  }
+  return oddsReq;
+}
+// 風向コードは「風が向かっていく先」。水面の向きとの角度差で追い風／向かい風／横風を出す
+function windRel(jcd, code){
+  if(!BEARING || code==null || code===17) return '';
+  const st = BEARING[String(jcd)];
+  if(!st || typeof st['方位'] !== 'number') return '';
+  const dir = (code-1)*22.5;
+  const diff = Math.abs((((dir - st['方位'] + 180) % 360) + 360) % 360 - 180);
+  if(diff<=45) return '追い風';
+  if(diff>=135) return '向かい風';
+  return '横風';
+}
+
+function badge(n){
+  n = parseInt(n,10);
+  const s = document.createElement('span');
+  s.className = 'badge b'+n;
+  s.textContent = n;
+  return s;
+}
+function orderEls(combo){
+  // "4-1-6" → バッジ列
+  const wrap = document.createElement('span');
+  wrap.className = 'rorder';
+  const parts = String(combo).split('-');
+  parts.forEach((p,i)=>{
+    if(i){const sp=document.createElement('span');sp.className='sep';sp.textContent='›';wrap.appendChild(sp);}
+    wrap.appendChild(badge(p));
+  });
+  return wrap;
+}
+// 取り込んだ文字列を HTML として解釈させない（2026-11-12）
+function hfEsc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]); }
+function fmtYen(n){ return Number(n).toLocaleString('ja-JP')+'円'; }
+function fmtDate(hd){
+  return hd.slice(0,4)+'/'+hd.slice(4,6)+'/'+hd.slice(6,8);
+}
+
+function renderRace(r, hd){
+  const d = document.createElement('details');
+  d.className = 'race';
+  const sm = document.createElement('summary');
+
+  const chev = document.createElement('span');
+  chev.className = 'chev';
+  chev.textContent = '›';
+  sm.appendChild(chev);
+
+  const lab = document.createElement('span');
+  lab.className = 'rlab';
+  lab.textContent = r['レース'];
+  sm.appendChild(lab);
+  sm.appendChild(orderEls(r['着順']));
+
+  if(r['決まり手']){
+    const k = document.createElement('span');
+    k.className = 'kim';
+    k.textContent = r['決まり手'];
+    sm.appendChild(k);
+  }
+  const pay = document.createElement('span');
+  const tri = (r['払戻']&&r['払戻']['3連単']&&r['払戻']['3連単'][0]) ? r['払戻']['3連単'][0]['配当'] : r['三連単配当'];
+  pay.className = 'rpay' + (tri>=10000?' hi':'');
+  pay.textContent = fmtYen(tri);
+  sm.appendChild(pay);
+  d.appendChild(sm);
+
+  const body = document.createElement('div');
+  body.className = 'body';
+
+  // そのレースの水面（レース時点の実測値）
+  const cond = [];
+  if(WEATHER_LABEL[r['天候コード']]) cond.push(['天候', WEATHER_LABEL[r['天候コード']]]);
+  if(r['風向コード']===17) cond.push(['風','無風']);
+  else if(WIND_LABEL[r['風向コード']]) cond.push(['風', WIND_LABEL[r['風向コード']] +
+    (r['風速']==null?'':' '+r['風速']+'m'), true]);
+  else if(r['風速']!=null) cond.push(['風速', r['風速']+'m']);
+  if(r['波高']!=null) cond.push(['波高', r['波高']+'cm']);
+  if(r['気温']!=null) cond.push(['気温', r['気温']+'℃']);
+  if(r['水温']!=null) cond.push(['水温', r['水温']+'℃']);
+  let windEl=null, windBase='', noteEl=null;
+  if(cond.length){
+    const sec = document.createElement('div'); sec.className='sect';
+    sec.innerHTML = '<h3>そのレースの水面</h3>';
+    const line = document.createElement('div'); line.className='cond';
+    cond.forEach((c,i)=>{
+      if(i){const sp=document.createElement('span');sp.className='sp';sp.textContent='/';line.appendChild(sp);}
+      const k=document.createElement('span');k.className='k';k.textContent=c[0]+' ';
+      const v=document.createElement('span');v.textContent=c[1];
+      if(c[2]){ windEl=v; windBase=c[1]; }
+      line.appendChild(k);line.appendChild(v);
+    });
+    const nt=document.createElement('span');nt.className='note';
+    nt.textContent='レース時点の実測値。予報ではありません。';
+    noteEl=nt;
+    line.appendChild(nt);
+    sec.appendChild(line); body.appendChild(sec);
+  }
+
+  // 払戻
+  if(r['払戻']){
+    const sec = document.createElement('div'); sec.className='sect';
+    sec.innerHTML = '<h3>払戻金</h3>';
+    const g = document.createElement('div'); g.className='pays';
+    KIM_ORDER.forEach(k=>{
+      const rows = r['払戻'][k]||[];
+      if(!rows.length) return;
+      const c = document.createElement('div'); c.className='pcell';
+      c.innerHTML = '<div class="k">'+k+'</div>';
+      rows.forEach(x=>{
+        const row=document.createElement('div');row.className='row';
+        row.innerHTML='<span class="combo">'+hfEsc(x['組番'])+'</span><span class="amt">'+Number(x['配当']).toLocaleString('ja-JP')+'</span>';
+        c.appendChild(row);
+      });
+      g.appendChild(c);
+    });
+    sec.appendChild(g); body.appendChild(sec);
+  }
+
+  // 艇別
+  const boats = r['艇']||[];
+  if(boats.length){
+    const sec = document.createElement('div'); sec.className='sect';
+    sec.innerHTML = '<h3>艇別</h3>';
+    const t = document.createElement('table');
+    t.innerHTML = '<thead><tr><th>枠</th><th class="nm">氏名</th><th class="num">コース</th><th class="num">ST</th><th class="num">着</th></tr></thead>';
+    const tb = document.createElement('tbody');
+    boats.slice().sort((a,b)=>(a['枠']||0)-(b['枠']||0)).forEach(b=>{
+      const tr=document.createElement('tr');
+      if(b['着']===1) tr.className='win';
+      const td0=document.createElement('td');td0.appendChild(badge(b['枠']));
+      // 級別はレース当時の値。取れていない日（2025年分）は出さない（「不明」とも書かない）。
+      // バッジを出す行だけ lanecell にして、出さない行は従来どおりのセルのままにする。
+      const kl=b['級別'];
+      if(kl==='A1'||kl==='A2'||kl==='B1'||kl==='B2'){
+        td0.className='lanecell';
+        const k=document.createElement('span');k.className='klass k-'+kl;k.textContent=kl;
+        td0.appendChild(k);
+      }
+      const st = (b['ST']==null?'—':(b['ST']<0?'F':b['ST'].toFixed(2)));
+      tr.appendChild(td0);
+      const c1=document.createElement('td');c1.className='nm';
+      const nmTxt=b['氏名']||'', toban=b['登番'];
+      if(nmTxt && toban){
+        // 登番があるときだけ選手図鑑へ。受け口は docs/players/ の ?toban=
+        const a=document.createElement('a');a.className='pname';
+        a.href='./players/?toban='+encodeURIComponent(toban);
+        a.textContent=nmTxt;
+        a.title=nmTxt+'の成績を選手図鑑で見る';
+        c1.appendChild(a);
+      }else{
+        c1.textContent=nmTxt;
+      }
+      const c2=document.createElement('td');c2.className='num';c2.textContent=b['コース']==null?'':b['コース'];
+      const c3=document.createElement('td');c3.className='num';c3.textContent=st;
+      const c4=document.createElement('td');c4.className='num pl';
+      const pn=b['着'];
+      c4.textContent = (pn==null) ? '' :
+        ((pn>=1&&pn<=6) ? String(pn) : (PLACE_LABEL[pn]||'—'));
+      tr.appendChild(c1);tr.appendChild(c2);tr.appendChild(c3);tr.appendChild(c4);
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb); sec.appendChild(t); body.appendChild(sec);
+  }
+
+  d.appendChild(body);
+
+  // 開いたときに一度だけ単勝オッズを読む。データが無い日はブロックごと出さない
+  if(hd){
+    d.addEventListener('toggle',()=>{
+      if(!d.open || d.dataset.odds) return;
+      d.dataset.odds = '1';
+      loadOdds(hd).then(o=>{
+        if(!o || !o['単勝']) return;
+        const byV = o['単勝'][r['場コード']];
+        if(!byV) return;
+        const row = byV[String(parseInt(r['レース'],10))];
+        if(!row) return;
+        const vals = row.filter(v=>typeof v === 'number' && v > 0);
+        if(!vals.length) return;
+        const top = Math.max.apply(null, vals.map(v=>1/v));
+        const sec = document.createElement('div'); sec.className='sect odds';
+        sec.innerHTML = '<h3>締切前の単勝オッズ</h3>';
+        row.forEach((v,i)=>{
+          const line = document.createElement('div'); line.className='orow';
+          line.appendChild(badge(i+1));
+          const tr = document.createElement('div'); tr.className='otrack';
+          const fl = document.createElement('div'); fl.className='ofill';
+          fl.style.width = (typeof v === 'number' && v > 0)
+            ? Math.round((1/v)/top*100)+'%' : '0%';
+          tr.appendChild(fl); line.appendChild(tr);
+          const val = document.createElement('div'); val.className='oval';
+          val.textContent = (typeof v === 'number' && v > 0) ? v.toFixed(1)+'倍' : '—';
+          line.appendChild(val);
+          sec.appendChild(line);
+        });
+        const nt = document.createElement('span'); nt.className='note';
+        const ing = ingestJst(o['取得時刻']);
+        nt.textContent = (o['注記']||'') + (ing ? '（このサイトが取り込んだ日時 ' + ing + '）' : '');
+        sec.appendChild(nt);
+        body.appendChild(sec);
+      });
+    });
+  }
+
+  // 開いたときに一度だけ水面の向きを読み、追い風／向かい風／横風を添える
+  if(windEl){
+    d.addEventListener('toggle',()=>{
+      if(!d.open || windEl.dataset.rel) return;
+      loadBearing().then(()=>{
+        const rel = windRel(r['場コード'], r['風向コード']);
+        if(!rel) return;
+        windEl.textContent = windBase+'（'+rel+'）';
+        windEl.dataset.rel = '1';
+        if(noteEl) noteEl.textContent =
+          'レース時点の実測値。予報ではありません。風の向きは、1M↔2Mを結ぶ水面の向きと風向の角度差から算出。';
+      });
+    });
+  }
+  return d;
+}
+
+function renderDay(day){
+  const out = document.getElementById('out');
+  out.innerHTML = '';
+  const meta = document.getElementById('dmeta');
+  meta.textContent = day['場数']+'場 / '+day['レース数']+'レース';
+  if(!day['場'] || !day['場'].length){
+    out.innerHTML = '<div class="empty">この日の結果データはありません。</div>';
+    return;
+  }
+  day['場'].forEach((v,i)=>{
+    const card = document.createElement('details'); card.className='venue';
+    card.dataset.jcd = String(v['場コード']);
+    if(i===0) card.open = true; // 先頭場だけ開いておく
+    const h = document.createElement('summary'); h.className='vhead';
+    h.innerHTML = '<span class="chev">›</span><span>'+hfEsc(v['場名'])+'</span>'+
+      '<span class="jcd">['+hfEsc(v['場コード'])+']</span>'+
+      '<span class="rc">'+v['レース'].length+'R</span>';
+    card.appendChild(h);
+    const grid = document.createElement('div'); grid.className='grid';
+    v['レース'].forEach(r=>{ const el = renderRace(r, day['開催日']); el.dataset.r = String(r['レース']); grid.appendChild(el); });
+    card.appendChild(grid);
+    out.appendChild(card);
+  });
+}
+
+async function loadDay(hd){
+  const out = document.getElementById('out');
+  out.innerHTML = '<div class="dzf-st dzf-ld" role="status">読み込んでいます</div>';
+  try{
+    const res = await fetch('./results/data/'+hd+'.json',{cache:'no-cache'});
+    if(!res.ok) throw new Error(res.status);
+    renderDay(await res.json());
+  }catch(e){
+    out.innerHTML = (window.dzfErrHtml?dzfErrHtml():'<div class="dzf-st" role="alert"><p>'+(navigator.onLine===false?'通信が切れています。つながったら、もう一度読み込んでください。':'データを読み込めませんでした。通信の良いところで、もう一度読み込んでください。')+'</p><button type="button" class="dzf-re" onclick="location.reload()">もう一度読み込む</button></div>');
+  }
+}
+
+async function init(){
+  const sel = document.getElementById('dsel');
+  try{
+    const res = await fetch('./results/data/index.json',{cache:'no-cache'});
+    const idx = await res.json();
+    const days = idx['日付']||[];
+    if(!days.length){
+      document.getElementById('out').innerHTML='<div class="empty">結果データがまだありません。</div>';
+      return;
+    }
+    days.forEach(d=>{
+      const o=document.createElement('option');
+      o.value=d['開催日'];
+      o.textContent=fmtDate(d['開催日'])+'（'+d['場数']+'場）';
+      sel.appendChild(o);
+    });
+    sel.addEventListener('change',()=>loadDay(sel.value));
+    // レースがある最新日を既定表示(空の日は選ばない)
+    const first = days.find(d=>(d['レース数']||0)>0) || days[0];
+    sel.value = first['開催日'];
+    loadDay(first['開催日']);
+  }catch(e){
+    document.getElementById('out').innerHTML=(window.dzfErrHtml?dzfErrHtml():'<div class="dzf-st" role="alert"><p>'+(navigator.onLine===false?'通信が切れています。つながったら、もう一度読み込んでください。':'データを読み込めませんでした。通信の良いところで、もう一度読み込んでください。')+'</p><button type="button" class="dzf-re" onclick="location.reload()">もう一度読み込む</button></div>');
+  }
+}
+// ---- 買い目で絞り込む（2026-11-12）----
+// データ：data/hit/index.json と data/hit/YYYYMM.json（buildResultsSite.py が results/ から作る・全期間）。
+// いちばん新しい日（取り込み中）は月のファイルに入らないので、1日分の data/YYYYMMDD.json から足す。
+// 出すのは過去の事実（何レースで来たか・配当）だけ。回収率は出さない（期間の切り取りになるため）。
+const HF_TYPES = ['単勝','複勝','2連単','2連複','拡連複','3連複','3連単'];
+const HF_CODE = ['tan','fuku','2t','2f','kaku','3f','3t'];
+const HF_N = [1,1,2,2,2,3,3];
+const HF_UNORD = [false,false,false,true,true,true,false];
+const HF_VENUE = ['','桐生','戸田','江戸川','平和島','多摩川','浜名湖','蒲郡','常滑','津','三国','びわこ','住之江',
+  '尼崎','鳴門','丸亀','児島','宮島','徳山','下関','若松','芦屋','福岡','唐津','大村'];
+const HF_PAGE = 30;
+const hf = {t:6, c:[1,0,0], jcd:0, mode:'range', d1:'', d2:'', idx:null, idxReq:null, months:{}, today:null,
+  dayList:[], shown:HF_PAGE, last:null, seq:0, ready:false};
+
+function hfEl(tag, cls, txt){ const e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
+function hfIso(hd){ return hd.slice(0,4)+'-'+hd.slice(4,6)+'-'+hd.slice(6,8); }
+function hfHd(iso){ return /^\d{4}-\d{2}-\d{2}$/.test(iso||'') ? iso.replace(/-/g,'') : ''; }
+function hfShift(hd, days){
+  const t = Date.UTC(+hd.slice(0,4), +hd.slice(4,6)-1, +hd.slice(6,8)) + days*86400000;
+  const d = new Date(t);
+  return d.getUTCFullYear()+String(d.getUTCMonth()+1).padStart(2,'0')+String(d.getUTCDate()).padStart(2,'0');
+}
+function hfMD(hd){ return (+hd.slice(4,6))+'/'+(+hd.slice(6,8)); }
+function hfYMD(hd){ return hd.slice(0,4)+'/'+hd.slice(4,6)+'/'+hd.slice(6,8); }
+function hfNum(n){ return Number(n).toLocaleString('ja-JP'); }
+function hfMin(){ return hf.idx && hf.idx['最初'] || ''; }
+function hfMax(){ return hf.today || (hf.idx && hf.idx['最後']) || ''; }
+
+// 1日分の結果（ページの形）を、月のファイルと同じ行の形にする
+function hfFromDay(day){
+  const rows = [], hd = String(day['開催日']||'');
+  (day['場']||[]).forEach(v=>{
+    (v['レース']||[]).forEach(r=>{
+      const p = r['払戻']||{};
+      const row = [hd.slice(6,8), parseInt(r['場コード'],10)||0, parseInt(r['レース'],10)||0];
+      HF_TYPES.forEach((t,i)=>{
+        const lst = [];
+        (Array.isArray(p[t])?p[t]:[]).forEach(x=>{
+          let c = String((x&&x['組番'])||'').replace(/[^1-6]/g,'');
+          if(HF_UNORD[i]) c = c.split('').sort().join('');
+          const y = Number(x&&x['配当']);
+          if(c && isFinite(y) && y>0) lst.push([c,y]);
+        });
+        row.push(lst);
+      });
+      rows.push(row);
+    });
+  });
+  return rows;
+}
+
+function hfLoadIndex(){
+  if(!hf.idxReq){
+    hf.idxReq = Promise.all([
+      fetch('./results/data/hit/index.json',{cache:'no-cache'}).then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); }),
+      fetch('./results/data/index.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null)
+    ]).then(([j, di])=>{
+      if(!j || !Array.isArray(j['月'])) throw new Error('index');
+      hf.idx = j;
+      hf.dayList = ((di&&di['日付'])||[]).filter(d=>(d['レース数']||0)>0).map(d=>String(d['開催日']));
+      const td = String(j['当日']||'');
+      hf.today = (/^\d{8}$/.test(td) && hf.dayList.indexOf(td)>=0) ? td : null;
+    }).catch(e=>{ hf.idxReq = null; throw e; });
+  }
+  return hf.idxReq;
+}
+function hfLoadMonth(ym){
+  if(!hf.months[ym]){
+    hf.months[ym] = fetch('./results/data/hit/'+ym+'.json',{cache:'no-cache'})
+      .then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); })
+      .then(j=>{ if(!j || !Array.isArray(j['レース'])) throw new Error('bad'); return j['レース']; })
+      .catch(e=>{ delete hf.months[ym]; throw e; });
+  }
+  return hf.months[ym];
+}
+let hfTodayReq = null;
+function hfLoadToday(){
+  if(!hf.today) return Promise.resolve([]);
+  if(!hfTodayReq){
+    hfTodayReq = fetch('./results/data/'+hf.today+'.json',{cache:'no-cache'})
+      .then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); })
+      .then(hfFromDay)
+      .catch(e=>{ hfTodayReq = null; throw e; });
+  }
+  return hfTodayReq;
+}
+
+function hfMatch(c, sel, unord){
+  if(unord){
+    for(const b of sel){ if(b && c.indexOf(String(b))<0) return false; }
+    return true;
+  }
+  for(let i=0;i<sel.length;i++){ if(sel[i] && c.charAt(i)!==String(sel[i])) return false; }
+  return true;
+}
+
+// ---- 入力部品 ----
+function hfDrawType(){
+  const box = document.getElementById('hfType'); box.textContent='';
+  HF_TYPES.forEach((t,i)=>{
+    const b = hfEl('button','chipbtn',t); b.type='button';
+    b.setAttribute('aria-pressed', String(i===hf.t));
+    b.addEventListener('click',()=>{
+      if(hf.t===i) return;
+      hf.t=i; const n=HF_N[i]; hf.c=hf.c.slice(0,n); while(hf.c.length<n) hf.c.push(0);
+      hfDrawType(); hfDrawCombo(); hfRun();
+    });
+    box.appendChild(b);
+  });
+}
+function hfPosLabel(i){
+  const t = hf.t;
+  if(t===1) return '2着以内';
+  if(HF_UNORD[t]) return '艇'+(HF_N[t]>1?(i+1):'');
+  return (i+1)+'着';
+}
+function hfDrawCombo(){
+  const box = document.getElementById('hfCombo'); box.textContent='';
+  const n = HF_N[hf.t];
+  for(let i=0;i<n;i++){
+    const pos = hfEl('div','hfPos'); pos.setAttribute('role','group');
+    const head = hfEl('div','hfPH');
+    const lab = hfEl('span','hfPL',hfPosLabel(i)); lab.id='hfPos'+i; head.appendChild(lab);
+    pos.setAttribute('aria-labelledby','hfPos'+i);
+    const any = hfEl('button','chipbtn hfAny','どれでも'); any.type='button';
+    any.setAttribute('aria-pressed', String(hf.c[i]===0));
+    any.addEventListener('click',()=>{ if(hf.c[i]===0) return; hf.c[i]=0; hfDrawCombo(); hfRun(); });
+    head.appendChild(any); pos.appendChild(head);
+    const grid = hfEl('div','hfGrid');
+    for(let b=1;b<=6;b++){
+      const bt = hfEl('button','hfB hfB'+b,String(b)); bt.type='button';
+      bt.setAttribute('aria-pressed', String(hf.c[i]===b));
+      bt.setAttribute('aria-label', b+'号艇');
+      const used = hf.c.some((x,j)=>j!==i && x===b);
+      if(used){ bt.disabled = true; }
+      bt.addEventListener('click',()=>{ if(hf.c[i]===b) return; hf.c[i]=b; hfDrawCombo(); hfRun(); });
+      grid.appendChild(bt);
+    }
+    pos.appendChild(grid); box.appendChild(pos);
+  }
+  document.getElementById('hfCN').textContent =
+    hf.t===1 ? '複勝は2着までに入れば的中です（出走が5艇以下のレースは1着だけ）。' :
+    HF_UNORD[hf.t] ? '着の順番は問いません。' : '「どれでも」の着は何号艇でも数えます。';
+}
+function hfDrawMode(){
+  const box = document.getElementById('hfMode'); box.textContent='';
+  [['day','1日'],['range','期間']].forEach(([m,l])=>{
+    const b = hfEl('button','chipbtn',l); b.type='button';
+    b.setAttribute('aria-pressed', String(hf.mode===m));
+    b.addEventListener('click',()=>{
+      if(hf.mode===m) return; hf.mode=m;
+      if(m==='day') hf.d1 = hf.d2 || hfMax();
+      if(m==='range' && !hf.d2) hf.d2 = hf.d1;
+      hfDrawMode(); hfDrawDates(); hfRun();
+    });
+    box.appendChild(b);
+  });
+  const pre = document.getElementById('hfPre'); pre.textContent='';
+  pre.hidden = hf.mode!=='range';
+  [['直近7日',7],['直近30日',30],['全期間',0]].forEach(([l,k])=>{
+    const b = hfEl('button','chipbtn',l); b.type='button';
+    const on = hf.mode==='range' && hf.d2===hfMax() && hf.d1===(k?hfShift(hfMax(),-(k-1)):hfMin());
+    b.setAttribute('aria-pressed', String(on));
+    b.addEventListener('click',()=>{ hf.d2=hfMax(); hf.d1 = k ? hfShift(hf.d2,-(k-1)) : hfMin(); if(hf.d1<hfMin()) hf.d1=hfMin(); hfDrawMode(); hfDrawDates(); hfRun(); });
+    pre.appendChild(b);
+  });
+}
+function hfDrawDates(){
+  const d1 = document.getElementById('hfD1'), d2 = document.getElementById('hfD2');
+  const mn = hfIso(hfMin()), mx = hfIso(hfMax());
+  [d1,d2].forEach(x=>{ x.min=mn; x.max=mx; });
+  d1.value = hfIso(hf.d1); d2.value = hfIso(hf.d2||hf.d1);
+  const day = hf.mode==='day';
+  document.getElementById('hfD1L').textContent = day ? '日付' : '開始';
+  ['hfTo','hfD2L','hfD2'].forEach(id=>{ document.getElementById(id).hidden = day; });
+}
+function hfDrawJcd(){
+  const s = document.getElementById('hfJcd'); s.textContent='';
+  const o0 = hfEl('option',null,'全場'); o0.value='0'; s.appendChild(o0);
+  for(let j=1;j<=24;j++){ const o=hfEl('option',null,HF_VENUE[j]); o.value=String(j); s.appendChild(o); }
+  s.value = String(hf.jcd);
+}
+
+// ---- URL（同じ絞り込みを共有・再訪できるように）----
+function hfWriteUrl(){
+  try{
+    const u = new URL(location.href);
+    u.searchParams.set('hb', HF_CODE[hf.t]);
+    u.searchParams.set('hc', hf.c.join('-'));
+    if(hf.jcd) u.searchParams.set('hj', String(hf.jcd)); else u.searchParams.delete('hj');
+    u.searchParams.set('h1', hf.d1);
+    if(hf.mode==='range') u.searchParams.set('h2', hf.d2); else u.searchParams.delete('h2');
+    history.replaceState(history.state, '', u.pathname+u.search+u.hash);
+  }catch(e){}
+}
+function hfReadUrl(){
+  let u; try{ u = new URL(location.href); }catch(e){ return false; }
+  const p = u.searchParams; if(!p.has('hb')) return false;
+  const t = HF_CODE.indexOf(p.get('hb')); if(t>=0) hf.t=t;
+  const n = HF_N[hf.t]; const c=[];
+  String(p.get('hc')||'').split('-').slice(0,n).forEach(x=>{ const v=parseInt(x,10); c.push(v>=1&&v<=6&&c.indexOf(v)<0?v:0); });
+  while(c.length<n) c.push(0); hf.c=c;
+  const j = parseInt(p.get('hj')||'0',10); hf.jcd = (j>=1&&j<=24)?j:0;
+  const a = String(p.get('h1')||''), b = String(p.get('h2')||'');
+  hf.d1 = /^\d{8}$/.test(a)?a:''; hf.d2 = /^\d{8}$/.test(b)?b:'';
+  hf.mode = hf.d2 ? 'range' : (hf.d1 ? 'day' : 'range');
+  return true;
+}
+
+// ---- 数える ----
+async function hfRun(){
+  if(!hf.ready) return;
+  const out = document.getElementById('hfOut');
+  const my = ++hf.seq;
+  // 日付の整え（範囲外・逆順を直す）
+  const mn=hfMin(), mx=hfMax();
+  if(!hf.d1 || hf.d1<mn || hf.d1>mx) hf.d1 = hf.mode==='day' ? mx : hfShift(mx,-29);
+  if(hf.d1<mn) hf.d1=mn;
+  if(hf.mode==='day') hf.d2='';
+  else{ if(!hf.d2 || hf.d2>mx) hf.d2=mx; if(hf.d2<hf.d1){ const x=hf.d1; hf.d1=hf.d2; hf.d2=x; } }
+  hfDrawDates(); hfDrawMode(); hfWriteUrl();
+  const from = hf.d1, to = hf.mode==='day' ? hf.d1 : hf.d2;
+  if(!hf.c.some(x=>x)){
+    out.textContent=''; out.appendChild(hfEl('p','hfEmpty','艇番を1つ以上選んでください。すべて「どれでも」では全レースが的中になります。'));
+    return;
+  }
+  const wait = setTimeout(()=>{ if(my===hf.seq){ out.textContent=''; out.appendChild(hfEl('div','dzf-st','読み込んでいます')).setAttribute('role','status'); } }, 500);
+  const yms = (hf.idx['月']||[]).map(m=>String(m['月'])).filter(ym=>ym>=from.slice(0,6) && ym<=to.slice(0,6));
+  const failed = [];
+  const parts = await Promise.all(yms.map(ym=>hfLoadMonth(ym).then(rows=>({ym,rows})).catch(()=>{ failed.push(ym); return null; })));
+  let todayRows = [];
+  if(hf.today && hf.today>=from && hf.today<=to){
+    try{ todayRows = await hfLoadToday(); }catch(e){ failed.push(hf.today); }
+  }
+  clearTimeout(wait);
+  if(my!==hf.seq) return;
+  const t = hf.t, sel = hf.c, unord = HF_UNORD[t], col = 3+t;
+  let total = 0; const hits = []; const hitRace = new Set();
+  const scan = (ym, rows)=>{
+    for(const r of rows){
+      if(!Array.isArray(r) || r.length<10 || !/^\d{2}$/.test(String(r[0]))) continue;
+      const hd = ym + String(r[0]);
+      if(hd<from || hd>to) continue;
+      const jcd = r[1]|0, rno = r[2]|0;
+      if(hf.jcd && jcd!==hf.jcd) continue;
+      const lst = r[col];
+      if(!Array.isArray(lst) || !lst.length) continue;
+      total++;
+      for(const e of lst){
+        if(!Array.isArray(e)) continue;
+        const c = String(e[0]); const y = Number(e[1]);
+        if(!/^[1-6]{1,3}$/.test(c) || !isFinite(y) || y<=0) continue;
+        if(c.length!==HF_N[t] && t!==1) continue;
+        if(hfMatch(c, sel, unord)){ hits.push({hd, jcd, rno, c, y}); hitRace.add(hd+'-'+jcd+'-'+rno); }
+      }
+    }
+  };
+  parts.forEach(p=>{ if(p) scan(p.ym, p.rows); });
+  if(todayRows.length) scan(hf.today.slice(0,6), todayRows);
+  hits.sort((a,b)=> a.hd!==b.hd ? (a.hd<b.hd?1:-1) : (a.jcd-b.jcd) || (a.rno-b.rno));
+  hf.last = {hits, total, hitN:hitRace.size, from, to, failed};
+  hf.shown = HF_PAGE;
+  hfDrawOut();
+}
+
+function hfComboEls(c){
+  const w = hfEl('span','hfC');
+  const t = hf.t;
+  c.split('').forEach((d,i)=>{
+    if(i) w.appendChild(hfEl('span','hfS', HF_UNORD[t]?'=':'-'));
+    w.appendChild(badge(d));
+  });
+  return w;
+}
+function hfComboText(){
+  const t = hf.t, sep = HF_UNORD[t] ? '=' : '-';
+  return HF_TYPES[t]+' '+hf.c.map(x=>x?String(x):'どれでも').join(sep);
+}
+function hfDrawOut(){
+  const out = document.getElementById('hfOut'); out.textContent='';
+  const L = hf.last; if(!L) return;
+  const sum = hfEl('div','hfSum');
+  if(!L.total){
+    out.appendChild(hfEl('p','hfEmpty', hf.mode==='day' ? 'この日は'+(hf.jcd?HF_VENUE[hf.jcd]+'の':'')+'確定したレースがありません。別の日か「期間」を選んでください。' : 'この期間・この場に確定したレースがありません。期間を広げるか、場を「全場」にしてください。'));
+  }else{
+    const big = hfEl('span','hfBig', '的中 '+hfNum(L.hitN)+'レース');
+    sum.appendChild(big); sum.appendChild(document.createElement('br'));
+    const pct = (L.hitN/L.total*100);
+    sum.appendChild(hfEl('span','hfN','対象 '+hfNum(L.total)+'レースのうち'));
+    sum.appendChild(document.createTextNode(' '));
+    sum.appendChild(hfEl('span','hfN',(pct<0.05&&L.hitN?'0.1%未満':pct.toFixed(1)+'%')));
+    if(L.hits.length){
+      const ys = L.hits.map(h=>h.y).sort((a,b)=>a-b);
+      const m = ys.length%2 ? ys[(ys.length-1)/2] : Math.round((ys[ys.length/2-1]+ys[ys.length/2])/2);
+      sum.appendChild(document.createElement('br'));
+      sum.appendChild(hfEl('span',null,'100円あたりの配当 '));
+      sum.appendChild(hfEl('span','hfN','中央値 '+hfNum(m)+'円'));
+      sum.appendChild(document.createTextNode(' ／ '));
+      sum.appendChild(hfEl('span','hfN','最高 '+hfNum(ys[ys.length-1])+'円'));
+      if(L.hits.length!==L.hitN) sum.appendChild(hfEl('span',null,'（的中した組は'+hfNum(L.hits.length)+'組。1レースで2組以上来ることがあります）'));
+    }
+    out.appendChild(sum);
+  }
+  const cond = hfEl('p','hfCond',
+    hfComboText()+' ／ '+(hf.jcd?HF_VENUE[hf.jcd]:'全場')+' ／ '+
+    (L.from===L.to ? hfYMD(L.from) : hfYMD(L.from)+'\u301c'+hfYMD(L.to))+'。'+
+    '対象は、その券種の払戻が確定したレース。'+(hf.today && hf.today>=L.from && hf.today<=L.to ? hfMD(hf.today)+'は確定したレースまで。' : ''));
+  out.appendChild(cond);
+  if(L.failed.length){
+    out.appendChild(hfEl('p','hfWarn','読み込めなかった分があります（'+L.failed.map(x=>x.length===6?x.slice(0,4)+'/'+x.slice(4):hfMD(x)).join('、')+'）。この分は数に入っていません。通信の良いところで条件を選び直してください。'));
+  }
+  if(!L.hits.length){
+    if(L.total) out.appendChild(hfEl('p','hfEmpty','この条件で的中したレースはありません。'));
+    return;
+  }
+  const ul = hfEl('ul','hfList');
+  L.hits.slice(0, hf.shown).forEach(h=>{
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.href = 'https://www.boatrace.jp/owpc/pc/race/raceresult?rno='+h.rno+'&jcd='+String(h.jcd).padStart(2,'0')+'&hd='+h.hd;
+    const local = hf.dayList.indexOf(h.hd)>=0;
+    if(local){
+      a.addEventListener('click', ev=>{ ev.preventDefault(); hfOpenRace(h); });
+    }else{
+      a.target='_blank'; a.rel='noopener';
+    }
+    const lf = hfEl('span','hfLf');
+    lf.appendChild(hfEl('span','hfD',hfMD(h.hd)));
+    lf.appendChild(hfEl('span','hfV',(HF_VENUE[h.jcd]||'')+' '+h.rno+'R'));
+    a.appendChild(lf);
+    a.appendChild(hfComboEls(h.c));
+    const rt = hfEl('span','hfRt');
+    rt.appendChild(hfEl('span','hfY',hfNum(h.y)+'円'));
+    a.appendChild(rt);
+    if(!local){ rt.appendChild(hfEl('span','hfX','公式')); a.setAttribute('aria-label', hfMD(h.hd)+' '+(HF_VENUE[h.jcd]||'')+' '+h.rno+'R '+hfNum(h.y)+'円 公式の結果を新しいタブで開く'); }
+    li.appendChild(a); ul.appendChild(li);
+  });
+  out.appendChild(ul);
+  const rest = L.hits.length - hf.shown;
+  if(rest>0){
+    const mb = hfEl('button','hfMore','さらに'+Math.min(HF_PAGE,rest)+'件を表示（残り'+hfNum(rest)+'件）'); mb.type='button';
+    mb.addEventListener('click',()=>{ hf.shown += HF_PAGE; hfDrawOut(); });
+    out.appendChild(mb);
+  }
+  if(L.hits.some(h=>hf.dayList.indexOf(h.hd)<0)){
+    out.appendChild(hfEl('p','hfCond','直近30日はこのページの結果を、それより前は公式の結果ページを開きます。'));
+  }
+}
+async function hfOpenRace(h){
+  const sel = document.getElementById('dsel');
+  if(sel.value!==h.hd){ sel.value = h.hd; await loadDay(h.hd); }
+  const card = document.querySelector('#out details.venue[data-jcd="'+String(h.jcd).padStart(2,'0')+'"]');
+  if(!card) return;
+  card.open = true;
+  const race = card.querySelector('details.race[data-r="'+h.rno+'R"]');
+  const target = race || card;
+  if(race) race.open = true;
+  target.scrollIntoView({block:'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+  const s = target.querySelector('summary'); if(s) s.focus({preventScroll:true});
+}
+
+async function hfStart(){
+  const out = document.getElementById('hfOut');
+  try{ await hfLoadIndex(); }
+  catch(e){
+    out.innerHTML = '<div class="dzf-st" role="alert"><p>絞り込み用のデータを読み込めませんでした。通信の良いところで、もう一度読み込んでください。</p><button type="button" class="dzf-re" id="hfRe">もう一度読み込む</button></div>';
+    document.getElementById('hfRe').addEventListener('click', hfStart);
+    return;
+  }
+  hf.ready = true;
+  if(!hf.d1){ hf.d2 = hfMax(); hf.d1 = hfShift(hf.d2,-29); }
+  hfDrawType(); hfDrawCombo(); hfDrawJcd(); hfDrawMode(); hfDrawDates();
+  hfRun();
+}
+function hfInit(){
+  const box = document.getElementById('hf'); if(!box) return;
+  const fromUrl = hfReadUrl();
+  document.getElementById('hfJcd').addEventListener('change', e=>{ hf.jcd = parseInt(e.target.value,10)||0; hfRun(); });
+  document.getElementById('hfD1').addEventListener('change', e=>{ const v=hfHd(e.target.value); if(v){ hf.d1=v; hfRun(); } });
+  document.getElementById('hfD2').addEventListener('change', e=>{ const v=hfHd(e.target.value); if(v){ hf.d2=v; hfRun(); } });
+  let started = false;
+  box.addEventListener('toggle', ()=>{ if(box.open && !started){ started = true; hfStart(); } });
+  if(fromUrl) box.open = true;
+}
+
+init();
+hfInit();
+
+
+/* ===== 実験場（DZ-1）の追加 ===== */
+/* --- 文字の整え（本番の siteFrame.js・kata.js と同じ） --- */
+var DZ_EMO=/(?:\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}])️?|️|‍/gu;
+var DZ_FIX=/[０-９Ａ-Ｚａ-ｚ\u{1F1E6}-\u{1F1FF}‍️→›»—―─]|\p{Extended_Pictographic}/u;
+var DZ_KEEP="📍©®★☆▶◀▲▼△▽◆◇■□●○◎✓✔✕✖①②③④⑤⑥";
+function dzText(root){
+  if(!root) return;
+  var tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),n,list=[];
+  while((n=tw.nextNode())) list.push(n);
+  list.forEach(function(t){
+    var v=t.nodeValue; if(!DZ_FIX.test(v)) return;
+    var p=t.parentElement; if(!p||p.closest("script,style,textarea,svg,code,pre,footer,input")) return;
+    var nv=v.replace(/[０-９Ａ-Ｚａ-ｚ]/g,function(c){ return String.fromCharCode(c.charCodeAt(0)-0xFEE0); })
+      .replace(/⭐️?/g,"★").replace(DZ_EMO,function(s){ var c=Array.from(s)[0]; return DZ_KEEP.indexOf(c)>=0?c:""; });
+    if(p.closest("a,button,[role=button]")) nv=nv.replace(/\s*(?:→|›|»)\s*$/,"").replace(/^\s*(?:→|›)\s*/,"");
+    nv=nv.replace(/[—―─]{2}\s*(?=[」』）)]|$)/g,"").replace(/([。、！？」』])\s*[—―─]{2}\s*/g,"$1").replace(/\s*[—―─]{2}\s*/g,"。");
+    if(nv===v) return;
+    t.nodeValue=nv.replace(/^\s+(?=\S)/,"");
+  });
+}
+
+/* --- 使い勝手：下へ送るときは上の帯を隠し、開いている場の見出しを一番上に張り付ける。上へ戻すと帯を出す --- */
+(function(){
+  var lastY=window.scrollY, ticking=false, bar=document.querySelector("header.bar");
+  function hh(){ return bar?bar.getBoundingClientRect().height:0; }
+  function upd(){
+    ticking=false; var y=window.scrollY, dy=y-lastY;
+    if(Math.abs(dy)<6) return;
+    var hide=dy>0&&y>240 && !document.documentElement.classList.contains("vs-open");
+    document.body.classList.toggle("hdr-up",hide);
+    document.documentElement.style.setProperty("--hdr-h",(hide?0:hh())+"px");
+    lastY=y;
+  }
+  document.documentElement.style.setProperty("--hdr-h",hh()+"px");
+  window.addEventListener("scroll",function(){ if(!ticking){ ticking=true; requestAnimationFrame(upd); } },{passive:true});
+  window.addEventListener("resize",function(){ if(!document.body.classList.contains("hdr-up")) document.documentElement.style.setProperty("--hdr-h",hh()+"px"); });
+})();
+
+/* --- 使い勝手：開催日を前後に1日ずつ送る --- */
+function dzDayNav(){
+  var sel=document.getElementById("dsel"), p=document.getElementById("dPrev"), n=document.getElementById("dNext"); if(!sel||!p||!n) return;
+  var i=sel.selectedIndex, last=sel.options.length-1;
+  /* 選択肢は新しい日が上。前＝古い日（下の選択肢）、次＝新しい日（上の選択肢） */
+  p.disabled=(i<0||i>=last); n.disabled=(i<=0);
+}
+(function(){
+  var sel=document.getElementById("dsel");
+  function go(d){ var i=sel.selectedIndex+d; if(i<0||i>=sel.options.length) return; sel.selectedIndex=i; sel.dispatchEvent(new Event("change")); dzDayNav(); }
+  document.getElementById("dPrev").addEventListener("click",function(){ go(1); });
+  document.getElementById("dNext").addEventListener("click",function(){ go(-1); });
+  sel.addEventListener("change",dzDayNav);
+})();
+
+/* --- 使い勝手：場へ移動の帯・場の見出しの張り付き・最新日の自動更新（開いた所とフォーカスを保つ） --- */
+var DZ_DAY=null;
+function dzJumpBar(day){
+  var nav=document.getElementById("vjump"); if(!nav) return;
+  var vs=(day&&day["場"])||[];
+  if(vs.length<2){ nav.hidden=true; nav.innerHTML=""; return; }
+  nav.innerHTML=vs.map(function(v){ return '<button type="button" class="vj" data-jcd="'+hfEsc(v["場コード"])+'">'+hfEsc(v["場名"])+'</button>'; }).join("");
+  nav.hidden=false;
+  dzText(nav);
+}
+document.addEventListener("click",function(e){
+  var b=e.target.closest&&e.target.closest("#vjump .vj"); if(!b) return;
+  var v=document.querySelector('#out details.venue[data-jcd="'+CSS.escape(b.dataset.jcd)+'"]'); if(!v) return;
+  v.open=true;
+  var bar=document.querySelector("header.bar"); v.style.scrollMarginTop=((bar?bar.offsetHeight:0)+8)+"px";
+  v.scrollIntoView({block:"start"});
+  var s=v.querySelector("summary"); if(s) s.focus({preventScroll:true});
+});
+function dzState(){
+  var st={v:{},r:{}}, a=document.activeElement;
+  Array.prototype.forEach.call(document.querySelectorAll("#out details.venue"),function(v){ st.v[v.dataset.jcd]=v.open;
+    Array.prototype.forEach.call(v.querySelectorAll("details.race"),function(r){ if(r.open) st.r[v.dataset.jcd+"-"+r.dataset.r]=1; }); });
+  if(a&&a.closest&&a.closest("#out")){ var v=a.closest("details.venue"), r=a.closest("details.race");
+    st.f={jcd:v?v.dataset.jcd:null, r:r?r.dataset.r:null, top:a.getBoundingClientRect().top, race:!!(r&&a.parentElement===r)||a.tagName==="SUMMARY"}; }
+  return st;
+}
+function dzRestore(st){
+  Array.prototype.forEach.call(document.querySelectorAll("#out details.venue"),function(v){ if(v.dataset.jcd in st.v) v.open=st.v[v.dataset.jcd];
+    Array.prototype.forEach.call(v.querySelectorAll("details.race"),function(r){ if(st.r[v.dataset.jcd+"-"+r.dataset.r]) r.open=true; }); });
+  if(st.f){ var v=document.querySelector('#out details.venue[data-jcd="'+CSS.escape(st.f.jcd||"")+'"]'), el=null;
+    if(v&&st.f.r){ var r=v.querySelector('details.race[data-r="'+CSS.escape(st.f.r)+'"]'); el=r&&r.querySelector("summary"); } else if(v) el=v.querySelector("summary");
+    if(el){ el.focus({preventScroll:true}); var d=el.getBoundingClientRect().top-st.f.top; if(Math.abs(d)>1) window.scrollBy(0,d); } }
+}
+(function(){
+  var base=renderDay;
+  renderDay=function(day){
+    DZ_DAY=day; base(day); dzJumpBar(day); dzDayNav(); dzText(document.getElementById("out")); dzText(document.getElementById("dmeta"));
+    var lv=document.getElementById("dzLive"); if(lv&&day&&day["開催日"]) lv.textContent=fmtDate(day["開催日"])+"の結果（"+(day["場数"]||0)+"場）";
+  };
+  /* 一番新しい開催日を見ているときは、60秒ごとに読み直す（画面が隠れている間は止める） */
+  setInterval(function(){
+    var sel=document.getElementById("dsel"); if(!sel||document.hidden||sel.selectedIndex!==0||!DZ_DAY) return;
+    var hd=sel.value;
+    fetch("./results/data/"+hd+".json",{cache:"no-cache"}).then(function(r){ return r.ok?r.json():null; }).then(function(day){
+      if(!day||sel.value!==hd) return;
+      if(JSON.stringify(day)===JSON.stringify(DZ_DAY)) return;
+      var st=dzState(), y=window.scrollY; renderDay(day); dzRestore(st); if(!st.f) window.scrollTo(0,y);
+    }).catch(function(){});
+  },60000);
+  dzText(document.querySelector(".pg-h")); dzDayNav();
+})();
+</script>
+
+<script>DZF.foot("results")</script>
+</body>
+</html>

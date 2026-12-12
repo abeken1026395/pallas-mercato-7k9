@@ -1,0 +1,85 @@
+/* 色の名前を DZ-1 に読み替える（本番の :root の代わり） */
+.rzs{--bg:var(--c-ink);--panel:var(--c-panel);--panel2:var(--c-board);--line:var(--c-rule);--txt:var(--c-text);--sub:var(--c-text-2);--acc:var(--c-text);--win:var(--c-text);
+  --l1:var(--wk1);--l1t:var(--on-light);--l2:var(--wk2);--l2t:var(--on-dark);--l3:var(--wk3);--l3t:var(--on-dark);--l4:var(--wk4);--l4t:var(--on-dark);--l5:var(--wk5);--l5t:var(--on-light);--l6:var(--wk6);--l6t:var(--on-dark);
+  --c-head:#d6dce6;background:var(--c-ink)}
+.rzs .wrap{max-width:660px;margin:0 auto;padding:0 var(--gut) calc(var(--tabbar) + var(--s6))}
+.rzs :focus-visible{outline:2px solid var(--c-text);outline-offset:2px}
+.rzs a{color:var(--c-text)}
+.pg-h{padding:var(--s5) 0 var(--s3);margin:0;border-bottom:var(--hair) solid var(--c-rule)}
+.pg-h h1{font:400 var(--t-xl)/1.2 var(--f-disp);color:var(--c-head);margin:0}
+.pg-h .lead{font-size:var(--t-xs);color:var(--c-text-3);margin-top:var(--s2)}
+.pageHow,.hf{background:none!important;border:0!important;border-bottom:var(--hair) solid var(--c-rule)!important;margin:0!important;padding:0!important}
+.pageHow > summary,.hf > summary{display:flex;align-items:center;min-height:var(--hit);padding:0!important;font-size:var(--t-sm);font-weight:700;color:var(--c-text);cursor:pointer}
+.pageHow .lead{font-size:var(--t-sm);color:var(--c-text-2)}
+
+/* 開催日：前後に1日ずつ送る */
+.dbar{display:flex;align-items:center;gap:var(--s2);margin:var(--s3) 0 0;padding:0;background:none!important;border:0!important;border-bottom:var(--hair) solid var(--c-rule)!important;flex-wrap:wrap}
+.dbar label{font-size:var(--t-xs);color:var(--c-text-3)}
+.dbar select{min-height:var(--hit);background:none;border:0;box-shadow:inset 0 0 0 1px var(--c-rule-2);color:var(--c-text);font:700 var(--t-md)/1 var(--f-body);padding:0 var(--s2);border-radius:0;flex:1;min-width:0}
+.dnav{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-height:var(--hit);min-width:var(--hit);padding:0 var(--s2);font:700 var(--t-sm)/1 var(--f-body);color:var(--c-text);cursor:pointer;white-space:nowrap}
+.dnav:disabled{color:var(--c-text-3);cursor:default}
+.dnav:focus-visible{outline:2px solid var(--c-text);outline-offset:-2px}
+.dbar .meta{flex-basis:100%;margin:0 0 var(--s2);font-size:var(--t-xs);color:var(--c-text-3)}
+
+/* 場へ移動 */
+.vjump{display:flex;flex-wrap:wrap;gap:0 var(--s3);padding:var(--s2) 0;border-bottom:var(--hair) solid var(--c-rule)}
+.vj{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;min-height:var(--hit);padding:0 var(--s1);font-size:var(--t-sm);font-weight:700;color:var(--c-text);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--c-rule-2);cursor:pointer}
+.vj:focus-visible{outline:2px solid var(--c-text)}
+
+/* 場とレース：箱をやめて区切り線 */
+details.venue{background:none!important;border:0!important;border-bottom:var(--hair) solid var(--c-rule)!important;margin:0!important;border-radius:0!important}
+.vhead{display:flex;align-items:center;gap:var(--s2);min-height:var(--hit);padding:var(--s2) 0!important;background:var(--c-ink)!important;cursor:pointer}
+.vhead > span:nth-child(2){font:400 var(--t-lg)/1.2 var(--f-disp);color:var(--c-head)}
+.vhead .jcd{display:none}
+.vhead .rc{margin-left:auto;font-size:var(--t-xs);color:var(--c-text-3)}
+details.venue[open] > summary.vhead{position:sticky;top:var(--hdr-h,0px);z-index:10;border-bottom:var(--hair) solid var(--c-rule);transition:top var(--d-base) var(--ease-out)}
+details.race{background:none!important;border:0!important;border-top:var(--hair) solid var(--c-rule)!important;margin:0!important;border-radius:0!important}
+details.race > summary{min-height:var(--hit);padding:var(--s2) 0!important}
+details.race[open] > summary{background:var(--c-panel)!important}
+.rlab{font:400 var(--t-lg)/1 var(--f-num);color:var(--c-text);letter-spacing:.02em}
+.kim{font-size:var(--t-sm);color:var(--c-text-2)}
+.rpay{font:400 var(--t-lg)/1 var(--f-num);color:var(--c-text)!important;letter-spacing:.03em}
+.rpay.hi{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+.rpay.hi::after{content:"万";font:700 var(--t-xs)/1 var(--f-body);margin-left:2px;vertical-align:top;text-decoration:none;display:inline-block}
+.chev{color:var(--c-text-3)}
+.body{padding:var(--s2) 0 var(--s4)!important;background:none!important}
+.body h4,.body .sec,.body .st{color:var(--c-text)!important;letter-spacing:0}
+.pays,.pay,.pcell,.boats,.wx{background:none!important;border-color:var(--c-rule)!important}
+footer{color:var(--c-text-3);font-size:var(--t-xs);margin-top:var(--s5)}
+
+/* 上の帯は下へ送ると隠れ、開いている場の見出しがその位置に張り付く */
+header.bar{transition:transform var(--d-base) var(--ease-out)}
+body.hdr-up header.bar{transform:translateY(-100%)}
+@media (prefers-reduced-motion:reduce){header.bar,details.venue[open] > summary.vhead{transition:none}}
+.rpay{white-space:nowrap}
+/* 級別：DZ-1（A1は明るい文字、ほかは控えめ） */
+.klass{background:none!important;box-shadow:inset 0 0 0 1px var(--c-rule-2);color:var(--c-text-3)!important;padding:0 2px!important}
+.klass.k-A1{color:var(--c-text)!important;box-shadow:inset 0 0 0 1px var(--c-text)}
+/* 払戻：箱をやめて区切り線 */
+.pays{gap:0 var(--s4)!important}
+.pcell{border:0!important;border-top:var(--hair) solid var(--c-rule)!important;padding:var(--s2) 0!important}
+.pcell .amt{color:var(--c-text)!important;font-family:var(--f-num);font-weight:400;font-size:var(--t-lg);letter-spacing:.03em}
+.sect h3{color:var(--c-text)!important;letter-spacing:0;font-size:var(--t-sm)}
+.odds .otrack{background:var(--c-track)!important;border:0!important}
+.odds .ofill{background:var(--c-text-2)!important}
+tr.win td{color:var(--c-text)!important}
+table th,table td{border-color:var(--c-rule)!important}
+details.venue,details.venue[open]{overflow:visible!important}
+/* 買い目で絞り込むの艇番ボタンは枠番6色（自動の色の置き換えで崩れた所を戻す） */
+.hfPos button.hfB1{background:var(--wk1);color:var(--on-light)}
+.hfPos button.hfB2{background:var(--wk2);color:var(--on-dark);box-shadow:inset 0 0 0 1px var(--c-text-3)}
+.hfPos button.hfB3{background:var(--wk3);color:var(--on-dark)}
+.hfPos button.hfB4{background:var(--wk4);color:var(--on-dark)}
+.hfPos button.hfB5{background:var(--wk5);color:var(--on-light)}
+.hfPos button.hfB6{background:var(--wk6);color:var(--on-dark)}
+.hfPos button.hfB[aria-pressed="true"]{outline:2px solid var(--c-text);outline-offset:-2px}
+/* 押せる所は44px以上 */
+.vj{min-width:var(--hit);justify-content:center}
+.pname,footer a{position:relative}
+.pname::after,footer a::after{content:"";position:absolute;left:-2px;right:-2px;top:-12px;bottom:-12px}
+/* 絞り込み：券種・期間などは下線のタブ（選んだものは橙の下線＋太字）、「どれでも」は文字のボタン */
+.hfRow{gap:0 var(--s3);border-bottom:var(--hair) solid var(--c-rule)}
+.hfRow button{border:0!important;background:none!important;color:var(--c-text-2)!important;padding:0 var(--s1)!important;font-weight:700}
+.hfRow button[aria-pressed="true"]{color:var(--c-text)!important;box-shadow:inset 0 -3px 0 var(--c-led)!important}
+.hfPos button.hfAny{border:0!important;background:none!important;color:var(--c-text-2)!important;text-decoration:underline;text-underline-offset:3px}
+.hfPos button.hfAny[aria-pressed="true"]{color:var(--c-text)!important;text-decoration:none;box-shadow:inset 0 -3px 0 var(--c-led)!important}
