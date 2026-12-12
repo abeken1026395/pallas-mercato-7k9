@@ -825,6 +825,16 @@ body.kb-has{padding-bottom:calc(var(--tabbar) + var(--hit) + var(--s5) + env(saf
 .rt-r{font:400 var(--t-2xl)/.9 var(--f-num);letter-spacing:.01em}
 .rt-r small{font-size:var(--t-lg)}
 
+/* 12/13 6艇の比較に機3連を足した：入らない幅では表の中だけ横に送れることを影で示す */
+.cmp6 .ns-body{background:linear-gradient(to right,var(--c-ink) 30%,transparent) left/1.5rem 100% no-repeat local,
+  linear-gradient(to left,var(--c-ink) 30%,transparent) right/1.5rem 100% no-repeat local,
+  linear-gradient(to right,rgba(244,246,250,.28),transparent) left/.75rem 100% no-repeat scroll,
+  linear-gradient(to left,rgba(244,246,250,.28),transparent) right/.75rem 100% no-repeat scroll}
+.cmp6 table{min-width:max-content}
+.cmp6 th,.cmp6 td{padding-left:.45em}
+.cmp6 th:first-child,.cmp6 td:first-child{padding-left:0}
+.ksk-link{position:relative}.ksk-link::after{content:"";position:absolute;left:-2px;right:-2px;top:-12px;bottom:-12px}
+
 </style>
 <link rel="stylesheet" href="./assets/dz1ui.css?v=1">
 <script src="./assets/dz1frame.js?v=1"></script>
@@ -1697,7 +1707,7 @@ function laneChip(lane){
 function cmp6Table(boats){
   if(!boats||!boats.length) return "";
   /* [列名, 見出し, 一番の向き(-1=小さいほど上), 小数桁] */
-  var cols=[["平均ST","平均ST",-1,2],["全国勝率","全国勝率",1,2],["当地勝率","当地勝率",1,2],["モーター2連率","モーター",1,1]];
+  var cols=[["平均ST","平均ST",-1,2],["全国勝率","全国勝率",1,2],["当地勝率","当地勝率",1,2],["モーター2連率","機2連",1,1],["モーター3連率","機3連",1,1]]; /* 12/13 けん：モーターの2連・3連対率を両方 */
   var best=cols.map(function(c){
     var xs=boats.map(function(r){return parseFloat(g(r,c[0]));}).filter(function(x){return !isNaN(x);});
     return xs.length?(c[2]<0?Math.min.apply(null,xs):Math.max.apply(null,xs)):null;
@@ -1714,7 +1724,7 @@ function cmp6Table(boats){
       }).join("")+'</tr>';
   }).join("");
   return '<div class="ns cmp6"><div class="ns-body"><div class="cmp-h">6艇の比較</div><table>'+head+rows+'</table>'
-    +'<div class="cmp-note">太字は6艇の中の一番（平均STは最も早い艇）。モーターは2連率%。並びは上の並び替えに合わせています。</div></div></div>';
+    +'<div class="cmp-note">太字は6艇の中の一番（平均STは最も早い艇）。機2連・機3連はモーターの2連対率・3連対率（%）。並びは上の並び替えに合わせています。</div></div></div>';
 }
 
 /* ── 枠別成績 ───────────────────────────────────────────── */
