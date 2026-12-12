@@ -89,3 +89,65 @@ function dzFoldPast(){
   window.addEventListener("scroll",function(){ if(!ticking){ ticking=true; requestAnimationFrame(upd); } },{passive:true});
   window.addEventListener("resize",function(){ if(!document.body.classList.contains("hdr-up")) document.documentElement.style.setProperty("--hdr-h",hh()+"px"); });
 })();
+
+/* ===== 検査1（85点）の直し ===== */
+/* 選手の行の成績の欄：右の「▶」をボタンにして、キーボードでも開けるように */
+function dzBoats(root){
+  Array.prototype.forEach.call((root||document).querySelectorAll(".boat"),function(b){
+    var c=b.querySelector(".bchev"); if(!c) return;
+    var nm=b.querySelector(".nmline a"); nm=nm?nm.textContent:"";
+    if(!c.__dz){ c.__dz=1; c.setAttribute("role","button"); c.tabIndex=0; c.setAttribute("aria-controls","bp-"+b.dataset.rid);
+      c.addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); c.click(); } else if(e.key===" ") e.preventDefault(); });
+      c.addEventListener("keyup",function(e){ if(e.key===" "){ e.preventDefault(); c.click(); } }); }
+    var op=b.classList.contains("open"); c.setAttribute("aria-expanded",op?"true":"false"); c.setAttribute("aria-label",nm+"の成績を"+(op?"閉じる":"開く"));
+  });
+  /* 期間・着順のタブは押した状態を読み上げに */
+  Array.prototype.forEach.call(document.querySelectorAll(".nstab-b,.tjs-t,.tjs-p"),function(t){ t.setAttribute("aria-pressed",t.classList.contains("on")?"true":"false"); });
+}
+(function(){
+  var pend=false;
+  function run(){ pend=false; dzBoats(document.getElementById("list")); dzText(document.getElementById("list")); dzText(document.getElementById("kskAllWrap")); }
+  var mo=new MutationObserver(function(){ if(!pend){ pend=true; requestAnimationFrame(run); } });
+  ["list","kskAllWrap"].forEach(function(id){ var el=document.getElementById(id); if(el) mo.observe(el,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]}); });
+})();
+
+/* 開いた日に合わせて見出しを替える */
+function dzTitle(){
+  var h=document.querySelector(".pg-h h1"); if(!h) return;
+  var m=/(\d{4})年(\d{1,2})月(\d{1,2})日/.exec((document.getElementById("date")||{}).textContent||"");
+  var md=m?(+m[2])+"月"+(+m[3])+"日":"";
+  var t=ISNEXT?"明日の見どころ（前夜版）":(SRC==="highlights.json")?"本日の見どころ":(md?md+"の見どころ（結果つき）":"過去の見どころ（結果つき）");
+  if(h.textContent!==t) h.textContent=t;
+}
+
+/* 荒れ・堅め・場別や日付を切り替えたら、一覧の先頭を帯のすぐ下に出す */
+var DZ_JUMP=false;
+function dzJump(){
+  if(!DZ_JUMP) return; DZ_JUMP=false;
+  var tabs=document.querySelector(".tabs"), list=document.getElementById("list"); if(!tabs||!list) return;
+  var stuck=tabs.getBoundingClientRect().top<=parseFloat(getComputedStyle(tabs).top)+1;
+  if(!stuck) return;
+  var bar=document.querySelector("header.bar"), bh=bar?bar.offsetHeight:0;
+  /* 上へ戻すので上の帯が出る。帯2本のすぐ下に一覧の先頭が来るように */
+  list.style.scrollMarginTop=(tabs.offsetHeight+bh)+"px";
+  list.scrollIntoView({block:"start"});
+  requestAnimationFrame(function(){ list.scrollIntoView({block:"start"}); });
+}
+(function(){
+  var s=sw; sw=function(v){ DZ_JUMP=true; s(v); };
+  var d=setDay; setDay=function(n){ DZ_JUMP=true; d(n); };
+  var k=kskAllRender; kskAllRender=function(){ k(); dzText(document.getElementById("kskAllWrap")); };
+})();
+
+/* 描き直しで、開いた札の中のフォーカスも同じボタンへ戻す */
+(function(){
+  var base=render;
+  render=function(){
+    var a=document.activeElement, race=a&&a.closest&&a.closest("#list .race"), uid=race?race.dataset.uid:null, idx=-1, top=0;
+    var Q="a[href],button,[tabindex]:not([tabindex='-1']),summary,input,select";
+    if(race&&!a.classList.contains("rhead")){ idx=Array.prototype.indexOf.call(race.querySelectorAll(Q),a); top=a.getBoundingClientRect().top; }
+    base(); dzBoats(document.getElementById("list")); dzTitle(); dzJump();
+    if(uid&&idx>=0){ var r=document.querySelector('#list .race[data-uid="'+CSS.escape(uid)+'"]'); var el=r&&r.querySelectorAll(Q)[idx];
+      if(el){ el.focus({preventScroll:true}); var dd=el.getBoundingClientRect().top-top; if(Math.abs(dd)>1) window.scrollBy(0,dd); } }
+  };
+})();

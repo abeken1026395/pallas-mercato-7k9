@@ -524,6 +524,55 @@ body.hdr-up header.bar{transform:translateY(-100%)}
 .uranai-link{display:inline-flex;align-items:center;min-height:var(--hit);background:none!important;border:0!important;text-decoration:underline;text-underline-offset:3px;padding:0!important;color:var(--c-text)!important}
 .ksk-btn{min-height:var(--hit);background:none!important;border:0!important;text-decoration:underline;text-underline-offset:3px;padding:0!important;color:var(--c-text)!important}
 
+/* ===== 検査1（85点）の直し ===== */
+.oshi-btn.on,.oshi-btn[aria-pressed="true"]{background:none!important;border:0!important;color:var(--c-text)!important;box-shadow:inset 0 -2px 0 var(--c-led)!important;font-weight:700}
+.oshi-btn{border:0!important}
+/* 札は枠なしの控えめな文字を「・」でつなぐ。「見立て」は太字の見出し */
+.rtop .nichi,.rtop .kikaku,.rtop .badge,.rtop .bunrui{box-shadow:none!important;padding:0!important;font-size:var(--t-xs);color:var(--c-text-2)!important;font-weight:400}
+.rtop .kikaku::before,.rtop .badge::before,.rtop .bunrui::before{content:"・";color:var(--c-text-3)}
+.rtop .badge.b-mid,.rtop .badge b{color:var(--c-text)!important}
+.rmitate .lbl{box-shadow:none!important;padding:0!important;font-weight:700;color:var(--c-text)!important;margin-right:var(--s2)}
+.vsetsu .gbadge,.vbody .gbadge{box-shadow:none}
+/* 機の印：枠をやめ、上位▲・下位▼の形で */
+.mtr,.mtr.hi,.mtr.lo,.mtr.na{box-shadow:none!important;padding:0!important;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--c-rule-2)}
+.mtr.hi{color:var(--c-text)!important;font-weight:800}
+.mtr.hi::before{content:"▲";margin-right:1px}
+.mtr.lo{color:var(--c-text-3)!important}
+.mtr.lo::before{content:"▼";margin-right:1px}
+.mtr.na{color:var(--c-text-3)!important}
+.jimoto,.bdmk{box-shadow:none!important;padding:0!important;color:var(--c-text-2)!important}
+.jimoto::before,.bdmk::before{content:"・"}
+/* 選手の成績の格子・今節モーター・逃げ時2着・場の朝刊：箱をやめて区切り線で */
+.bp-grid{gap:0}
+.bp-c{box-shadow:none!important;border-top:var(--hair) solid var(--c-rule)!important;text-align:left!important;padding:var(--s2) 0!important}
+.bp-kinmotor{background:none!important;border:0!important;border-left:2px solid var(--c-rule-2)!important;padding:var(--s1) 0 var(--s1) var(--s3)!important}
+.nsfact{background:none!important;border:0!important;border-top:var(--hair) solid var(--c-rule)!important;border-bottom:var(--hair) solid var(--c-rule)!important}
+.nsfact>summary{min-height:var(--hit);padding:0!important}
+.nsfact .nsb{padding:0 0 var(--s2)!important;container-type:inline-size}
+.nstab{gap:0 var(--s3);border-bottom:var(--hair) solid var(--c-rule)}
+.nstab-b{box-shadow:none!important}
+.nsfact .nsnm{display:inline-block;max-width:3.6em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle}
+.nsfact td:first-child{white-space:nowrap}
+.nsfact .nsbase .nsk{display:none}
+@container (max-width:30rem){ .nsfact .nsk{display:none} }
+.nsfact .nsself{background:none!important;box-shadow:inset 0 -2px 0 var(--c-text-3)}
+.ksk{background:none!important;border:0!important;border-top:var(--hair) solid var(--c-rule)!important;padding:var(--s3) 0!important;margin:0!important}
+.kskall-venue{margin:var(--s4) 0 var(--s1)!important;color:var(--c-text)!important}
+/* 日付のタブは1行で */
+.dsw-btn{white-space:nowrap;font-size:var(--t-sm);padding:0 var(--s1)}
+/* 選手の行の「▶」ボタン */
+.boat .bchev{display:inline-flex;align-items:center;justify-content:center;min-width:var(--hit);min-height:var(--hit);margin:-12px 0}
+.boat .bchev:focus-visible{outline:2px solid var(--c-text);outline-offset:-2px}
+.rtop{column-gap:0!important}
+.rtop .rname{margin-right:var(--s2)}
+.rtop .oshi-slot:not(:empty),.rtop .om-slot:not(:empty),.rtop .rresult{margin-left:var(--s2)}
+.bp-yarare,.bp-yarare *{background:none!important;border-color:var(--c-rule)!important}
+.bp-yarare .row{gap:0}
+.bp-yarare .it{border:0!important;border-top:var(--hair) solid var(--c-rule)!important;text-align:left!important;padding:var(--s2) 0!important}
+/* 札への吸着スクロールはやめる（張り付く帯とずれ、切り替えや読む途中で勝手に動くため） */
+html{scroll-snap-type:none!important}
+.race{scroll-snap-align:none!important;scroll-margin-top:calc(var(--hdr-h,0px) + 3rem)}
+
 </style>
 <link rel="stylesheet" href="./assets/dz1ui.css?v=1">
 <script src="./assets/dz1frame.js?v=1"></script>
@@ -555,7 +604,7 @@ body.hdr-up header.bar{transform:translateY(-100%)}
   <details class="howto"><summary>このページの見方・記号</summary><div class="howto-in">
     <p>展開文はコース別の役割（①逃げ／②差し／③④まくり）に沿った<b>複数の筋の併置</b>です。最後の一歩は読み手が埋めてください。</p>
     <div class="mtr-legend">
-      <span class="mtr-leg-title">機バッジの枠色</span>
+      <span class="mtr-leg-title">機の印</span>
       <span class="mtr-leg-item"><span class="mtr hi">機</span>6艇平均より上位</span>
       <span class="mtr-leg-item"><span class="mtr">機</span>平均並み</span>
       <span class="mtr-leg-item"><span class="mtr lo">機</span>6艇平均より下位</span>
@@ -1856,6 +1905,68 @@ function dzFoldPast(){
   document.documentElement.style.setProperty("--hdr-h",hh()+"px");
   window.addEventListener("scroll",function(){ if(!ticking){ ticking=true; requestAnimationFrame(upd); } },{passive:true});
   window.addEventListener("resize",function(){ if(!document.body.classList.contains("hdr-up")) document.documentElement.style.setProperty("--hdr-h",hh()+"px"); });
+})();
+
+/* ===== 検査1（85点）の直し ===== */
+/* 選手の行の成績の欄：右の「▶」をボタンにして、キーボードでも開けるように */
+function dzBoats(root){
+  Array.prototype.forEach.call((root||document).querySelectorAll(".boat"),function(b){
+    var c=b.querySelector(".bchev"); if(!c) return;
+    var nm=b.querySelector(".nmline a"); nm=nm?nm.textContent:"";
+    if(!c.__dz){ c.__dz=1; c.setAttribute("role","button"); c.tabIndex=0; c.setAttribute("aria-controls","bp-"+b.dataset.rid);
+      c.addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); c.click(); } else if(e.key===" ") e.preventDefault(); });
+      c.addEventListener("keyup",function(e){ if(e.key===" "){ e.preventDefault(); c.click(); } }); }
+    var op=b.classList.contains("open"); c.setAttribute("aria-expanded",op?"true":"false"); c.setAttribute("aria-label",nm+"の成績を"+(op?"閉じる":"開く"));
+  });
+  /* 期間・着順のタブは押した状態を読み上げに */
+  Array.prototype.forEach.call(document.querySelectorAll(".nstab-b,.tjs-t,.tjs-p"),function(t){ t.setAttribute("aria-pressed",t.classList.contains("on")?"true":"false"); });
+}
+(function(){
+  var pend=false;
+  function run(){ pend=false; dzBoats(document.getElementById("list")); dzText(document.getElementById("list")); dzText(document.getElementById("kskAllWrap")); }
+  var mo=new MutationObserver(function(){ if(!pend){ pend=true; requestAnimationFrame(run); } });
+  ["list","kskAllWrap"].forEach(function(id){ var el=document.getElementById(id); if(el) mo.observe(el,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]}); });
+})();
+
+/* 開いた日に合わせて見出しを替える */
+function dzTitle(){
+  var h=document.querySelector(".pg-h h1"); if(!h) return;
+  var m=/(\d{4})年(\d{1,2})月(\d{1,2})日/.exec((document.getElementById("date")||{}).textContent||"");
+  var md=m?(+m[2])+"月"+(+m[3])+"日":"";
+  var t=ISNEXT?"明日の見どころ（前夜版）":(SRC==="highlights.json")?"本日の見どころ":(md?md+"の見どころ（結果つき）":"過去の見どころ（結果つき）");
+  if(h.textContent!==t) h.textContent=t;
+}
+
+/* 荒れ・堅め・場別や日付を切り替えたら、一覧の先頭を帯のすぐ下に出す */
+var DZ_JUMP=false;
+function dzJump(){
+  if(!DZ_JUMP) return; DZ_JUMP=false;
+  var tabs=document.querySelector(".tabs"), list=document.getElementById("list"); if(!tabs||!list) return;
+  var stuck=tabs.getBoundingClientRect().top<=parseFloat(getComputedStyle(tabs).top)+1;
+  if(!stuck) return;
+  var bar=document.querySelector("header.bar"), bh=bar?bar.offsetHeight:0;
+  /* 上へ戻すので上の帯が出る。帯2本のすぐ下に一覧の先頭が来るように */
+  list.style.scrollMarginTop=(tabs.offsetHeight+bh)+"px";
+  list.scrollIntoView({block:"start"});
+  requestAnimationFrame(function(){ list.scrollIntoView({block:"start"}); });
+}
+(function(){
+  var s=sw; sw=function(v){ DZ_JUMP=true; s(v); };
+  var d=setDay; setDay=function(n){ DZ_JUMP=true; d(n); };
+  var k=kskAllRender; kskAllRender=function(){ k(); dzText(document.getElementById("kskAllWrap")); };
+})();
+
+/* 描き直しで、開いた札の中のフォーカスも同じボタンへ戻す */
+(function(){
+  var base=render;
+  render=function(){
+    var a=document.activeElement, race=a&&a.closest&&a.closest("#list .race"), uid=race?race.dataset.uid:null, idx=-1, top=0;
+    var Q="a[href],button,[tabindex]:not([tabindex='-1']),summary,input,select";
+    if(race&&!a.classList.contains("rhead")){ idx=Array.prototype.indexOf.call(race.querySelectorAll(Q),a); top=a.getBoundingClientRect().top; }
+    base(); dzBoats(document.getElementById("list")); dzTitle(); dzJump();
+    if(uid&&idx>=0){ var r=document.querySelector('#list .race[data-uid="'+CSS.escape(uid)+'"]'); var el=r&&r.querySelectorAll(Q)[idx];
+      if(el){ el.focus({preventScroll:true}); var dd=el.getBoundingClientRect().top-top; if(Math.abs(dd)>1) window.scrollBy(0,dd); } }
+  };
 })();
 </script>
 <script src="./assets/tsuchi.js?v=5" defer></script>

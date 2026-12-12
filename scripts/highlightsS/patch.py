@@ -25,6 +25,7 @@ def apply(body,main):
        '''<span class="rt-end">${r['締切時刻']?`<span class="deadline">締切 ${esc(r['締切時刻'])}</span>`:''}<span class="rchev" aria-hidden="true">▼</span></span></div>''','rtend')
     main=P(main,"var NSLANE={1:['#ffffff','#111111'],2:['#15181c','#ffffff'],3:['#e63946','#ffffff'],4:['#1d6fd6','#ffffff'],5:['#f2c94c','#111111'],6:['#27ae60','#ffffff']};",
        "var NSLANE={1:['#f4f4f4','#111111'],2:['#111111','#ffffff'],3:['#d82a33','#ffffff'],4:['#2b6fdc','#ffffff'],5:['#f2d02e','#111111'],6:['#22843d','#ffffff']}; /* DZ-1 の枠番6色 */",'nslane')
+    body=P(body,'<span class="mtr-leg-title">機バッジの枠色</span>','<span class="mtr-leg-title">機の印</span>','mtrleg')
     return body,main
 
 EMOJI=['📝 ','⭐ ','🏁 ','🔮 ','📖 ','✅ ','🔖 ','⚡']
