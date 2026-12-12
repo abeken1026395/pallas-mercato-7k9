@@ -54,7 +54,13 @@ MORE=[
  ('''  crumb.innerHTML="場を選択";''','''  crumb.innerHTML="";''','crumb'),
  ('''札：<span class="sw sw-j">点線</span>数字から出した判定<span class="sw sw-l">丸</span>地元<span class="sw sw-f">太線</span>F持ち</div>''','''札：<span class="nw"><span class="sw sw-j">点線</span>数字から出した判定</span><span class="nw"><span class="sw sw-l">丸</span>地元</span><span class="nw"><span class="sw sw-f">太線</span>F持ち</span></div>''','legend2'),
 ]
+MOTOR=[
+ ('''var cols=[["平均ST","平均ST",-1,2],["全国勝率","全国勝率",1,2],["当地勝率","当地勝率",1,2],["モーター2連率","モーター",1,1]];''',
+  '''var cols=[["平均ST","平均ST",-1,2],["全国勝率","全国勝率",1,2],["当地勝率","当地勝率",1,2],["モーター2連率","機2連",1,1],["モーター3連率","機3連",1,1]]; /* 12/13 けん：モーターの2連・3連対率を両方 */''','cmpMotor'),
+ ('''モーターは2連率%。''','''機2連・機3連はモーターの2連対率・3連対率（%）。''','cmpNote'),
+]
 def apply(main):
+    for o,n,l in MOTOR: main=P(main,o,n,l)
     for o,n,l in MORE: main=P(main,o,n,l)
     main=P(main,VENUE_OLD_HEAD,VENUE_NEW,'venue')
     main=P(main,GRID_OLD_A,GRID_NEW_A,'gridA')

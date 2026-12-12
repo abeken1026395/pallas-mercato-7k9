@@ -217,3 +217,13 @@ body.kb-has{padding-bottom:calc(var(--tabbar) + var(--hit) + var(--s5) + env(saf
 .race-head .rt .kg{height:2.125rem;width:auto}
 .rt-r{font:400 var(--t-2xl)/.9 var(--f-num);letter-spacing:.01em}
 .rt-r small{font-size:var(--t-lg)}
+
+/* 12/13 6艇の比較に機3連を足した：入らない幅では表の中だけ横に送れることを影で示す */
+.cmp6 .ns-body{background:linear-gradient(to right,var(--c-ink) 30%,transparent) left/1.5rem 100% no-repeat local,
+  linear-gradient(to left,var(--c-ink) 30%,transparent) right/1.5rem 100% no-repeat local,
+  linear-gradient(to right,rgba(244,246,250,.28),transparent) left/.75rem 100% no-repeat scroll,
+  linear-gradient(to left,rgba(244,246,250,.28),transparent) right/.75rem 100% no-repeat scroll}
+.cmp6 table{min-width:max-content}
+.cmp6 th,.cmp6 td{padding-left:.45em}
+.cmp6 th:first-child,.cmp6 td:first-child{padding-left:0}
+.ksk-link{position:relative}.ksk-link::after{content:"";position:absolute;left:-2px;right:-2px;top:-12px;bottom:-12px}
