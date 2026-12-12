@@ -100,7 +100,8 @@ html=f'''<!-- データ攻め by 阿部 https://abeken1026395.github.io/pallas-m
   <p class="sub" id="updated"></p>
 </div>
 <div class="crumb" id="crumb"></div>
-<div id="app" aria-live="polite"><div class="empty">読み込み中…</div></div>
+<p id="dzLive" class="vh" role="status"></p>
+<div id="app"><div class="empty">読み込み中…</div></div>
 </main>
 {chr(10).join(pre_scripts)}
 <script type="text/plain" id="rsMain">{main}</script>

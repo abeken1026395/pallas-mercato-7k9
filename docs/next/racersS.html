@@ -786,12 +786,30 @@ body.kb-has{padding-bottom:calc(var(--tabbar) + var(--hit) + var(--s5) + env(saf
 .card-legend .nw{white-space:nowrap;margin-right:var(--s2)}
 .boat .lane-bar[style*="#000000"]{box-shadow:inset 0 0 0 1px var(--c-text-3)}
 .vr .venue-day{box-shadow:none}
-.rh-pg{gap:0;border-top:var(--hair) solid var(--c-rule);border-bottom:var(--hair) solid var(--c-rule)}
+.rh-pg{gap:0;border-bottom:var(--hair) solid var(--c-rule)}
 .rh-pb{box-shadow:none}
 .rh-pb + .rh-pb{border-left:var(--hair) solid var(--c-rule)}
 .cmp6 .ns-body{overflow-x:auto;overscroll-behavior-x:contain}
-.cmp6 table{min-width:21rem}
-.cmp6 th,.cmp6 td{white-space:nowrap}
+.cmp6 table{width:100%}
+.cmp6 td{white-space:nowrap}
+.cmp6 th{line-height:1.25;vertical-align:bottom}
+.cmp6 .ns-nm{max-width:3.6em}
+
+/* ===== 検査2（92点）の直し ===== */
+.rh-pb[hidden] + .rh-pb,.rnav-off + .rnav-b{border-left:0}
+.rnav-b + .rnav-off{border-left:0}
+.kb-bari button,.kb-bari a{font-size:min(var(--t-sm),4vw);padding:0 var(--s1)}
+/* 買い目の記録：種類と金額は下線のタブ、艇番は線を共有する格子、下のボタンは文字の行 */
+.kb-t,.kb-u{background:none;border:0;box-shadow:none;color:var(--c-text-2)}
+.kb-row{gap:0;margin:0;border-top:var(--hair) solid var(--c-rule)}
+.kb-row:last-of-type{border-bottom:var(--hair) solid var(--c-rule)}
+.kb-b{background:none;border:0;box-shadow:inset 1px 0 0 var(--c-rule);color:var(--c-text)}
+.kb-b[aria-pressed="true"]{border:0;box-shadow:inset 0 0 0 2px var(--c-text)}
+.kb-wb,.kb-tb,.kb-rec,.kb-sk2,.kb-bx,.rs .dzom-btn{background:none!important;border:0!important;box-shadow:none!important;border-bottom:var(--hair) solid var(--c-rule)!important;justify-content:space-between;text-align:left;padding-left:0;padding-right:0}
+.kb-wb[aria-pressed="true"]{color:var(--c-text)!important;box-shadow:inset 0 -2px 0 var(--c-led)!important}
+.kb-wb::after,.kb-tb::after{content:"›";color:var(--c-text-3);margin-left:var(--s2)}
+.rs .dzom-btn{border-bottom:0!important;text-decoration:underline;text-underline-offset:3px;min-width:var(--hit)}
+.kb-sk2{min-width:var(--hit);justify-content:flex-end}
 
 </style>
 <link rel="stylesheet" href="./assets/dz1ui.css?v=1">
@@ -805,7 +823,8 @@ body.kb-has{padding-bottom:calc(var(--tabbar) + var(--hit) + var(--s5) + env(saf
   <p class="sub" id="updated"></p>
 </div>
 <div class="crumb" id="crumb"></div>
-<div id="app" aria-live="polite"><div class="empty">読み込み中…</div></div>
+<p id="dzLive" class="vh" role="status"></p>
+<div id="app"><div class="empty">読み込み中…</div></div>
 </main>
 <script src="./assets/haranLv.js"></script>
 <script src="./assets/oshiMotor.js?v=6e528453"></script>
@@ -2776,12 +2795,16 @@ var DZ_PRESS=".watchbtn,.sortbtn,.yomibtn,.fortune-bar,.zbtn,.fortune-reset,.har
 function dzA11y(){
   var app=document.getElementById("app"); if(!app) return;
   var rt=app.querySelector(".race-head .rt"); if(rt){ rt.setAttribute("role","heading"); rt.setAttribute("aria-level","2"); rt.tabIndex=-1; }
+  Array.prototype.forEach.call(app.querySelectorAll("[aria-selected]"),function(b){ if(b.getAttribute("role")) return; b.setAttribute("aria-pressed",b.getAttribute("aria-selected")); b.removeAttribute("aria-selected"); });
+  Array.prototype.forEach.call(app.querySelectorAll(".cd"),function(c){ c.setAttribute("aria-live","off"); });
   Array.prototype.forEach.call(app.querySelectorAll(DZ_PRESS),function(el){
     if(/^(A|BUTTON)$/.test(el.tagName)) return;
     el.setAttribute("role","button"); if(el.tabIndex<0) el.tabIndex=0;
     if(el.classList.contains("sortbtn")||el.classList.contains("yomibtn")||el.classList.contains("zbtn")) el.setAttribute("aria-pressed",el.classList.contains("on")?"true":"false");
     if(el.classList.contains("fortune-bar")) el.setAttribute("aria-expanded",FORT_OPEN?"true":"false");
-    if(!el.__dzk){ el.__dzk=1; el.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); el.click(); } }); }
+    if(!el.__dzk){ el.__dzk=1;
+      el.addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); el.click(); } else if(e.key===" ") e.preventDefault(); });
+      el.addEventListener("keyup",function(e){ if(e.key===" "){ e.preventDefault(); el.click(); } }); }
   });
 }
 function dzFocusKey(el){
@@ -2867,6 +2890,8 @@ function dzAfter(){
     if(prev!==null&&prev!==DZ_SIG){
       var t=view.page==="race"?document.querySelector(".race-head .rt"):view.page==="races"?document.getElementById("crumb"):document.querySelector(".pg-h h1");
       if(t){ if(t.tabIndex<0) t.tabIndex=-1; t.focus({preventScroll:true}); }
+      var lv=document.getElementById("dzLive"), v=venues[view.key];
+      if(lv) lv.textContent=view.page==="race"&&v?(v.name+" "+view.rno+"R を開きました"):view.page==="races"&&v?(v.name+"のレース一覧"):"場の一覧";
     }
   };
   dzAfter(); DZ_SIG=dzSig(); dzText(document.querySelector(".pg-h"));

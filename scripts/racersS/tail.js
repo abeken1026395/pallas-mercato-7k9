@@ -4,12 +4,16 @@ var DZ_PRESS=".watchbtn,.sortbtn,.yomibtn,.fortune-bar,.zbtn,.fortune-reset,.har
 function dzA11y(){
   var app=document.getElementById("app"); if(!app) return;
   var rt=app.querySelector(".race-head .rt"); if(rt){ rt.setAttribute("role","heading"); rt.setAttribute("aria-level","2"); rt.tabIndex=-1; }
+  Array.prototype.forEach.call(app.querySelectorAll("[aria-selected]"),function(b){ if(b.getAttribute("role")) return; b.setAttribute("aria-pressed",b.getAttribute("aria-selected")); b.removeAttribute("aria-selected"); });
+  Array.prototype.forEach.call(app.querySelectorAll(".cd"),function(c){ c.setAttribute("aria-live","off"); });
   Array.prototype.forEach.call(app.querySelectorAll(DZ_PRESS),function(el){
     if(/^(A|BUTTON)$/.test(el.tagName)) return;
     el.setAttribute("role","button"); if(el.tabIndex<0) el.tabIndex=0;
     if(el.classList.contains("sortbtn")||el.classList.contains("yomibtn")||el.classList.contains("zbtn")) el.setAttribute("aria-pressed",el.classList.contains("on")?"true":"false");
     if(el.classList.contains("fortune-bar")) el.setAttribute("aria-expanded",FORT_OPEN?"true":"false");
-    if(!el.__dzk){ el.__dzk=1; el.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); el.click(); } }); }
+    if(!el.__dzk){ el.__dzk=1;
+      el.addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); el.click(); } else if(e.key===" ") e.preventDefault(); });
+      el.addEventListener("keyup",function(e){ if(e.key===" "){ e.preventDefault(); el.click(); } }); }
   });
 }
 function dzFocusKey(el){
@@ -95,6 +99,8 @@ function dzAfter(){
     if(prev!==null&&prev!==DZ_SIG){
       var t=view.page==="race"?document.querySelector(".race-head .rt"):view.page==="races"?document.getElementById("crumb"):document.querySelector(".pg-h h1");
       if(t){ if(t.tabIndex<0) t.tabIndex=-1; t.focus({preventScroll:true}); }
+      var lv=document.getElementById("dzLive"), v=venues[view.key];
+      if(lv) lv.textContent=view.page==="race"&&v?(v.name+" "+view.rno+"R を開きました"):view.page==="races"&&v?(v.name+"のレース一覧"):"場の一覧";
     }
   };
   dzAfter(); DZ_SIG=dzSig(); dzText(document.querySelector(".pg-h"));
