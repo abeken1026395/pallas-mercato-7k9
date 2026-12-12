@@ -812,7 +812,7 @@ body.kb-has{padding-bottom:calc(var(--tabbar) + var(--hit) + var(--s5) + env(saf
 .kb-sk2{min-width:var(--hit);justify-content:flex-end}
 
 /* ===== 12/13 けん「場名が白すぎてちかちかする」：太い題字の大きな文字だけ少し落とす（地との差 14.3:1） ===== */
-.rs{--c-head:#d6dce6}
+.rs{--c-head:#e3e8df}
 .vr .venue-name{color:var(--c-head);font-size:var(--t-lg)}
 .vr-nx b,.race-head .rt,.pg-h h1{color:var(--c-head)}
 
@@ -1506,7 +1506,7 @@ function renderVenues(app,crumb,keys){
       var gb=gradeBadges(gradeInfo(v.jcd,v.hd));
       var span=live.length?esc(first.deadline)+'〜'+esc(last.deadline):'';
       var chTag=ch?'<span class="chushi-tag">'+esc(ch["表記"])+'</span>':'';
-      /* DZ-1：場の行。次のレース（締切まで15分以内は細い灰の線・5分以内は太い橙の線）と、進み具合のコマ */
+      /* DZ-1：場の行。次のレース（締切まで15分以内は細い灰の線・5分以内は太い黄緑の線）と、進み具合のコマ */
       var nx=null, nxm=null, done=0;
       live.forEach(function(r){ var m=minsToClose(v.hd,v.races[r].deadline); if(m!==null&&m<0) done++; else if(nx===null){ nx=r; nxm=m; } });
       var tcls=(nxm!==null&&nxm>=0&&nxm<=5)?" t5":(nxm!==null&&nxm>=0&&nxm<=15)?" t15":"";
@@ -1662,7 +1662,7 @@ function renderRaces(app,crumb,v){
     return '<button type="button" class="rbtn'+cl+tc+'" data-r="'+r+'" aria-label="'+esc(lb)+'">'+dot+(omIn?'<span class="rbtn-om" aria-hidden="true">'+DZOM.icon()+'</span>':'')+'<span class="rno" aria-hidden="true">'+r+'<small>R</small></span><span class="dl" aria-hidden="true">'+(cl?'済み':esc(rc.deadline||""))+'</span>'+dfBadge+'</button>';
   }).join("");
   var legend=anyDot
-    ?'<div class="legend-note">右上の字＝荒れ指数（高・中・低）。下の線：細い灰＝締切15分以内、太い橙＝5分以内</div>'
+    ?'<div class="legend-note">右上の字＝荒れ指数（高・中・低）。上の線：細い灰＝締切15分以内、太い黄緑＝5分以内</div>'
     :'<div class="legend-note">荒れ指数は当日分の生成後（毎朝）に各Rへ表示されます。</div>';
   app.innerHTML='<div class="rgrid">'+grid+'</div>'+legend+'<div id="ksk-slot-'+esc(v.key)+'">'+kskHtml(v)+'</div>';
   kskLoad(v);
@@ -2905,7 +2905,7 @@ function dzAfter(){
   var rt=app.querySelector(".race-head .rt"); if(rt){ rt.setAttribute("role","heading"); rt.setAttribute("aria-level","2"); rt.tabIndex=-1; }
   if(view.page==="venues"&&app.querySelector(".venue-card")&&!app.querySelector(".dz-lg")){
     var lg=document.createElement("p"); lg.className="legend-note dz-lg";
-    lg.textContent="右の大きな数字は次のレースと締切。上の線：細い灰＝締切15分以内、太い橙＝5分以内";
+    lg.textContent="右の大きな数字は次のレースと締切。上の線：細い灰＝締切15分以内、太い黄緑＝5分以内";
     var first=app.querySelector(".venue-card"); first.parentNode.insertBefore(lg,first);
   }
   dzText(app); dzText(document.getElementById("updated"));

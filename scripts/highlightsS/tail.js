@@ -33,7 +33,7 @@ function dzA11y(root){
   Array.prototype.forEach.call(document.querySelectorAll(".dsw-btn"),function(b){ b.setAttribute("aria-pressed",b.classList.contains("on")?"true":"false"); });
 }
 
-/* --- 使い勝手：締切の線（15分以内は細い灰・5分以内は太い橙）と、締切済みを下にたたむ --- */
+/* --- 使い勝手：締切の線（15分以内は細い灰・5分以内は太い黄緑）と、締切済みを下にたたむ --- */
 var DZ_PAST_OPEN=false;
 function dzDeadline(){
   var isToday=(SRC==='highlights.json' && !ISNEXT), nm=nowMinJST();
@@ -46,7 +46,7 @@ function dzDeadline(){
 function dzLegend(){
   var list=document.getElementById("list"); if(!list||(VIEW!=="hot"&&VIEW!=="firm")||!(SRC==='highlights.json'&&!ISNEXT)) return;
   if(list.querySelector(".dz-lg")||!list.querySelector(".race")) return;
-  var p=document.createElement("p"); p.className="dz-lg"; p.textContent="札の上の線：細い灰＝締切15分以内、太い橙＝5分以内。締切を過ぎたレースは一番下にたためてあります。";
+  var p=document.createElement("p"); p.className="dz-lg"; p.textContent="札の上の線：細い灰＝締切15分以内、太い黄緑＝5分以内。締切を過ぎたレースは一番下にたためてあります。";
   list.insertBefore(p,list.firstChild);
 }
 function dzFoldPast(){

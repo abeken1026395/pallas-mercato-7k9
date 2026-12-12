@@ -6,30 +6,31 @@
    ===================================================================== */
 :root{
   /* 色の役割（6＋枠番6＋格） */
-  --c-ink:#070b14;      /* ページの地 */
-  --c-board:#03050a;    /* 盤面：データの帯（端から端まで） */
-  --c-panel:#0d1422;    /* 札・シート */
-  --c-panel-2:#16203a;  /* 押した・選んだ */
-  --c-rule:rgba(255,255,255,.10);  /* 行の区切り */
-  --c-rule-2:#3a4763;   /* 枠線の札・入力欄 */
-  --c-text:#f4f6fa;     /* 文字 */
-  --c-text-2:#b4bfcf;   /* 添え（盤面でも 9:1） */
-  --c-text-3:#8b99b0;   /* 注記（札の上でも 5:1） */
-  --c-led:#ffb21a;      /* 合図：締切5分以内・選んだタブ・主ボタン。ほかに使わない */
-  --c-ok:#5cc8b0;       /* 堅め */
+  --c-ink:#101516;      /* ページの地（12/13 融合の型：試作の緑） */
+  --c-board:#0c1112;    /* 盤面：データの帯（端から端まで） */
+  --c-panel:#192021;    /* 札・シート */
+  --c-panel-2:#242e1a;  /* 押した・選んだ */
+  --c-rule:#333c3d;  /* 行の区切り */
+  --c-rule-2:#4a5556;   /* 枠線の札・入力欄 */
+  --c-text:#f1f4ee;     /* 文字 */
+  --c-text-2:#c4cfcb;   /* 添え（盤面でも 9:1） */
+  --c-text-3:#aab7b3;   /* 注記（札の上でも 5:1） */
+  --c-led:#dcfa77;      /* 合図（黄緑）：締切5分以内・選んだタブ・主ボタン・一番。ほかに使わない */
+  --c-ok:#74c4ba;       /* 堅め */
   --c-warn:#ffb4a3;     /* 中止 */
   --c-warn-bg:#2a0f0c;
   --g-sg:#c13838;--g-lady:#f4c2d0;--g-lady-tx:#3a1020;
   --tabbar:58px;
-  --on-light:#111111;  /* 明るい地（白・黄の枠・合図）の上の文字 */
+  --on-light:#171e0b;  /* 明るい地（白・黄の枠・合図）の上の文字 */
   --on-dark:#ffffff;   /* 濃い地（黒・赤・青・緑の枠）の上の文字 */
   --c-yt:#e0261b;
-  --c-track:#4a5878;   /* 進み具合のまだのコマ（盤面と3:1） */
+  --c-track:#3d4a4b;   /* 進み具合のまだのコマ（盤面と3:1） */
   --hair:1px;          /* 区切りの細線 */      /* YouTube の印だけ */
   --wk1:#f4f4f4;--wk2:#111111;--wk3:#d82a33;--wk4:#2b6fdc;--wk5:#f2d02e;--wk6:#22843d;
   /* 書体：題字・数字・本文の3つ。役割を混ぜない */
-  --c-brand:#f4f6fa;   /* ロゴ（2026-12-12 けん裁定で橙から白へ。合図の橙と分ける） */
-  --f-disp:"Dela Gothic One",sans-serif;
+  --c-brand:#f1f4ee;   /* ロゴ（2026-12-12 けん裁定で橙から白へ。合図の橙と分ける） */
+  --f-disp:"Noto Sans JP",-apple-system,"Hiragino Sans",sans-serif;  /* 見出し：太く字間を詰めた和文（融合の型） */
+  --f-head-w:900;--f-head-ls:-.045em;
   --f-num:"Bebas Neue",sans-serif;
   --f-body:-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",Meiryo,sans-serif;
   /* 文字の段階（これ以外の大きさは使わない） */
@@ -102,3 +103,6 @@ header.bar{position:sticky;top:0;z-index:30;background:var(--c-ink);border-botto
 .sh .meta,.sh .num{font:400 var(--t-xs)/1 var(--f-body);color:var(--c-text-3)}
 .sh a{margin-left:auto;display:inline-flex;align-items:center;justify-content:flex-end;min-height:var(--hit);min-width:var(--hit);font:700 var(--t-sm)/1 var(--f-body);color:var(--c-text-2)}
 .chh #chH2{font:inherit!important;color:inherit!important;letter-spacing:inherit!important}
+
+/* ---------- 融合の型（2026-12-13）：見出しは太く字間を詰める ---------- */
+h1,.pg-h h1,.race-head .rt,.rname,.vname,.date-head,.vr .venue-name:not(:has(svg)){font-weight:var(--f-head-w)!important;letter-spacing:var(--f-head-ls)!important}
