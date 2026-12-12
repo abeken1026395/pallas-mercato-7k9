@@ -475,19 +475,25 @@ body .ugChk svg{stroke:var(--c-text)}
 .tb a:active svg,.tb button:active svg{transform:scale(.92)}
 .tb a:focus-visible,.tb button:focus-visible{outline:2px solid var(--c-text);outline-offset:-4px}
 @media (hover:hover) and (pointer:fine){.tb a:hover,.tb button:hover{color:var(--c-text-2)}.tb .on:hover{color:var(--c-text)}}
-@media (max-width:359px){.sh{flex-wrap:wrap}.sh .num,.sh .meta{flex-basis:100%}.cap .tg,.sub .meta{display:none}.c .ft{flex-wrap:nowrap}.c .ft small,.c .ft span{font-size:var(--t-xs)}}
+@media (max-width:359px){.sh{flex-wrap:wrap}.sh .num,.sh .meta{flex-basis:100%}.cap .tg{display:none}.sub .meta{flex-basis:100%}.c .ft{flex-wrap:nowrap}.c .ft small,.c .ft span{font-size:var(--t-xs)}}
 @media (prefers-reduced-motion:reduce){.tb a,.tb button,.tb svg,.tb a::before,.tb button::before{transition:none}.tb a:active svg,.tb button:active svg{transform:none}}
 /* 新着の点（shinchaku.js）は青い丸をやめ、白い四角に */
+/* 文字を大きくしている人：タブを長押しすると大きく表示（iOS の拡大表示と同じ考え） */
+.tb-lc{position:fixed;left:50%;top:50%;z-index:70;display:flex;flex-direction:column;align-items:center;gap:var(--s3);min-width:10rem;padding:var(--s5) var(--s6);background:var(--c-panel-2);border:1px solid var(--c-rule-2);color:var(--c-text);font:700 var(--t-xl)/1.2 var(--f-body);transform:translate(-50%,-50%);pointer-events:none}
+.tb-lc span{white-space:nowrap}
+.tb-lc svg{width:4rem;height:4rem;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:square;stroke-linejoin:miter}
+.tb-lc svg .k{fill:currentColor;stroke:none}
 nav.tb .dz-dot{top:7px;left:calc(50% + 10px);width:8px;height:8px;border-radius:0;background:var(--c-text-2);box-shadow:0 0 0 2px var(--c-ink)}
 .shbd{position:fixed;inset:0;z-index:28;background:rgba(0,0,0,.6);touch-action:none}
-.sheet{position:fixed;left:0;right:0;bottom:calc(var(--tabbar) + env(safe-area-inset-bottom));z-index:29;max-height:calc(100dvh - 128px - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;background:var(--c-ink);border-top:1px solid var(--c-rule);border-bottom:1px solid var(--c-rule-2);touch-action:pan-y;-webkit-mask-image:linear-gradient(#000 calc(100% - 24px),transparent);mask-image:linear-gradient(#000 calc(100% - 24px),transparent)}
+.sheet{position:fixed;left:0;right:0;bottom:calc(var(--tabbar) + env(safe-area-inset-bottom));z-index:29;max-height:calc(100dvh - 128px - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;background:var(--c-ink);border-top:1px solid var(--c-rule);border-bottom:1px solid var(--c-rule-2);touch-action:pan-y}
+.sheet.more::after{content:"";position:sticky;bottom:0;display:block;height:24px;margin-top:-24px;background:linear-gradient(transparent,var(--c-ink));pointer-events:none}
 .g2w>a{grid-column:span 2}
 .sheet-in{max-width:600px;margin:0 auto;display:grid;grid-template-columns:repeat(2,1fr);padding-bottom:var(--s4)}
 .sheet .sh2{grid-column:1/-1;padding:var(--s2) var(--gut) var(--s1);font-size:var(--t-xs);color:var(--c-text-3);border-bottom:1px solid var(--c-rule)}
 .sheet .q{grid-column:1/-1;display:flex;align-items:center;gap:var(--s2);padding:var(--s3) var(--gut);border-bottom:1px solid var(--c-rule)}
-.sheet .q input{flex:1;min-width:0;height:var(--hit);padding:0 var(--s3);border:1px solid var(--c-rule-2);background:var(--c-board);color:var(--c-text);font-size:var(--t-md)}
+.sheet .q input{flex:1;min-width:0;height:var(--hit);padding:0 var(--s1);border:0;border-bottom:1px solid var(--c-rule-2);background:transparent;color:var(--c-text);font-size:var(--t-md)}
 .sheet .q input::placeholder{color:var(--c-text-3);opacity:1}
-.sheet .q button{flex:none;display:flex;align-items:center;justify-content:center;width:var(--hit);height:var(--hit);padding:0;border:1px solid var(--c-rule-2);background:none;cursor:pointer}
+.sheet .q button{flex:none;display:flex;align-items:center;justify-content:center;width:var(--hit);height:var(--hit);padding:0;border:0;background:none;cursor:pointer}
 .sheet .q svg{width:20px;height:20px;stroke:var(--c-text);stroke-width:1.6;fill:none}
 .sheet .g2{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr)}
 .sheet .g2 a{display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;gap:var(--s1);min-height:56px;padding:var(--s1) 2px;border-right:1px solid var(--c-rule);border-bottom:1px solid var(--c-rule);font-size:var(--t-sm)}
@@ -537,7 +543,7 @@ a[href]:active,button:not(:disabled):active,summary:active{opacity:.7;transition
   .mt i.j{animation:none}
 }
 @media (max-width:359px){
-  .c{padding:var(--s1)}.c .vn{font-size:var(--t-md);padding-right:var(--s3)}.cap .tg{white-space:normal;text-align:right;line-height:1.4}
+  .c{padding:var(--s2)}.c .vn{font-size:var(--t-md);padding-right:var(--s3)}.cap .tg{white-space:normal;text-align:right;line-height:1.4}
 }
 
 /* 1号艇の級別（todayTop.json の 級別 をそのまま。A1だけ白で強め、他は控えめ） */
@@ -790,22 +796,22 @@ window.dzFold=function(rows,key){
     <a href="./kensho/"><b>検証</b><small>定説を確認</small></a>
     <a href="./payouts/"><b>万舟の<wbr>ツボ</b><small>荒れ率</small></a>
     <a href="./fan/"><b>場の<wbr>文化</b><small>場の名物</small></a>
-    <a href="./announcers/"><b>実況アナ<wbr>図鑑</b><small>24場の実況</small></a>
+    <a href="./announcers/"><b>実況アナ</b><small>24場の実況</small></a>
     <a href="./uranai/"><b>選手<wbr>占い</b><small>今日の勝負運</small></a>
     <a href="./#annH"><b>お知らせ</b><small>告知と更新</small></a>
     <a href="https://note.com/abeken2000" target="_blank" rel="noopener"><b>有料note</b><small>買い目販売</small></a>
   </div>
   <div class="sh2">SNS</div>
   <div class="g2 g2w">
-    <a href="./in/menu/sns-x/" target="_blank" rel="noopener"><b>X</b><small><i class="sns-new">NEW</i></small></a>
-    <a href="./in/menu/sns-ig/" target="_blank" rel="noopener"><b>Instagram</b><small><i class="sns-new">NEW</i></small></a>
+    <a href="./in/menu/sns-x/" target="_blank" rel="noopener"><b>X</b><small>昨日の数字</small></a>
+    <a href="./in/menu/sns-ig/" target="_blank" rel="noopener"><b>Instagram</b><small>速報と告知</small></a>
   </div>
   <div class="sh2">使い方と設定</div>
   <div class="g2">
     <a href="./torisetsu/"><b>トリセツ</b><small>使い方</small></a>
     <a href="./glossary/"><b>用語<wbr>辞典</b><small>言葉の意味</small></a>
     <a href="./updates/"><b>更新<wbr>履歴</b><small>最近の変更</small></a>
-    <a href="./hikae/"><b>フォローの<wbr>控え</b><small>記録の移行</small></a>
+    <a href="./hikae/"><b>控え</b><small>フォローの移行</small></a>
   </div>
 </div></div>
 <script>/* NEW は2026-12-01 0時（日本時間・公開から1週間）で消す。消し忘れて古い印が残るのを防ぐ（2026-11-24） */(function(){if(Date.now()>=Date.UTC(2026,10,30,15)){var l=document.querySelectorAll(".sns-new");for(var i=0;i<l.length;i++)l[i].hidden=true;}})();</script>
@@ -816,6 +822,16 @@ window.dzFold=function(rows,key){
   <a href="./results/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V4"/><path d="M5 4h13.5v9H5z"/><path class="k" d="M5 4h4.5v4.5H5zM14 4h4.5v4.5H14zM9.5 8.5H14V13H9.5z"/></svg><span>結果</span></a>
   <button id="moreBtn" aria-expanded="false" aria-controls="sheet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>メニュー</span></button>
 </div></nav>
+<script>/* タブの拡大表示：文字の大きさが標準より大きいときだけ、長押し0.45秒で出す */
+(function(){var tb=document.querySelector("nav.tb"); if(!tb) return; var t=0, box=null;
+  function big(){ return parseFloat(getComputedStyle(document.documentElement).fontSize)>16.5; }
+  function hide(){ clearTimeout(t); if(box){ box.remove(); box=null; } }
+  tb.addEventListener("pointerdown",function(e){ var a=e.target.closest("a,button"); if(!a||!big()) return; hide();
+    t=setTimeout(function(){ box=document.createElement("div"); box.className="tb-lc"; box.setAttribute("aria-hidden","true");
+      var sv=a.querySelector("svg"), lb=a.querySelector("span"); box.innerHTML=(sv?sv.outerHTML:"")+"<span>"+(lb?lb.textContent:"")+"</span>"; document.body.appendChild(box); },450); });
+  ["pointerup","pointercancel","pointerleave"].forEach(function(k){ tb.addEventListener(k,hide); });
+  tb.addEventListener("contextmenu",function(e){ if(box) e.preventDefault(); });
+})();</script>
 
 <script>
 (function(){
@@ -1231,8 +1247,15 @@ window.dzFold=function(rows,key){
   /* 右上のメニュー（2026-11-12 けん「A」）：右上からも同じメニューを開く。開いた回数・選手を探した回数を数える（中身は送らない） */
   var mt=document.getElementById("menuTop"),hb=document.querySelector("header.bar"),from="",MS=mt.innerHTML,XS='<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   function cnt(k){try{var f=document.createElement("iframe");f.src="./in/c/menu/"+k+"/";f.title="";f.setAttribute("aria-hidden","true");f.tabIndex=-1;f.style.cssText="position:absolute;width:1px;height:1px;border:0;left:-9999px;top:0;visibility:hidden";document.body.appendChild(f);setTimeout(function(){if(f.parentNode)f.parentNode.removeChild(f);},15000);}catch(e){}}
-  function openSh(w){from=w==="top"?"top":"bottom";if(from==="top"){var y=Math.max(0,Math.round(hb.getBoundingClientRect().bottom));sh.classList.add("top");sh.style.top=y+"px";sh.style.maxHeight="calc(100dvh - "+y+"px - 58px - env(safe-area-inset-bottom))";}else{sh.classList.remove("top");sh.style.top="";sh.style.maxHeight="";}cnt(from);keepY=window.scrollY;sh.hidden=false;bd.hidden=false;if(from==="top"){mt.setAttribute("aria-expanded","true");mt.innerHTML=XS;mt.setAttribute("aria-label","メニューを閉じる");}else{mb.setAttribute("aria-expanded","true");mb.className="on";mb.__h=mb.__h||mb.innerHTML;mb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>閉じる</span>';}bs.position="fixed";bs.top=-keepY+"px";bs.left="0";bs.right="0";bs.width="100%";}
-  function closeSh(){if(sh.hidden)return;sh.hidden=true;bd.hidden=true;mb.setAttribute("aria-expanded","false");if(mb.__h)mb.innerHTML=mb.__h;mt.setAttribute("aria-expanded","false");mt.innerHTML=MS;mt.setAttribute("aria-label","メニュー");mb.className="";bs.position="";bs.top="";bs.left="";bs.right="";bs.width="";window.scrollTo(0,keepY);}
+  function openSh(w){from=w==="top"?"top":"bottom";if(from==="top"){var y=Math.max(0,Math.round(hb.getBoundingClientRect().bottom));sh.classList.add("top");sh.style.top=y+"px";sh.style.maxHeight="calc(100dvh - "+y+"px - 58px - env(safe-area-inset-bottom))";}else{sh.classList.remove("top");sh.style.top="";sh.style.maxHeight="";}cnt(from);keepY=window.scrollY;sh.hidden=false;bd.hidden=false;if(from==="top"){mt.setAttribute("aria-expanded","true");mt.innerHTML=XS;mt.setAttribute("aria-label","メニューを閉じる");}else{mb.setAttribute("aria-expanded","true");mb.className="on";mb.__h=mb.__h||mb.innerHTML;mb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>閉じる</span>';}bs.position="fixed";bs.top=-keepY+"px";bs.left="0";bs.right="0";bs.width="100%";
+    ["header.bar",".wrap"].forEach(function(q){var e=document.querySelector(q);if(e)e.inert=true;}); document.querySelectorAll("nav.tb a").forEach(function(e){e.inert=true;});
+    mo(); setTimeout(function(){var f=sh.querySelector("input,a,button");if(f)f.focus({preventScroll:true});},30);}
+  function mo(){sh.classList.toggle("more",sh.scrollTop+sh.clientHeight<sh.scrollHeight-1);}
+  sh.addEventListener("scroll",mo,{passive:true});
+  sh.addEventListener("keydown",function(e){ if(e.key!=="Tab") return; var f=[].slice.call(sh.querySelectorAll("input,a[href],button")).concat([mb]); var i=f.indexOf(document.activeElement);
+    if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus();} else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus();} });
+  mb.addEventListener("keydown",function(e){ if(e.key==="Tab"&&!e.shiftKey&&!sh.hidden){ e.preventDefault(); var f=sh.querySelector("input,a,button"); if(f) f.focus(); } });
+  function closeSh(){if(sh.hidden)return;sh.hidden=true;bd.hidden=true;mb.setAttribute("aria-expanded","false");if(mb.__h)mb.innerHTML=mb.__h;mt.setAttribute("aria-expanded","false");mt.innerHTML=MS;mt.setAttribute("aria-label","メニュー");mb.className="";bs.position="";bs.top="";bs.left="";bs.right="";bs.width="";window.scrollTo(0,keepY);["header.bar",".wrap"].forEach(function(q){var e=document.querySelector(q);if(e)e.inert=false;});document.querySelectorAll("nav.tb a").forEach(function(e){e.inert=false;});if(from!=="top"&&sh.contains(document.activeElement)||document.activeElement===document.body)mb.focus({preventScroll:true});}
   mb.onclick=function(){if(sh.hidden)openSh("bottom");else closeSh();};
   mt.onclick=function(){if(sh.hidden)openSh("top");else closeSh();};
   var qf=document.getElementById("menuQ");
