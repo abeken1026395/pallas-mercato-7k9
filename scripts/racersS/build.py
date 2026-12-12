@@ -126,4 +126,11 @@ html=f'''<!-- データ攻め by 阿部 https://abeken1026395.github.io/pallas-m
 </html>
 '''
 open(os.path.join(REPO,'docs','next','racersS.html'),'w',encoding='utf-8').write(html)
+# 場名をキルゴUで描くための字形（選手カードの docs/players/card/kgOutline.json から24場名と数字だけ切り出す。12/13 けん「キルゴは使いたい」）
+import json
+_kp=os.path.join(REPO,'docs','players','card','kgOutline.json')
+_k=json.load(open(_kp,encoding='utf-8')) if os.path.exists(_kp) else json.loads(subprocess.run(['git','-C',REPO,'show','origin/main:docs/players/card/kgOutline.json'],capture_output=True,text=True).stdout)
+_need='桐生戸田江戸川平和島多摩川浜名湖蒲郡常滑津三国びわこ住之江尼崎鳴門丸亀児島宮島徳山下関若松芦屋福岡唐津大村0123456789'
+_sub={'g':{c:_k['g'][c] for c in dict.fromkeys(_need) if c in _k['g'] and _k['g'][c][1]}}
+open(os.path.join(REPO,'docs','assets','kgVenue.json'),'w',encoding='utf-8').write(json.dumps(_sub,ensure_ascii=False,separators=(',',':')))
 print('html',len(html))
