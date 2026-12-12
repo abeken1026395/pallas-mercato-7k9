@@ -115,7 +115,7 @@ a[href]:active,button:not(:disabled):active,summary:active{opacity:.7;transition
 }
 
 /* ---------- 融合の型（2026-12-13）：下のタブ ---------- */
-/* 競艇の題材のアイコン（競走艇・枠番6色の出走表・1マークのブイ・チェッカーフラッグ・札）。二色目はいつも薄く塗る。
+/* 競艇の題材のアイコン（トップはロゴと同じ形・枠番6色の出走表・1マークのブイ・チェッカーフラッグ・札）。二色目はいつも薄く塗る。
    選んだタブはアイコンの後ろに黄緑の薄い札が出て、二色目が濃くなり、出走表は枠番の6色になる */
 .tb{background:rgba(16,21,22,.96);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .tb a::before,.tb button::before{display:none}
@@ -124,6 +124,7 @@ a[href]:active,button:not(:disabled):active,summary:active{opacity:.7;transition
 .tb svg .t{fill:currentColor;fill-opacity:.14;stroke:none;transition:fill-opacity var(--d-base)}
 .tb svg .f,.tb svg .w{fill:currentColor;stroke:none;opacity:.55;transition:opacity var(--d-base)}
 .tb svg .o{fill:none}
+.tb svg .lg{fill:currentColor;stroke:none}
 .tb .lb{font-weight:600}
 .tb .on{color:var(--c-led)}
 .tb .on .ic,.tb button[aria-expanded="true"] .ic{background:rgba(220,250,119,.15);box-shadow:inset 0 0 0 1px rgba(220,250,119,.28)}
