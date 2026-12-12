@@ -559,11 +559,15 @@ a[href]:active,button:not(:disabled):active,summary:active{opacity:.7;transition
 .kyu-A2{color:var(--c-text-2)}
 /* 高さ500px以下（横向き・低い画面）：上の帯を詰め、下のタブはアイコンの横にラベルを並べた背の低い帯に（帯の高さは --tabbar 1つで持つ） */
 @media (max-height:500px){
-  :root{--tabbar:var(--hit)}
   .bar-in{min-height:3rem}.wm i{display:none}
   .vs-h{padding:var(--s1) var(--gut) var(--s2)}.vs-t b{font-size:var(--t-xl)}.vs-h .grip{margin-bottom:var(--s1)}#vsM{margin-top:var(--s1)}
+}
+/* 横向きで低いときだけ：タブはアイコンの横にラベル（縦持ちで低いとき・キーボードで縮んだときは普段の縦並びのまま） */
+@media (max-height:500px) and (orientation:landscape){
+  :root{--tabbar:var(--hit)}
   .tb a,.tb button{flex-direction:row;gap:var(--s2)}
-  nav.tb .dz-dot{position:static;align-self:flex-start;margin:12px 0 0 calc(var(--s1) * -1)}
+  .tb .lb{order:2}
+  nav.tb .dz-dot{position:static;order:1;align-self:center;margin:-16px -4px 0 -9px}
 }
 </style>
 <script>window.__kyu=function(b){var k=b&&b["級別"];return /^(A1|A2|B1|B2)$/.test(k||"")?'<span class="kyu kyu-'+k+'" aria-label="級別 '+k+'">'+k+'</span>':"";};</script>
@@ -1270,6 +1274,8 @@ window.dzFold=function(rows,key){
     ["header.bar",".wrap"].forEach(function(q){var e=document.querySelector(q);if(e)e.inert=true;});
     mo(); setTimeout(function(){ if(__kb){var f=sh.querySelector("input,a,button");if(f)f.focus({preventScroll:true});} else { sh.tabIndex=-1; sh.focus({preventScroll:true}); } },30);}
   var __kb=false;
+  function fitSh(){ if(sh.hidden||from==="top") return; var hy=Math.round(hb.getBoundingClientRect().bottom),th=document.querySelector("nav.tb").offsetHeight; sh.style.maxHeight=Math.max(160,innerHeight-hy-th)+"px"; mo(); }
+  addEventListener("resize",fitSh); addEventListener("orientationchange",function(){ setTimeout(fitSh,250); });
   function mo(){sh.classList.toggle("sh-more",sh.scrollTop+sh.clientHeight<sh.scrollHeight-1);}
   sh.addEventListener("scroll",mo,{passive:true});
   sh.addEventListener("keydown",function(e){ if(e.key!=="Tab") return; var f=[].slice.call(sh.querySelectorAll("input,a[href],button")); var i=f.indexOf(document.activeElement);
