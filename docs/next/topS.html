@@ -116,7 +116,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{o
 
 /* ---------- 上部バー・日付の帯 ---------- */
 header.bar{position:sticky;top:0;z-index:30;background:var(--c-ink);border-bottom:1px solid var(--c-rule)}
-.bar-in{max-width:600px;height:64px;margin:0 auto;display:flex;align-items:center;gap:var(--s3);padding:0 var(--gut)}
+.bar-in{max-width:600px;min-height:4rem;padding-top:var(--s1);padding-bottom:var(--s1);margin:0 auto;display:flex;align-items:center;gap:var(--s3);padding:0 var(--gut)}
 .brand{display:flex;align-items:center;gap:var(--s3);min-height:var(--hit)}
 .brand svg{height:40px;width:auto;flex:none;display:block}
 .brand .wm{display:flex;flex-direction:column;gap:var(--s1)}
@@ -130,12 +130,12 @@ header.bar{position:sticky;top:0;z-index:30;background:var(--c-ink);border-botto
 .cap{border-bottom:1px solid var(--c-rule)}
 .cap-in{max-width:600px;margin:0 auto;padding:var(--s2) var(--gut);display:flex;align-items:baseline;gap:var(--s3)}
 .cap .dt{font-size:var(--t-sm);font-weight:700;white-space:nowrap}
-.cap .tg{margin-left:auto;font-size:var(--t-xs);color:var(--c-text-2);text-align:right}
+.cap .tg{margin-left:auto;font-size:var(--t-xs);color:var(--c-text-2);text-align:right;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
 
 /* ---------- 札（小さな印）---------- */
 .gr{display:inline-block;flex:none;white-space:nowrap;padding:0 var(--s1);font:700 var(--t-xs)/1.6667 var(--f-body);color:var(--c-text);background:transparent;box-shadow:inset 0 0 0 1px var(--c-rule-2)}
 .gr.g1{box-shadow:inset 0 0 0 1px var(--c-text)}.gr.sg{background:var(--g-sg);box-shadow:none}.gr.lf{background:var(--g-lady);color:var(--g-lady-tx);box-shadow:none}
-.wk{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;flex:none;font:400 var(--t-md)/1 var(--f-num);font-style:normal}
+.wk{display:inline-flex;align-items:center;justify-content:center;min-width:1.375rem;height:1.375rem;padding:0 .125rem;box-sizing:border-box;flex:none;font:400 var(--t-md)/1 var(--f-num);font-style:normal}
 .wk1{background:var(--wk1);color:var(--on-light)}.wk2{background:var(--wk2);color:var(--on-dark)}.wk3{background:var(--wk3);color:var(--on-dark)}.wk4{background:var(--wk4);color:var(--on-dark)}.wk5{background:var(--wk5);color:var(--on-light)}.wk6{background:var(--wk6);color:var(--on-dark)}
 .ic{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .ic.nt,.ic.mn,.ic.lf{color:var(--c-text-3)}
@@ -176,7 +176,9 @@ header.bar{position:sticky;top:0;z-index:30;background:var(--c-ink);border-botto
 .nx-b1 .nm{font-weight:700}
 .nx-b1 .rt{margin-left:auto;color:var(--c-text-2);font-size:var(--t-xs)}
 .nx-b1 .rt b{font-size:var(--t-sm);color:var(--c-text)}
-.nx-b1 .mo{display:inline-flex;gap:var(--s1)}
+.nx-b1{flex-wrap:wrap;row-gap:var(--s2)}
+.nx-b1 .mo{display:inline-flex;align-items:center;flex-wrap:wrap;gap:var(--s1)}
+.nx-b1 .mo .ml{margin-right:var(--s1);font-size:var(--t-xs);color:var(--c-text-3)}
 .nx-b1.none .nm{font-weight:400;color:var(--c-text-3)}
 .nx-bar{height:2px;margin-top:var(--s2);background:var(--c-panel-2)}
 .nx-bar i{display:block;height:100%;background:var(--c-text-3);transform-origin:left;transition:transform var(--d-sheet) var(--ease-out) var(--d-slow)}
@@ -223,7 +225,7 @@ html.am .sub #sbL{visibility:hidden}
 .rz-c .k{color:var(--c-text-3)}
 .vr .st .o{display:inline-flex;gap:var(--s1);vertical-align:middle}
 
-.c .ft.rs{display:flex;align-self:stretch;align-items:center;gap:var(--s2)}
+.c .ft.rs{display:flex;white-space:normal;align-self:stretch;align-items:center;gap:var(--s2)}
 .c .ft.rs .o{display:flex;gap:var(--s1)}
 .c .ft.rs{flex-wrap:wrap;row-gap:var(--s1)}
 .c .ft.rs .rp{flex:1 0 100%;display:block;font:400 var(--t-md)/1 var(--f-num);color:var(--c-text);white-space:nowrap}
@@ -252,7 +254,7 @@ body .ugChk svg{stroke:var(--c-text)}
 #sbL{white-space:nowrap}
 
 /* ---------- 24場の電光掲示板（ここだけ大胆に） ---------- */
-.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s1);margin:0 calc(var(--gut) * -1);padding:var(--s1);background:var(--c-board)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(5.5rem,1fr));gap:var(--s1);margin:0 calc(var(--gut) * -1);padding:var(--s1);background:var(--c-board)}
 .grid.wait{min-height:440px}
 .grid.off{display:none}
 .c{position:relative;display:grid;grid-template-rows:auto auto auto 1fr;min-height:96px;padding:var(--s2) var(--s2) var(--s2);background:var(--c-panel);transition:background-color var(--d-fast) ease}
@@ -265,7 +267,7 @@ body .ugChk svg{stroke:var(--c-text)}
 .c .vn .ics .ic{width:13px;height:13px}
 .c .md{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s1);margin-top:var(--s1)}
 .c .dy{flex:none;font-size:var(--t-xs);color:var(--c-text-2);white-space:nowrap}
-.c .ft{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:var(--s1);margin-top:0;padding-top:var(--s1);font-size:var(--t-xs);color:var(--c-text-2)}
+.c .ft{display:flex;flex-wrap:nowrap;white-space:nowrap;align-items:baseline;column-gap:var(--s1);margin-top:0;padding-top:var(--s1);font-size:var(--t-xs);color:var(--c-text-2)}
 .c .ft b{font:400 var(--t-lg)/1 var(--f-num);color:var(--c-text);margin:0}
 .c .ft.cx{align-self:flex-start;padding:0 var(--s1);box-shadow:inset 0 0 0 1px var(--c-rule-2);color:var(--c-text);font-weight:700}
 .c.h2{box-shadow:inset 0 2px 0 var(--c-text-3)}
@@ -454,7 +456,7 @@ body .ugChk svg{stroke:var(--c-text)}
 
 /* ---------- 下のタブ・メニュー ---------- */
 /* 下のタブ（2026-12-12 作り直し）：24の格子・線1.75・直角の角でそろえた5つ。選んだタブは塗り＋上の橙の線（形でも分かる） */
-.tb{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(7,11,20,.88);-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);border-top:1px solid var(--c-rule);padding-bottom:env(safe-area-inset-bottom);transform:translateZ(0)}
+.tb{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--c-ink);border-top:1px solid var(--c-rule);padding-bottom:env(safe-area-inset-bottom);transform:translateZ(0)}
 .tb-in{max-width:600px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);height:auto;min-height:var(--tabbar)}
 .tb a,.tb button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s1);min-height:var(--hit);padding:0;background:none;border:0;font:500 min(var(--t-xs),14px)/1 var(--f-body);letter-spacing:.02em;white-space:nowrap;color:var(--c-text-3);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color var(--d-fast) var(--ease-out)}
 .tb a::before,.tb button::before{content:"";position:absolute;top:0;left:50%;width:28px;height:2px;margin-left:-14px;background:var(--c-led);transform:scaleX(0);transition:transform var(--d-base) var(--ease-out)}
@@ -464,7 +466,7 @@ body .ugChk svg{stroke:var(--c-text)}
 .tb-in:has(button[aria-expanded="true"]) a.on{color:var(--c-text-3)}
 .tb-in:has(button[aria-expanded="true"]) a.on::before{transform:scaleX(0)}
 .tb-in:has(button[aria-expanded="true"]) a.on svg .o{fill:none}
-.tb button[aria-expanded="true"]::before{transform:scaleX(1)}
+.tb button[aria-expanded="true"]::before{transform:scaleX(0)}
 .tb svg{flex:none;width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:square;stroke-linejoin:miter;transition:transform var(--d-fast) var(--ease-out)}
 .tb svg .k{fill:currentColor;stroke:none;opacity:.75}
 .tb .on svg .o{fill:currentColor}
@@ -473,12 +475,13 @@ body .ugChk svg{stroke:var(--c-text)}
 .tb a:active svg,.tb button:active svg{transform:scale(.92)}
 .tb a:focus-visible,.tb button:focus-visible{outline:2px solid var(--c-text);outline-offset:-4px}
 @media (hover:hover) and (pointer:fine){.tb a:hover,.tb button:hover{color:var(--c-text-2)}.tb .on:hover{color:var(--c-text)}}
-@media (max-width:359px){.sh{flex-wrap:wrap}.sh .num,.sh .meta{flex-basis:100%}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.cap .tg,.sub .meta{display:none}.c .ft{flex-wrap:nowrap}.c .ft small,.c .ft span{font-size:var(--t-xs)}}
+@media (max-width:359px){.sh{flex-wrap:wrap}.sh .num,.sh .meta{flex-basis:100%}.cap .tg,.sub .meta{display:none}.c .ft{flex-wrap:nowrap}.c .ft small,.c .ft span{font-size:var(--t-xs)}}
 @media (prefers-reduced-motion:reduce){.tb a,.tb button,.tb svg,.tb a::before,.tb button::before{transition:none}.tb a:active svg,.tb button:active svg{transform:none}}
 /* 新着の点（shinchaku.js）は青い丸をやめ、白い四角に */
-nav.tb .dz-dot{top:7px;left:calc(50% + 10px);width:8px;height:8px;border-radius:0;background:var(--c-text);box-shadow:0 0 0 2px var(--c-ink)}
+nav.tb .dz-dot{top:7px;left:calc(50% + 10px);width:8px;height:8px;border-radius:0;background:var(--c-text-2);box-shadow:0 0 0 2px var(--c-ink)}
 .shbd{position:fixed;inset:0;z-index:28;background:rgba(0,0,0,.6);touch-action:none}
-.sheet{position:fixed;left:0;right:0;bottom:calc(var(--tabbar) + env(safe-area-inset-bottom));z-index:29;max-height:calc(100dvh - 128px - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;background:var(--c-ink);border-top:1px solid var(--c-rule);border-bottom:1px solid var(--c-rule-2);touch-action:pan-y}
+.sheet{position:fixed;left:0;right:0;bottom:calc(var(--tabbar) + env(safe-area-inset-bottom));z-index:29;max-height:calc(100dvh - 128px - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;background:var(--c-ink);border-top:1px solid var(--c-rule);border-bottom:1px solid var(--c-rule-2);touch-action:pan-y;-webkit-mask-image:linear-gradient(#000 calc(100% - 24px),transparent);mask-image:linear-gradient(#000 calc(100% - 24px),transparent)}
+.g2w>a{grid-column:span 2}
 .sheet-in{max-width:600px;margin:0 auto;display:grid;grid-template-columns:repeat(2,1fr);padding-bottom:var(--s4)}
 .sheet .sh2{grid-column:1/-1;padding:var(--s2) var(--gut) var(--s1);font-size:var(--t-xs);color:var(--c-text-3);border-bottom:1px solid var(--c-rule)}
 .sheet .q{grid-column:1/-1;display:flex;align-items:center;gap:var(--s2);padding:var(--s3) var(--gut);border-bottom:1px solid var(--c-rule)}
@@ -521,7 +524,7 @@ nav.tb .dz-dot{top:7px;left:calc(50% + 10px);width:8px;height:8px;border-radius:
 .vr-2 .rt{margin-left:auto;color:var(--c-text-2);font-size:var(--t-xs)}
 .vr-2 .rt b{color:var(--c-text);font-weight:700}
 .vr-3{display:flex;align-items:center;gap:var(--s1);margin-top:var(--s2);font-size:var(--t-xs);color:var(--c-text-2)}
-.vr-3 .wk{width:28px;height:20px;font-size:var(--t-md)}
+.vr-3 .wk{min-width:1.75rem;height:1.25rem;font-size:var(--t-md)}
 .vs .mt{margin-top:var(--s3)}
 .vs-go{position:fixed;left:0;right:0;bottom:0;z-index:61;max-width:600px;margin:0 auto;display:flex;align-items:center;justify-content:center;min-height:52px;padding-bottom:env(safe-area-inset-bottom);background:var(--c-panel-2);color:var(--c-led);border-top:1px solid var(--c-rule-2);font-weight:700;font-size:var(--t-md);transform:translateY(110%);visibility:hidden;transition:transform var(--d-slow) var(--ease-out),visibility 0s linear var(--d-slow)}
 html.vs-open .vs-go{transform:none;visibility:visible;transition:transform var(--d-slow) var(--ease-out) var(--d-fast),visibility 0s}
@@ -767,11 +770,6 @@ window.dzFold=function(rows,key){
 <div class="shbd" id="shbd" hidden></div>
 <div class="sheet" id="sheet" role="region" aria-label="メニュー" hidden><div class="sheet-in">
   <form class="q" id="menuQ" role="search" action="./players/"><input type="search" name="toban" placeholder="選手名・登番で探す" aria-label="選手名・登番で探す" enterkeyhint="search" autocomplete="off"><button type="submit" aria-label="探す"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/></svg></button></form>
-  <div class="sh2">よく使う</div>
-  <div class="g2">
-    <a href="./#annH"><b>お知らせ</b><small>告知と更新</small></a>
-    <a href="./choukan/"><b>場の朝刊</b><small>場ごとの読みもの</small></a>
-  </div>
   <div class="sh2">今日のレースに使う</div>
   <div class="g2">
     <a href="./motor/"><b>モーター</b><small>各場の成績</small></a>
@@ -785,18 +783,20 @@ window.dzFold=function(rows,key){
     <a href="./players/card.html"><b>選手<wbr>カード</b><small>全体の位置</small></a>
     <a href="./stadium/"><b>24場</b><small>水面と風</small></a>
     <a href="./banzuke/"><b>24場<wbr>番付</b><small>場の格</small></a>
-    <a href="./payouts/"><b>万舟の<wbr>ツボ</b><small>荒れ率</small></a>
   </div>
   <div class="sh2">読む・楽しむ</div>
   <div class="g2">
+    <a href="./choukan/"><b>場の朝刊</b><small>場の読みもの</small></a>
     <a href="./kensho/"><b>検証</b><small>定説を確認</small></a>
+    <a href="./payouts/"><b>万舟の<wbr>ツボ</b><small>荒れ率</small></a>
     <a href="./fan/"><b>場の<wbr>文化</b><small>場の名物</small></a>
     <a href="./announcers/"><b>実況アナ<wbr>図鑑</b><small>24場の実況</small></a>
     <a href="./uranai/"><b>選手<wbr>占い</b><small>今日の勝負運</small></a>
+    <a href="./#annH"><b>お知らせ</b><small>告知と更新</small></a>
     <a href="https://note.com/abeken2000" target="_blank" rel="noopener"><b>有料note</b><small>買い目販売</small></a>
   </div>
   <div class="sh2">SNS</div>
-  <div class="g2">
+  <div class="g2 g2w">
     <a href="./in/menu/sns-x/" target="_blank" rel="noopener"><b>X</b><small><i class="sns-new">NEW</i></small></a>
     <a href="./in/menu/sns-ig/" target="_blank" rel="noopener"><b>Instagram</b><small><i class="sns-new">NEW</i></small></a>
   </div>
@@ -812,7 +812,7 @@ window.dzFold=function(rows,key){
 <nav class="tb" aria-label="ページ"><div class="tb-in">
   <a class="on" href="./" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="o" d="M4 10.5L12 4l8 6.5V20h-5.5v-5.5h-5V20H4z"/></svg><span>トップ</span></a>
   <a href="./racers/"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="k" d="M4 4.5h4v4H4zM4 10h4v4H4zM4 15.5h4v4H4z"/><path d="M11 6.5h9M11 12h9M11 17.5h9"/></svg><span>出走表</span></a>
-  <a href="./highlights/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6S2.5 12 2.5 12z"/><circle class="o" cx="12" cy="12" r="2.5"/></svg><span>見どころ</span></a>
+  <a href="./highlights/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12S7 6.5 12 6.5 20 12 20 12s-3 5.5-8 5.5S4 12 4 12z"/><circle class="o" cx="12" cy="12" r="3"/></svg><span>見どころ</span></a>
   <a href="./results/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V4"/><path d="M5 4h13.5v9H5z"/><path class="k" d="M5 4h4.5v4.5H5zM14 4h4.5v4.5H14zM9.5 8.5H14V13H9.5z"/></svg><span>結果</span></a>
   <button id="moreBtn" aria-expanded="false" aria-controls="sheet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>メニュー</span></button>
 </div></nav>
@@ -899,7 +899,7 @@ window.dzFold=function(rows,key){
     }).join("");
     var ol=document.getElementById("offL"); if(ol){ ol.textContent=offs.length?("休み："+offs.join("・")):""; ol.hidden=!offs.length; }
     var hd=String(d["開催日"]||"");
-    var __sb=held+"/"+n; if(window.__sbPrev!==__sb){ window.__sbPrev=__sb; document.getElementById("sbL").innerHTML='<b class="num">'+held+'</b>場で開催　<span class="num">'+n+'</span>レース'; }
+    var __end=isToday&&!live, __sb=held+"/"+n+(__end?"e":""); if(window.__sbPrev!==__sb){ window.__sbPrev=__sb; document.getElementById("sbL").innerHTML=__end?'今日は<b class="num">'+held+'</b>場・<span class="num">'+n+'</span>レース（終了）':'<b class="num">'+held+'</b>場で開催　<span class="num">'+n+'</span>レース'; }
     if(hd.length===8){var cd=new Date(Date.UTC(+hd.slice(0,4),+hd.slice(4,6)-1,+hd.slice(6,8)));document.getElementById("capD").textContent=(+hd.slice(4,6))+"月"+(+hd.slice(6,8))+"日（"+"日月火水木金土".charAt(cd.getUTCDay())+"）";}
     /* 締切順：これからのレースを先に。終わったレースは「終わったレースも見る」で出す */
     all.sort(function(a,b){return a.t<b.t?-1:a.t>b.t?1:0;});
@@ -1031,7 +1031,7 @@ window.dzFold=function(rows,key){
       +'<div class="nx-main"><div class="nx-l"><span class="nx-v" aria-label="'+esc(vn)+'">'+vn.split("").map(function(c){return '<span class="cc" aria-hidden="true"><span>'+esc(c)+'</span></span>';}).join("")+'</span>'
       +'<span class="nx-rr"><span class="nx-r">'+rn+'<small>R</small></span><span class="nx-dl">締切 <b>'+esc(r["締切時刻"])+'</b></span></span></div>'
       +'<div class="nx-cd" id="nxCd" role="timer" aria-live="off"><small id="nxCdL">締切まで</small><span id="nxCdV" aria-hidden="true"></span><span class="vh" id="nxCdA"></span></div></div>'
-      +(b["氏名"]?'<div class="nx-b1"><i class="wk wk1" aria-label="1号艇">1</i><span class="nm">'+esc(b["氏名"])+'</span>'+__kyu(b)+(Array.isArray(r["機番"])&&r["機番"].length?'<span class="rt mo"><span class="vh">モーター</span>'+r["機番"].map(function(x,i){return '<i class="wk wk'+(i+1)+'">'+esc(x)+'</i>';}).join("")+'</span>':'')+'</div>'
+      +(b["氏名"]?'<div class="nx-b1"><i class="wk wk1" aria-label="1号艇">1</i><span class="nm">'+esc(b["氏名"])+'</span>'+__kyu(b)+(Array.isArray(r["機番"])&&r["機番"].length?'<span class="rt mo"><span class="ml">モーター</span>'+r["機番"].map(function(x,i){return '<i class="wk wk'+(i+1)+'">'+esc(x)+'</i>';}).join("")+'</span>':'')+'</div>'
 :'<div class="nx-b1 none"><i class="wk wk1" aria-label="1号艇">1</i><span class="nm">1号艇の記録なし</span></div>');
     var swap=__lastKey&&__lastKey!=="end"&&__lastKey!==key; __lastKey=key; __cdPrev=""; tick();
     if(!isToday){ var cv=document.getElementById("nxCdV"); if(cv) cv.textContent="—"; }
@@ -1231,8 +1231,8 @@ window.dzFold=function(rows,key){
   /* 右上のメニュー（2026-11-12 けん「A」）：右上からも同じメニューを開く。開いた回数・選手を探した回数を数える（中身は送らない） */
   var mt=document.getElementById("menuTop"),hb=document.querySelector("header.bar"),from="",MS=mt.innerHTML,XS='<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   function cnt(k){try{var f=document.createElement("iframe");f.src="./in/c/menu/"+k+"/";f.title="";f.setAttribute("aria-hidden","true");f.tabIndex=-1;f.style.cssText="position:absolute;width:1px;height:1px;border:0;left:-9999px;top:0;visibility:hidden";document.body.appendChild(f);setTimeout(function(){if(f.parentNode)f.parentNode.removeChild(f);},15000);}catch(e){}}
-  function openSh(w){from=w==="top"?"top":"bottom";if(from==="top"){var y=Math.max(0,Math.round(hb.getBoundingClientRect().bottom));sh.classList.add("top");sh.style.top=y+"px";sh.style.maxHeight="calc(100dvh - "+y+"px - 58px - env(safe-area-inset-bottom))";}else{sh.classList.remove("top");sh.style.top="";sh.style.maxHeight="";}cnt(from);keepY=window.scrollY;sh.hidden=false;bd.hidden=false;if(from==="top"){mt.setAttribute("aria-expanded","true");mt.innerHTML=XS;mt.setAttribute("aria-label","メニューを閉じる");}else{mb.setAttribute("aria-expanded","true");mb.className="on";}bs.position="fixed";bs.top=-keepY+"px";bs.left="0";bs.right="0";bs.width="100%";}
-  function closeSh(){if(sh.hidden)return;sh.hidden=true;bd.hidden=true;mb.setAttribute("aria-expanded","false");mt.setAttribute("aria-expanded","false");mt.innerHTML=MS;mt.setAttribute("aria-label","メニュー");mb.className="";bs.position="";bs.top="";bs.left="";bs.right="";bs.width="";window.scrollTo(0,keepY);}
+  function openSh(w){from=w==="top"?"top":"bottom";if(from==="top"){var y=Math.max(0,Math.round(hb.getBoundingClientRect().bottom));sh.classList.add("top");sh.style.top=y+"px";sh.style.maxHeight="calc(100dvh - "+y+"px - 58px - env(safe-area-inset-bottom))";}else{sh.classList.remove("top");sh.style.top="";sh.style.maxHeight="";}cnt(from);keepY=window.scrollY;sh.hidden=false;bd.hidden=false;if(from==="top"){mt.setAttribute("aria-expanded","true");mt.innerHTML=XS;mt.setAttribute("aria-label","メニューを閉じる");}else{mb.setAttribute("aria-expanded","true");mb.className="on";mb.__h=mb.__h||mb.innerHTML;mb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>閉じる</span>';}bs.position="fixed";bs.top=-keepY+"px";bs.left="0";bs.right="0";bs.width="100%";}
+  function closeSh(){if(sh.hidden)return;sh.hidden=true;bd.hidden=true;mb.setAttribute("aria-expanded","false");if(mb.__h)mb.innerHTML=mb.__h;mt.setAttribute("aria-expanded","false");mt.innerHTML=MS;mt.setAttribute("aria-label","メニュー");mb.className="";bs.position="";bs.top="";bs.left="";bs.right="";bs.width="";window.scrollTo(0,keepY);}
   mb.onclick=function(){if(sh.hidden)openSh("bottom");else closeSh();};
   mt.onclick=function(){if(sh.hidden)openSh("top");else closeSh();};
   var qf=document.getElementById("menuQ");
