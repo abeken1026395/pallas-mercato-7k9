@@ -2810,17 +2810,22 @@ function dzA11y(){
 function dzFocusKey(el){
   if(!el||!el.closest||!el.closest("#app")) return null;
   var sel=el.tagName.toLowerCase(), cl=(el.className&&typeof el.className==="string")?el.className.split(/\s+/).filter(function(c){return c&&c!=="on";})[0]:"";
-  if(el.id) return {s:"#"+el.id,i:0};
+  if(el.id) return {s:"#"+el.id,i:0,top:el.getBoundingClientRect().top};
   if(cl) sel+="."+cl;
   ["data-r","data-k","data-s","data-y","data-hd","data-sign","data-go","data-toban","data-p","data-t"].forEach(function(a){ var v=el.getAttribute(a); if(v!=null) sel+='['+a+'="'+String(v).replace(/"/g,'\\"')+'"]'; });
-  var all=document.querySelectorAll("#app "+sel); return {s:sel,i:Math.max(0,Array.prototype.indexOf.call(all,el))};
+  var all=document.querySelectorAll("#app "+sel); return {s:sel,i:Math.max(0,Array.prototype.indexOf.call(all,el)),top:el.getBoundingClientRect().top};
 }
 (function(){
   var base=render;
   render=function(){
     var k=dzFocusKey(document.activeElement), y=window.scrollY, sg=view.page+"|"+(view.key||"")+"|"+(view.rno||"");
     base(); dzA11y();
-    if(k&&sg===(view.page+"|"+(view.key||"")+"|"+(view.rno||""))){ var all=document.querySelectorAll("#app "+k.s), el=all[k.i]||all[0]; if(el&&el.focus){ el.focus({preventScroll:true}); window.scrollTo(0,y); } }
+    if(k&&sg===(view.page+"|"+(view.key||"")+"|"+(view.rno||""))){ var all=document.querySelectorAll("#app "+k.s), el=all[k.i]||all[0]; if(el&&el.focus){
+      el.focus({preventScroll:true}); window.scrollTo(0,y);
+      /* 押した所が画面の同じ位置に残るように、描き直しで動いた分を戻す（次の描画のあとにもう一度） */
+      var keep=function(){ var t=el.getBoundingClientRect().top; if(Math.abs(t-k.top)>1) window.scrollBy(0,t-k.top); };
+      keep(); requestAnimationFrame(function(){ keep(); requestAnimationFrame(keep); });
+    } }
   };
   dzA11y();
 })();
@@ -2896,6 +2901,17 @@ function dzAfter(){
   };
   dzAfter(); DZ_SIG=dzSig(); dzText(document.querySelector(".pg-h"));
 })();
+
+/* --- #の後ろだけが変わったとき（ブックマーク・共有リンク・アドレス欄）も、そのレースを開く --- */
+window.addEventListener("hashchange",function(){
+  var m=/^#v(\d{2})(?:r(\d{1,2}))?$/.exec(location.hash||""); if(!m) return;
+  var ks=Object.keys(venues).filter(function(k){ return venues[k].jcd===m[1]; }).sort(); if(!ks.length) return;
+  var k=ks.filter(function(x){ return venues[x].hd===VDATE; })[0]||ks[0], r=m[2]?parseInt(m[2],10):0;
+  var nv=(r&&venues[k].races[r])?{page:"race",key:k,rno:r,sort:view.sort||"枠"}:{page:"races",key:k,rno:null,sort:view.sort||"枠"};
+  if(nv.page===view.page&&nv.key===view.key&&(nv.rno||null)===(view.rno||null)) return;
+  view=nv; try{ history.replaceState({rv:{page:nv.page,key:nv.key,rno:nv.rno||null}},""); }catch(e){}
+  render(); window.scrollTo(0,0);
+});
 </script>
 <script>
 /* 本番の出走表に埋め込まれた数字を読んでから、本番と同じ処理を動かす */
