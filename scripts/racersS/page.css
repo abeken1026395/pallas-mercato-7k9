@@ -203,3 +203,12 @@ body.kb-has{padding-bottom:calc(var(--tabbar) + var(--hit) + var(--s5) + env(saf
 .kb-wb::after,.kb-tb::after{content:"›";color:var(--c-text-3);margin-left:var(--s2)}
 .rs .dzom-btn{border-bottom:0!important;text-decoration:underline;text-underline-offset:3px;min-width:var(--hit)}
 .kb-sk2{min-width:var(--hit);justify-content:flex-end}
+
+/* ===== 12/13 場名をキルゴUで（赤は使わない・色は --c-head） ===== */
+.kg{display:block;fill:currentColor;overflow:visible;max-width:100%;height:auto}
+.vr .venue-name{display:inline-flex;align-items:flex-end;gap:var(--s1);line-height:1}
+.vr .venue-name .kg{height:1.625rem;width:auto}
+.race-head .rt{display:inline-flex;align-items:flex-end;gap:var(--s2);line-height:1}
+.race-head .rt .kg{height:2.125rem;width:auto}
+.rt-r{font:400 var(--t-2xl)/.9 var(--f-num);letter-spacing:.01em}
+.rt-r small{font-size:var(--t-lg)}

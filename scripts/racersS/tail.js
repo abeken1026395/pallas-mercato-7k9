@@ -121,3 +121,24 @@ window.addEventListener("hashchange",function(){
   view=nv; try{ history.replaceState({rv:{page:nv.page,key:nv.key,rno:nv.rno||null}},""); }catch(e){}
   render(); window.scrollTo(0,0);
 });
+
+/* --- 場名をキルゴUで描く（選手カードと同じ字形の輪郭。色はやわらかい白。12/13 けん「キルゴは使いたい」「赤はやめよう」） --- */
+var DZ_KG=null;
+function dzKgSvg(s,px){
+  if(!DZ_KG) return null; var x=0,ps="";
+  for(var i=0;i<s.length;i++){ var g=DZ_KG.g[s.charAt(i)]; if(!g) return null; ps+='<path transform="translate('+x+',0)" d="'+g[1]+'"/>'; x+=g[0]-10; }
+  return '<svg class="kg" viewBox="0 40 '+(x+10)+' 940" height="'+px+'" width="'+(px*(x+10)/940).toFixed(1)+'" aria-hidden="true" focusable="false">'+ps+'</svg>';
+}
+function dzKgApply(){
+  if(!DZ_KG) return;
+  Array.prototype.forEach.call(document.querySelectorAll("#app .vr .venue-name"),function(e){
+    if(e.__kg) return; var pin=e.querySelector(".pin-mk"), t=e.textContent.replace(/📍/g,"").trim(), svg=dzKgSvg(t,26); if(!svg) return;
+    e.__kg=1; e.innerHTML=(pin?pin.outerHTML:"")+svg+'<span class="vh">'+t+'</span>';
+  });
+  var rt=document.querySelector("#app .race-head .rt");
+  if(rt&&!rt.__kg){ var m=/^(\S+)\s+(\d+)R$/.exec(rt.textContent.trim()); if(m){ var svg=dzKgSvg(m[1],34); if(svg){ rt.__kg=1; rt.innerHTML=svg+'<span class="vh">'+m[1]+'</span><span class="rt-r"> '+m[2]+'<small>R</small></span>'; } } }
+}
+(function(){
+  var base=render; render=function(){ base(); dzKgApply(); };
+  fetch("./assets/kgVenue.json").then(function(r){ return r.ok?r.json():null; }).then(function(k){ if(k){ DZ_KG=k; dzKgApply(); } }).catch(function(){});
+})();
