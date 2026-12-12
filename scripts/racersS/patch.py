@@ -12,7 +12,7 @@ VENUE_OLD_HEAD='''      return '<div class="venue-card'+gb.cls+'" data-k="'+esc(
         +'<div class="venue-name">'+(isPin(v.jcd)?'<span class="pin-mk">📍</span>':'')+esc(v.name)+'</div>'
         +'<div class="venue-meta">'+gb.html+esc(v.setsu)+fix+'<br>'+rs.length+'R'+(span?'｜'+span:'')+chTag+'</div>'
         +'<div class="venue-day">'+esc(v.day)+'</div></div>';'''
-VENUE_NEW='''      /* DZ-1：場の行。次のレース（締切まで15分以内は細い灰の線・5分以内は太い橙の線）と、進み具合のコマ */
+VENUE_NEW='''      /* DZ-1：場の行。次のレース（締切まで15分以内は細い灰の線・5分以内は太い黄緑の線）と、進み具合のコマ */
       var nx=null, nxm=null, done=0;
       live.forEach(function(r){ var m=minsToClose(v.hd,v.races[r].deadline); if(m!==null&&m<0) done++; else if(nx===null){ nx=r; nxm=m; } });
       var tcls=(nxm!==null&&nxm>=0&&nxm<=5)?" t5":(nxm!==null&&nxm>=0&&nxm<=15)?" t15":"";
@@ -43,7 +43,7 @@ GRID_OLD_E='''  var anyDot=false;
 GRID_NEW_E='''  var anyDot=false, anyNext=false;
   var grid=rs.map(function(r){'''
 LEGEND_OLD='''    ?'<div class="legend-note">右上のドット＝荒れ指数（<span class="lv-高">高</span>/<span class="lv-中">中</span>/<span class="lv-低">低</span>）</div>\''''
-LEGEND_NEW='''    ?'<div class="legend-note">右上の字＝荒れ指数（高・中・低）。下の線：細い灰＝締切15分以内、太い橙＝5分以内</div>\''''
+LEGEND_NEW='''    ?'<div class="legend-note">右上の字＝荒れ指数（高・中・低）。上の線：細い灰＝締切15分以内、太い黄緑＝5分以内</div>\''''
 KYU_OLD='''+'<span class="klass k-'+esc(kl)+'">'+esc(kl)+'</span>\''''
 KYU_NEW='''+'<span class="kyu kyu-'+esc(kl)+'" aria-label="級別 '+esc(kl)+'">'+esc(kl)+'</span>\''''
 

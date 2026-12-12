@@ -113,3 +113,26 @@ a[href]:active,button:not(:disabled):active,summary:active{opacity:.7;transition
   .tb .lb{order:2}
   nav.tb .dz-dot{position:static;order:1;align-self:center;margin:-16px -4px 0 -9px}
 }
+
+/* ---------- 融合の型（2026-12-13）：下のタブ ---------- */
+/* 角の丸い線のアイコン。選んだタブはアイコンの後ろに黄緑の薄い札が出て、アイコンは塗り・文字は黄緑の太字 */
+.tb{background:rgba(16,21,22,.96);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.tb a::before,.tb button::before{display:none}
+.tb .ic{position:relative;display:flex;align-items:center;justify-content:center;width:56px;height:30px;border-radius:15px;transition:background var(--d-base) var(--ease-out)}
+.tb svg{stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tb svg .o{fill:none;transition:fill var(--d-base) var(--ease-out),fill-opacity var(--d-base)}
+.tb .lb{font-weight:600}
+.tb .on{color:var(--c-led)}
+.tb .on .ic{background:rgba(220,250,119,.16)}
+.tb .on svg .o{fill:currentColor;fill-opacity:.22}
+.tb .on .lb{font-weight:800}
+.tb button[aria-expanded="true"]{color:var(--c-led)}
+.tb button[aria-expanded="true"] .ic{background:rgba(220,250,119,.16)}
+.tb-in:has(button[aria-expanded="true"]) a.on{color:var(--c-text-3)}
+.tb-in:has(button[aria-expanded="true"]) a.on .ic{background:none}
+.tb-in:has(button[aria-expanded="true"]) a.on svg .o{fill:none}
+.tb a:active,.tb button:active{background:none}
+.tb a:active .ic,.tb button:active .ic{transform:scale(.94)}
+.tb .ic{transition:background var(--d-base) var(--ease-out),transform var(--d-fast) var(--ease-out)}
+@media (hover:hover) and (pointer:fine){.tb a:hover .ic,.tb button:hover .ic{background:rgba(241,244,238,.06)}.tb .on:hover .ic{background:rgba(220,250,119,.2)}}
+@media (prefers-reduced-motion:reduce){.tb .ic,.tb svg .o{transition:none}}

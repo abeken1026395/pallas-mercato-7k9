@@ -90,7 +90,7 @@ function dzAfter(){
   var rt=app.querySelector(".race-head .rt"); if(rt){ rt.setAttribute("role","heading"); rt.setAttribute("aria-level","2"); rt.tabIndex=-1; }
   if(view.page==="venues"&&app.querySelector(".venue-card")&&!app.querySelector(".dz-lg")){
     var lg=document.createElement("p"); lg.className="legend-note dz-lg";
-    lg.textContent="右の大きな数字は次のレースと締切。上の線：細い灰＝締切15分以内、太い橙＝5分以内";
+    lg.textContent="右の大きな数字は次のレースと締切。上の線：細い灰＝締切15分以内、太い黄緑＝5分以内";
     var first=app.querySelector(".venue-card"); first.parentNode.insertBefore(lg,first);
   }
   dzText(app); dzText(document.getElementById("updated"));
