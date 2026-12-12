@@ -1,0 +1,205 @@
+/* 土台 */
+.rs{background:var(--c-ink)}
+.rs .wrap{max-width:660px;margin:0 auto;padding:0 var(--gut) calc(var(--tabbar) + var(--s6))}
+.pg-h{padding:var(--s5) 0 var(--s3);border-bottom:var(--hair) solid var(--c-rule)}
+.pg-h h1{font:400 var(--t-xl)/1.2 var(--f-disp);color:var(--c-text);letter-spacing:.02em}
+.pg-h .sub{margin-top:var(--s2);font-size:var(--t-xs);line-height:1.5;color:var(--c-text-3)}
+.crumb{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--s1);margin:0;min-height:var(--hit);font-size:var(--t-sm);color:var(--c-text-2)}
+.crumb a{display:inline-flex;align-items:center;min-height:var(--hit);color:var(--c-text);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--c-rule-2)}
+.empty{color:var(--c-text-3)}
+.legend-note{font-size:var(--t-xs);color:var(--c-text-3)}
+:where(.rs) button{font-family:inherit}
+.rs :focus-visible{outline:2px solid var(--c-text);outline-offset:2px}
+
+/* 日付のタブ（選んだタブだけ橙の下線） */
+.date-tabs{gap:0;margin:var(--s3) 0 0;border-bottom:var(--hair) solid var(--c-rule)}
+.date-tab{background:none;border:0;color:var(--c-text-2);font:700 var(--t-md)/1 var(--f-body);min-height:var(--hit);box-shadow:none}
+.date-tab.on{background:none;color:var(--c-text);box-shadow:inset 0 -3px 0 var(--c-led)}
+.date-tab:active{background:var(--c-panel-2)}
+.date-head{font:400 var(--t-md)/1.4 var(--f-disp);color:var(--c-text);margin:var(--s5) 0 var(--s2)}
+
+/* 場の行（箱で囲まず、細線で区切る） */
+.venue-card.vr{all:unset;box-sizing:border-box;display:grid;grid-template-columns:1fr auto;grid-template-areas:"a nx" "s nx" "pg r";column-gap:var(--s4);row-gap:var(--s1);width:100%;padding:var(--s4) 0;border-bottom:var(--hair) solid var(--c-rule);cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent}
+.venue-card.vr:active{background:var(--c-panel)}
+.venue-card.vr:focus-visible{outline:2px solid var(--c-text);outline-offset:-2px}
+.vr-a{grid-area:a;display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--s1) var(--s2);min-width:0}
+.vr .venue-name{font:400 var(--t-xl)/1.15 var(--f-disp);color:var(--c-text);min-width:0}
+.vr .venue-day{border:0;padding:0;font-size:var(--t-sm);color:var(--c-text-2)}
+.vr .gbadge{margin:0;font-size:var(--t-xs);font-weight:700;line-height:1.6667;padding:0 var(--s1)}
+.vr .chip-fix{margin:0!important;padding:0 var(--s1);font-size:var(--t-xs);line-height:1.6667;background:none}
+.vr .chushi-tag{margin:0;font-size:var(--t-xs)}
+.vr-s{grid-area:s;font-size:var(--t-sm);line-height:1.45;color:var(--c-text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.vr-nx{grid-area:nx;align-self:center;text-align:right;display:flex;flex-direction:column;align-items:flex-end;line-height:1}
+.vr-nx b{font:400 var(--t-3xl)/.9 var(--f-num);color:var(--c-text);letter-spacing:.01em}
+.vr-nx b small{font-size:var(--t-lg);margin-left:1px}
+.vr-nx b.fin{font:700 var(--t-sm)/1.4 var(--f-body);color:var(--c-text-3)}
+.vr-nx span{margin-top:var(--s1);font:400 var(--t-lg)/1 var(--f-num);color:var(--c-text-2);letter-spacing:.03em}
+.vr-pg{grid-area:pg;display:flex;gap:2px;align-items:center;margin-top:var(--s1)}
+.vr-pg i{flex:1;height:4px;background:var(--c-track)}
+.vr-pg i.d{background:var(--c-text-2);height:2px}
+.vr-pg i.n{background:var(--c-text);height:6px}
+.vr-pg i.c{background:none;box-shadow:inset 0 0 0 1px var(--c-track)}
+.vr-r{grid-area:r;align-self:center;font-size:var(--t-xs);color:var(--c-text-3);white-space:nowrap}
+.vr.t15{box-shadow:inset 0 2px 0 var(--c-text-3)}
+.vr.t5{box-shadow:inset 0 4px 0 var(--c-led)}
+.vr.g-sg,.vr.g-g1,.vr.g-g2,.vr.g-lady{padding-left:0;border-color:var(--c-rule)}
+.gb-sg{background:var(--g-sg);color:var(--on-dark)}
+.gb-g1{background:var(--c-text);color:var(--on-light)}
+.gb-g2{background:none;color:var(--c-text);box-shadow:inset 0 0 0 1px var(--c-text)}
+.gb-lady{background:var(--g-lady);color:var(--g-lady-tx)}
+.gb-plain{border:0;box-shadow:inset 0 0 0 1px var(--c-rule-2);color:var(--c-text-2)}
+
+/* レースの格子 */
+.rgrid{grid-template-columns:repeat(auto-fill,minmax(5.5rem,1fr));gap:2px;margin-top:var(--s3)}
+.rbtn{all:unset;box-sizing:border-box;position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;min-height:76px;padding:var(--s2) var(--s2) var(--s3);background:var(--c-panel);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rbtn:active{background:var(--c-panel-2)}
+.rbtn:focus-visible{outline:2px solid var(--c-text);outline-offset:-2px}
+.rbtn .rno{font:400 var(--t-2xl)/1 var(--f-num);color:var(--c-text);letter-spacing:.01em}
+.rbtn .rno small{font-size:var(--t-md);margin-left:1px}
+.rbtn .dl{margin-top:var(--s1);font:400 var(--t-md)/1 var(--f-num);color:var(--c-text-2);letter-spacing:.04em}
+.rbtn.closed{background:none;box-shadow:inset 0 0 0 1px var(--c-rule)}
+.rbtn.closed .rno{color:var(--c-text-3)}
+.rbtn.closed .dl{font:400 var(--t-xs)/1.4 var(--f-body);color:var(--c-text-3)}
+.rbtn.chushi .dl{font:700 var(--t-xs)/1.4 var(--f-body);color:var(--c-warn)}
+.rbtn.nx{box-shadow:inset 0 2px 0 var(--c-text)}
+.rbtn.t15{box-shadow:inset 0 2px 0 var(--c-text-3)}
+.rbtn.t5{box-shadow:inset 0 4px 0 var(--c-led)}
+.rbtn .dot{top:var(--s2);right:var(--s2);width:auto;height:auto;padding:0 var(--s1);background:none;box-shadow:inset 0 0 0 1px var(--c-rule-2);font:700 var(--t-xs)/1.5 var(--f-body);color:var(--c-text-2)}
+.rbtn .dot-高{color:var(--c-text);box-shadow:inset 0 0 0 1px var(--c-text)}
+.rbtn .rbtn-om{top:auto;bottom:var(--s2);left:auto;right:var(--s2)}
+.rbtn .rbtn-down{white-space:nowrap;margin-top:var(--s2);font-size:var(--t-xs);color:var(--c-text-2);line-height:1.3}
+.rbtn .rbtn-down b{color:var(--c-text)}
+
+/* レースの頭（盤面の帯） */
+.race-head{background:var(--c-board);border:0;margin:var(--s2) calc(-1 * var(--gut)) 0;padding:var(--s3) var(--gut) var(--s4)}
+.rh-pg{gap:2px}
+.rh-pb{background:none;border:0;box-shadow:inset 0 0 0 1px var(--c-rule-2);font-size:var(--t-sm)}
+.race-head .rt{font:400 var(--t-2xl)/1.1 var(--f-disp);color:var(--c-text)}
+.race-head .kikaku{font-size:var(--t-sm);color:var(--c-text-2)}
+.race-head .dl{margin-top:var(--s2);font-size:var(--t-sm);color:var(--c-text-2)}
+.cd{padding:0;border:0!important;background:none!important;font:400 var(--t-xl)/1 var(--f-num);letter-spacing:.02em}
+.cd-open{color:var(--c-text)}
+.cd-soon{color:var(--c-led)}
+.cd-closed{color:var(--c-text-3)}
+.cd-chushi{color:var(--c-warn)}
+.race-links{gap:2px;margin-top:var(--s3)}
+.offlink,.watchbtn{justify-content:center;min-height:var(--hit);padding:0 var(--s3);background:none!important;border:0!important;box-shadow:inset 0 0 0 1px var(--c-rule-2);color:var(--c-text)!important;font-weight:700}
+.offlink-pend{color:var(--c-text-2)!important}
+.offlink-result{box-shadow:inset 0 0 0 2px var(--c-text)}
+.watchbtn.on{box-shadow:inset 0 0 0 2px var(--c-text)}
+
+/* 札・パネル（箱を外し、左の細線で） */
+.chips{gap:var(--s1) var(--s2);margin-top:var(--s3)}
+.chip{background:none;border:0;box-shadow:inset 0 0 0 1px var(--c-rule-2);color:var(--c-text-2);font-size:var(--t-sm)}
+.chip b{color:var(--c-text)}
+.chip-arare-高{background:none;box-shadow:inset 0 0 0 2px var(--c-text);color:var(--c-text)}
+.chip-arare-中{color:var(--c-text-2)}
+.chip-arare-低{color:var(--c-text-2)}
+.chip-link{background:none;color:var(--c-text);text-decoration:underline;text-underline-offset:3px}
+.panel{background:none!important;border:0!important;border-left:2px solid var(--c-rule-2)!important;padding:var(--s1) 0 var(--s1) var(--s3);margin-top:var(--s3)}
+.panel-arare{border-left-color:var(--c-text)!important}
+.mido,.ns,.my{background:none;border:0;border-top:var(--hair) solid var(--c-rule);border-bottom:var(--hair) solid var(--c-rule)}
+.mido > summary{padding:0}
+.mido > .mido-body{padding:0 0 var(--s3)}
+
+/* 並べ替え・期間（選んだものは白い枠） */
+.sortbar,.ptab{gap:2px}
+.sortbtn,.ptab-b{background:none;border:0;box-shadow:inset 0 0 0 1px var(--c-rule-2);color:var(--c-text-2)}
+.sortbtn.on,.ptab-b.on{background:none;color:var(--c-text);box-shadow:inset 0 0 0 2px var(--c-text);font-weight:700}
+
+/* 艇の札 */
+.boat{background:none;border:0;border-top:var(--hair) solid var(--c-rule);margin-top:0;padding:var(--s3) 0}
+.boat .lane-bar{width:4px}
+.boat-body{padding:0 0 0 var(--s3)}
+.boat .kyu{font-size:var(--t-sm);padding:0 var(--s2);margin-left:0}
+.tj-box{background:var(--c-panel)}
+.rbar{background:var(--c-board);border-bottom:var(--hair) solid var(--c-rule)}
+
+/* 買い目の記録の下の帯（主ボタンは橙） */
+.kb-bar{background:var(--c-board);border-top:var(--hair) solid var(--c-rule)}
+.kb-bari button,.kb-bari a{background:none;border:0;box-shadow:inset 0 0 0 1px var(--c-rule-2)}
+.kb-bari .kb-bs{background:var(--c-led);color:var(--on-light);box-shadow:none}
+
+/* 入れ物の箱を外す */
+.e30d,.ksk,.fortune,.oshi,.kb-out,.kb-lock,.my-row.oshi-row{background:none!important;border:0!important;border-top:var(--hair) solid var(--c-rule)!important;border-bottom:var(--hair) solid var(--c-rule)!important}
+.ksk{border-left:0!important;padding-left:0}
+.fortune,.oshi,.my{margin:var(--s3) 0 0}
+.fortune-bar{padding:0;min-height:var(--hit)}
+.fortune-tag,.tag,.venue-day{border:0;box-shadow:inset 0 0 0 1px var(--c-rule-2)}
+/* 通知のボタン（tsuchi.js）を2列に */
+.rs .dzt-row{grid-template-columns:1fr 1fr;gap:2px}
+.rs .dzt-b{min-height:var(--hit);border:0;box-shadow:inset 0 0 0 1px var(--c-rule-2);color:var(--c-text);font-size:var(--t-sm)}
+.rs .dzt-m{color:var(--c-text-2);font-size:var(--t-xs)}
+.crumb a{min-width:var(--hit);justify-content:center;padding:0 var(--s1);margin:0 calc(-1 * var(--s1))}
+.ptab-b{min-width:var(--hit)}
+.shu td.shu-empty{color:var(--c-text-3)}
+.nums .h a{position:relative;display:inline-block}.nums .h a::after{content:"";position:absolute;left:-4px;right:-4px;top:-13px;bottom:-13px}
+
+/* ===== 検査1（71点）の直し ===== */
+/* 1 レースの帯が出たら上の帯を隠す（重ならないように） */
+header.bar{transition:transform var(--d-base) var(--ease-out)}
+body:has(#rbar:not([hidden])) header.bar{transform:translateY(-100%)}
+@media (prefers-reduced-motion:reduce){header.bar{transition:none}}
+/* 2・5・15 保存の帯：1段44px・タブの真上・選ぶ前は控えめ。低い画面では選ぶまで出さない */
+.kb-bar{bottom:calc(var(--tabbar) + env(safe-area-inset-bottom))}
+.kb-bari{gap:2px;padding:0}
+.kb-bari button,.kb-bari a{min-height:var(--hit);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kb-barp{padding:var(--s1) var(--gut) 0;font-size:var(--t-xs)}
+.kb-bar.kb-empty .kb-bari .kb-bs{background:none;color:var(--c-text);box-shadow:inset 0 0 0 1px var(--c-rule-2)}
+body.kb-has{padding-bottom:calc(var(--tabbar) + var(--hit) + var(--s5) + env(safe-area-inset-bottom))!important}
+@media (max-height:500px){.kb-bar.kb-empty{display:none!important}}
+/* 4 箱を外す：リンクは区切り線の文字の行、札は「項目 値」の文 */
+.race-links{grid-template-columns:1fr 1fr;column-gap:var(--s4);row-gap:0;margin-top:var(--s3);border-top:var(--hair) solid var(--c-rule)}
+.race-links .offlink,.race-links .watchbtn{justify-content:flex-start;text-align:left;padding:0;box-shadow:none;border-bottom:var(--hair) solid var(--c-rule)!important;font-weight:700}
+.race-links .offlink-result,.race-links .watchbtn.on{box-shadow:none;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+.rs .dzt-row{column-gap:var(--s4);row-gap:0}
+.rs .dzt-b{box-shadow:none;border-bottom:var(--hair) solid var(--c-rule);text-align:left;justify-content:flex-start;padding:0}
+.chips{gap:var(--s1) var(--s4)}
+.chips .chip{box-shadow:none;padding:0;min-height:0}
+.chips .chip-arare-高{box-shadow:none;font-weight:700}
+.chips .chip-link{min-height:var(--hit)}
+.ns-badge{border:0;padding:0;background:none}
+.kinmotor{background:none;border:0;padding:0}
+.badge-detail{text-decoration:underline;text-underline-offset:3px;padding:0}
+.rnav{gap:0;border-top:var(--hair) solid var(--c-rule);border-bottom:var(--hair) solid var(--c-rule)}
+.rnav-b{background:none;border:0;box-shadow:none}
+.rnav-b + .rnav-b{border-left:var(--hair) solid var(--c-rule)}
+.rnav-off{visibility:hidden}
+/* 6 選んでいる物は、どこでも「橙の下線＋太字」 */
+.sortbar,.ptab{gap:0 var(--s4);border-bottom:var(--hair) solid var(--c-rule)}
+.sortbtn,.ptab-b{display:inline-flex;align-items:center;justify-content:center;padding:0 var(--s1);box-shadow:none}
+.sortbtn.on,.ptab-b.on,.kb-t[aria-pressed="true"],.kb-u[aria-pressed="true"],.kb-wb[aria-pressed="true"],.yomibtn.on,.zbtn.on{background:none!important;color:var(--c-text)!important;border-color:var(--c-rule-2)!important;box-shadow:inset 0 -2px 0 var(--c-led)!important;font-weight:700}
+/* 7 角丸なし */
+.rs .dzom-btn{border-radius:0!important}
+.kmr-seg + .kmr-seg{box-shadow:inset 1px 0 0 var(--c-ink)}
+/* 13・17・18 */
+.cmp6 .ns-nm{display:inline-block;max-width:4.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle}
+.cmp6 .kyu{margin-left:0}
+.crumb:empty{display:none}
+.card-legend .nw{white-space:nowrap;margin-right:var(--s2)}
+.boat .lane-bar[style*="#000000"]{box-shadow:inset 0 0 0 1px var(--c-text-3)}
+.vr .venue-day{box-shadow:none}
+.rh-pg{gap:0;border-bottom:var(--hair) solid var(--c-rule)}
+.rh-pb{box-shadow:none}
+.rh-pb + .rh-pb{border-left:var(--hair) solid var(--c-rule)}
+.cmp6 .ns-body{overflow-x:auto;overscroll-behavior-x:contain}
+.cmp6 table{width:100%}
+.cmp6 td{white-space:nowrap}
+.cmp6 th{line-height:1.25;vertical-align:bottom}
+.cmp6 .ns-nm{max-width:3.6em}
+
+/* ===== 検査2（92点）の直し ===== */
+.rh-pb[hidden] + .rh-pb,.rnav-off + .rnav-b{border-left:0}
+.rnav-b + .rnav-off{border-left:0}
+.kb-bari button,.kb-bari a{font-size:min(var(--t-sm),4vw);padding:0 var(--s1)}
+/* 買い目の記録：種類と金額は下線のタブ、艇番は線を共有する格子、下のボタンは文字の行 */
+.kb-t,.kb-u{background:none;border:0;box-shadow:none;color:var(--c-text-2)}
+.kb-row{gap:0;margin:0;border-top:var(--hair) solid var(--c-rule)}
+.kb-row:last-of-type{border-bottom:var(--hair) solid var(--c-rule)}
+.kb-b{background:none;border:0;box-shadow:inset 1px 0 0 var(--c-rule);color:var(--c-text)}
+.kb-b[aria-pressed="true"]{border:0;box-shadow:inset 0 0 0 2px var(--c-text)}
+.kb-wb,.kb-tb,.kb-rec,.kb-sk2,.kb-bx,.rs .dzom-btn{background:none!important;border:0!important;box-shadow:none!important;border-bottom:var(--hair) solid var(--c-rule)!important;justify-content:space-between;text-align:left;padding-left:0;padding-right:0}
+.kb-wb[aria-pressed="true"]{color:var(--c-text)!important;box-shadow:inset 0 -2px 0 var(--c-led)!important}
+.kb-wb::after,.kb-tb::after{content:"›";color:var(--c-text-3);margin-left:var(--s2)}
+.rs .dzom-btn{border-bottom:0!important;text-decoration:underline;text-underline-offset:3px;min-width:var(--hit)}
+.kb-sk2{min-width:var(--hit);justify-content:flex-end}
