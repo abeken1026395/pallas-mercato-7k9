@@ -1,0 +1,460 @@
+<!-- データ攻め by 阿部 https://abeken1026395.github.io/pallas-mercato-7k9/ -->
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<base href="../">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<script src="./assets/guard.js"></script>
+<title>【実験場】型見本 DZ-2｜データ攻め</title>
+<meta name="theme-color" content="#101516">
+<link rel="icon" href="./favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&display=swap" media="print" onload="this.media='all'">
+<!-- 型見本 DZ-2（2026-12-13 けん「この見た目を手本にする」「UIの動きとかも参考にしてまず型を決めたい」）。
+     手本：唐津モーター4号機の試作（pg-2764682ed12f.pages.dev/4444.html）の色・形・動き。
+     ここで決めた値を、あとで共通ファイル（assets/）に移して全ページに使う。数字はすべて見本。 -->
+<style>
+:root{
+  color-scheme:dark;
+  /* 色 */
+  --bg:#101516;      /* 地 */
+  --panel:#192021;   /* 札 */
+  --panel-on:#242e1a;/* 選んだ札・一番の札（黄緑を薄く混ぜた地） */
+  --well:#21292a;    /* 押せる札の地 */
+  --line:#333c3d;    /* 線 */
+  --line-2:#4a5556;  /* 入力欄・副ボタンの線 */
+  --ink:#f1f4ee;     /* 文字 */
+  --muted:#aab7b3;   /* 添え */
+  --accent:#dcfa77;  /* 合図：締切5分以内・選んでいるもの・主ボタン・一番 */
+  --on-accent:#171e0b;
+  --teal:#74c4ba;    /* 補助：2着・3着・3連対率 */
+  --track:#334041;   /* 棒のまだの所 */
+  --wk1:#f4f4f4;--wk2:#111111;--wk3:#d82a33;--wk4:#2b6fdc;--wk5:#f2d02e;--wk6:#22843d;
+  /* 書体 */
+  --f-body:"Noto Sans JP",system-ui,"Hiragino Sans","Yu Gothic",sans-serif;
+  --f-num:ui-monospace,"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace;
+  /* 形 */
+  --r-card:8px; --r-btn:5px; --r-chip:4px; --r-sheet:18px;
+  --pad:clamp(18px,5vw,48px); --hit:44px;
+  /* 動き */
+  --ease-out:cubic-bezier(.2,.8,.2,1); --ease-sheet:cubic-bezier(.2,.75,.3,1); --ease-draw:cubic-bezier(.4,0,.2,1);
+  --d-press:120ms; --d-ui:200ms; --d-sheet:240ms; --d-ind:280ms; --d-reveal:380ms; --d-bar:600ms; --d-draw:900ms;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.65 var(--f-body);-webkit-text-size-adjust:100%}
+h1,h2,h3,p,figure,dl,dd{margin:0}
+a{color:inherit}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.wrap{width:min(100% - 2*var(--pad),760px);margin-inline:auto}
+.num{font-family:var(--f-num);font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* 読み進めの進み具合 */
+#progress{position:fixed;z-index:30;top:0;left:0;width:100%;height:3px;background:var(--accent);transform:scaleX(0);transform-origin:left center}
+
+/* 上の帯 */
+.top{border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;min-height:56px;gap:12px}
+.brand{font-weight:900;letter-spacing:.06em;text-decoration:none}
+.brand::before{content:"";display:inline-block;width:14px;height:10px;margin-right:10px;background:var(--accent);clip-path:polygon(30% 0,100% 0,70% 100%,0 100%)}
+.top .when{color:var(--muted);font-size:12px}
+
+/* 頭 */
+.hero{padding:28px 0 20px}
+.kicker{color:var(--accent);font-weight:700;font-size:13px;letter-spacing:.08em}
+.hero h1{font-size:clamp(36px,9vw,64px);line-height:1;letter-spacing:-.06em;font-weight:900;margin:10px 0 14px}
+.hero p{color:var(--muted);line-height:1.85;max-width:34em}
+.hero p strong{color:var(--ink)}
+
+/* 見出し */
+.section{padding:40px 0;border-bottom:1px solid var(--line)}
+h2{font-size:clamp(24px,6vw,36px);letter-spacing:-.05em;line-height:1.15;font-weight:900;margin-bottom:6px}
+.lede{color:var(--muted);font-size:14px;margin-bottom:18px}
+h3{font-size:17px;letter-spacing:-.025em;font-weight:900;margin-bottom:4px}
+
+/* 節のナビ（張り付き・下線がすべる） */
+nav.sec{position:sticky;top:0;z-index:20;border-block:1px solid var(--line);background:rgba(16,21,22,.95);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+nav.sec .wrap{position:relative;display:flex;gap:clamp(16px,4vw,36px);overflow-x:auto;scrollbar-width:none}
+nav.sec .wrap::-webkit-scrollbar{display:none}
+nav.sec a{flex:0 0 auto;display:flex;align-items:center;min-height:var(--hit);color:var(--muted);text-decoration:none;font-weight:700;font-size:13px;white-space:nowrap}
+nav.sec a[aria-current]{color:var(--accent)}
+.nav-ind{position:absolute;left:0;bottom:0;height:2px;width:0;background:var(--accent);transition:transform var(--d-ind) var(--ease-out),width var(--d-ind) var(--ease-out);pointer-events:none}
+section{scroll-margin-top:52px}
+
+/* 色見本 */
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.sw div{border:1px solid var(--line);border-radius:var(--r-card);overflow:hidden;background:var(--panel)}
+.sw i{display:block;height:44px}
+.sw span{display:block;padding:8px 10px;font-size:12px;line-height:1.5}
+.sw b{display:block;font-size:13px}
+
+/* 文字の段 */
+.type div{display:flex;align-items:baseline;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.type small{flex:0 0 5.5em;color:var(--muted);font-size:12px}
+
+/* 札（カード） */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-card);padding:clamp(14px,3vw,22px)}
+.panel p{color:var(--muted);font-size:13px}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+
+/* 指標の帯（4つの数字） */
+.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;border:1px solid var(--line);border-radius:var(--r-card);overflow:hidden;background:var(--line)}
+@media (min-width:640px){.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.metric{background:var(--panel);padding:14px}
+.metric.top1{background:var(--panel-on)}
+.metric span,.metric small{display:block}
+.metric span{font-size:12px;color:var(--muted)}
+.metric .value{font:800 clamp(28px,8vw,44px)/1.08 var(--f-num);letter-spacing:-.06em;margin:6px 0 4px;white-space:nowrap}
+.metric .value em{font-style:normal;font-size:.45em;margin-left:.12em;letter-spacing:0}
+.metric small{font-size:12px;color:var(--muted)}
+
+/* ボタン */
+.btns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:var(--hit);padding:0 16px;border-radius:var(--r-btn);font-weight:700;text-decoration:none;border:1px solid transparent;transition:transform var(--d-press),background var(--d-ui),border-color var(--d-ui)}
+.btn:active{transform:scale(.97)}
+.btn-main{background:var(--accent);color:var(--on-accent)}
+.btn-sub{background:transparent;border-color:var(--line-2);color:var(--ink);font-size:14px}
+.btn-text{background:none;padding:0 4px;color:var(--ink);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--line-2)}
+@media (hover:hover) and (pointer:fine){.btn-main:hover{background:#efffb9}.btn-sub:hover{border-color:var(--accent)}}
+
+/* タブ（ページ内の切り替え）：下線がすべる */
+.tabs{position:relative;display:flex;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;min-height:var(--hit);background:none;border:0;color:var(--muted);font-weight:700}
+.tabs button[aria-selected="true"]{color:var(--ink)}
+.tabs .ind{position:absolute;bottom:-1px;left:0;height:2px;background:var(--accent);transition:transform var(--d-ind) var(--ease-out),width var(--d-ind) var(--ease-out)}
+
+/* 札（小さな印） */
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;min-height:24px;padding:0 8px;border-radius:var(--r-chip);border:1px solid var(--line-2);font-size:12px;font-weight:700;color:var(--muted)}
+.chip.on{border-color:var(--accent);color:var(--accent)}
+.kyu{display:inline-flex;align-items:center;justify-content:center;min-width:2.2em;height:20px;padding:0 4px;border-radius:var(--r-chip);border:1px solid var(--line-2);font:700 11px/1 var(--f-num);color:var(--muted)}
+.kyu.A1{border-color:var(--ink);color:var(--ink)}
+.wk{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:var(--r-chip);font:800 13px/1 var(--f-num)}
+.wk1{background:var(--wk1);color:#111}.wk2{background:var(--wk2);color:#fff;box-shadow:inset 0 0 0 1px #6b7677}.wk3{background:var(--wk3);color:#fff}.wk4{background:var(--wk4);color:#fff}.wk5{background:var(--wk5);color:#111}.wk6{background:var(--wk6);color:#fff}
+
+/* 場の札（一覧） */
+.venues{display:grid;gap:8px}
+.vcard{position:relative;display:grid;grid-template-columns:1fr auto;gap:2px 14px;width:100%;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-card);text-align:left;color:var(--ink);transition:border-color var(--d-ui),transform var(--d-press)}
+.vcard:active{transform:scale(.985)}
+@media (hover:hover) and (pointer:fine){.vcard:hover{border-color:var(--accent)}}
+.vcard .nm{font-size:22px;font-weight:900;letter-spacing:-.05em}
+.vcard .day{font-size:12px;color:var(--muted);margin-left:6px;font-weight:500;letter-spacing:0}
+.vcard .ss{grid-column:1;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vcard .nx{grid-column:2;grid-row:1/3;align-self:center;text-align:right;line-height:1.05}
+.vcard .nx b{display:block;font:800 30px/1 var(--f-num);letter-spacing:-.06em}
+.vcard .nx b small{font-size:.5em;letter-spacing:0}
+.vcard .nx span{font:600 14px/1 var(--f-num);color:var(--muted)}
+.vcard .pg{grid-column:1/3;display:flex;gap:2px;margin-top:10px}
+.vcard .pg i{flex:1;height:4px;border-radius:2px;background:var(--track)}
+.vcard .pg i.d{background:var(--muted);opacity:.7}
+.vcard .pg i.n{background:var(--ink)}
+.vcard.t15::before,.vcard.t5::before{content:"";position:absolute;left:14px;right:14px;top:-1px;height:2px;border-radius:0 0 2px 2px;background:var(--muted)}
+.vcard.t5::before{height:4px;background:var(--accent)}
+.vcard.t5{border-color:rgba(220,250,119,.45)}
+
+/* レースの札（格子） */
+.races{display:grid;grid-template-columns:repeat(auto-fill,minmax(5.2rem,1fr));gap:6px}
+.rb{position:relative;min-height:64px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding:6px 10px;background:var(--well);border:1px solid var(--line);border-radius:var(--r-btn);color:var(--muted);font:12px var(--f-num);transition:border-color var(--d-ui),transform var(--d-press)}
+.rb:active{transform:scale(.97)}
+.rb strong{font-size:22px;line-height:1.05;color:var(--ink);font-weight:800;letter-spacing:-.04em}
+.rb strong small{font-size:.55em}
+.rb.done{background:transparent;color:var(--muted)}
+.rb.done strong{color:var(--muted)}
+.rb.p1{background:var(--panel-on)}
+.rb.p1 strong{color:var(--accent)}
+.rb[aria-pressed="true"]{border-color:var(--accent)}
+.rb.t5{border-color:var(--accent)}
+.rb.t5::after{content:"";position:absolute;left:8px;right:8px;top:-1px;height:3px;border-radius:0 0 2px 2px;background:var(--accent)}
+
+/* 行（艇・項目）と棒 */
+.lane{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.lane .who{min-width:0}
+.lane .who b{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lane small{color:var(--muted);font-size:12px;white-space:nowrap;text-align:right}
+.track{display:block;height:5px;border-radius:8px;margin-top:5px;background:var(--track);overflow:hidden}
+.track i{display:block;height:100%;border-radius:8px;background:var(--teal);transform-origin:left center}
+.track.wins i{background:var(--accent)}
+.key{font-size:12px;color:var(--muted);margin-top:8px}
+.key i{display:inline-block;width:10px;height:4px;border-radius:2px;vertical-align:middle;margin:0 4px 0 10px}
+
+/* 項目と値 */
+dl.kv div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:7px 0;border-top:1px solid var(--line)}
+dl.kv dt{color:var(--muted);font-size:12px;flex:0 0 auto;white-space:nowrap}
+dl.kv dd{font:700 15px/1.3 var(--f-num)}
+
+/* グラフ */
+.plot{height:180px;margin-top:12px}
+.plot svg{display:block;width:100%;height:100%;overflow:visible}
+
+/* 下から開くシート */
+dialog.sheet{position:fixed;inset:auto 0 0;margin:0 auto;width:100%;max-width:660px;max-height:85dvh;padding:0;border:0;border-radius:var(--r-sheet) var(--r-sheet) 0 0;background:var(--panel);color:var(--ink);overflow:auto;overscroll-behavior:contain}
+dialog.sheet[open]{animation:sheet-in var(--d-sheet) var(--ease-sheet) both}
+dialog.sheet::backdrop{background:rgba(8,11,11,.82)}
+html:has(dialog.sheet[open]){overflow:hidden}
+.sheet-in{padding:14px var(--pad) calc(18px + env(safe-area-inset-bottom))}
+.grab{width:40px;height:4px;border-radius:2px;background:var(--line-2);margin:0 auto 12px}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+@keyframes sheet-in{from{transform:translateY(100%)}to{transform:none}}
+
+/* 知らせ */
+#toast{position:fixed;z-index:40;bottom:calc(76px + env(safe-area-inset-bottom));left:50%;transform:translate(-50%,12px);opacity:0;pointer-events:none;color:var(--on-accent);background:var(--accent);padding:10px 16px;border-radius:6px;font-weight:700;transition:opacity var(--d-ui),transform var(--d-ui) var(--ease-out);white-space:nowrap}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* 下のタブ（各ページ共通） */
+.tb{position:fixed;z-index:25;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);background:rgba(16,21,22,.96);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tb a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;color:var(--muted);text-decoration:none;font-size:11px;font-weight:700}
+.tb a svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.75}
+.tb a[aria-current]{color:var(--accent)}
+.tb a[aria-current]::before{content:"";position:absolute;top:-1px;left:28%;right:28%;height:2px;border-radius:0 0 2px 2px;background:var(--accent)}
+.tb a:active{transform:scale(.95)}
+main{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+
+/* 動きの決まり：出てくる（下から12px・フェード・60msずつ）、グラフは左から描く、棒は伸びる */
+html.rv-on .rv{opacity:0;transform:translateY(12px);transition:opacity var(--d-reveal) var(--ease-out),transform var(--d-reveal) var(--ease-out);transition-delay:calc(var(--i,0)*60ms)}
+html.rv-on .rv.in{opacity:1;transform:none}
+html.rv-on .plot.rv{clip-path:inset(0 100% 0 0);opacity:1;transform:none}
+html.rv-on .plot.rv.in{clip-path:inset(0);transition:clip-path var(--d-draw) var(--ease-draw) .15s}
+html.rv-on .bars.rv .track i{transform:scaleX(0);transition:transform var(--d-bar) var(--ease-out) .2s}
+html.rv-on .bars.rv.in .track i{transform:none}
+html.rv-on .bars.rv{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}html.rv-on .rv{opacity:1!important;transform:none!important;clip-path:none!important}html.rv-on .bars.rv .track i{transform:none!important}}
+
+.motion dl.kv dd{font-family:var(--f-body);font-weight:500;font-size:13px;text-align:right}
+.note{font-size:12px;color:var(--muted);margin-top:10px}
+</style>
+</head>
+<body>
+<div id="progress" aria-hidden="true"></div>
+<header class="top"><div class="wrap"><a class="brand" href="./">データ攻め</a><span class="when num">型見本 DZ-2</span></div></header>
+
+<main id="main">
+<div class="wrap hero">
+  <p class="kicker">データ攻めの型</p>
+  <h1>型見本 DZ-2</h1>
+  <p>唐津モーター4号機の試作の<strong>色・形・動き</strong>を、データ攻めの全ページで使う決まりに起こしたものです。ここで決めた値を共通のファイルに移し、トップ・出走表・見どころ・結果・モーターのページをこの型で組み直します。<strong>数字はすべて見本</strong>です。</p>
+  <div class="btns" style="margin-top:16px"><a class="btn btn-main" href="#parts">部品を見る <span aria-hidden="true">↓</span></a><button type="button" class="btn btn-sub" id="copyBtn">決まりの値をコピー</button></div>
+</div>
+
+<nav class="sec" aria-label="この見本の節"><div class="wrap">
+  <a href="#color">色</a><a href="#type">文字</a><a href="#parts">部品</a><a href="#lists">一覧</a><a href="#data">数字と棒</a><a href="#motion">動き</a>
+</div></nav>
+
+<section class="section" id="color"><div class="wrap">
+  <h2>色</h2>
+  <p class="lede">地は緑がかった黒。合図は黄緑だけ、補助は青緑。赤は枠番の3号艇だけに使う。</p>
+  <div class="sw">
+    <div><i style="background:#101516"></i><span><b>地</b>#101516</span></div>
+    <div><i style="background:#192021"></i><span><b>札</b>#192021</span></div>
+    <div><i style="background:#242e1a"></i><span><b>選んだ札・一番</b>#242e1a</span></div>
+    <div><i style="background:#333c3d"></i><span><b>線</b>#333c3d</span></div>
+    <div><i style="background:#f1f4ee"></i><span><b>文字</b>#f1f4ee（地と16:1）</span></div>
+    <div><i style="background:#aab7b3"></i><span><b>添え</b>#aab7b3（地と9:1）</span></div>
+    <div><i style="background:#dcfa77"></i><span><b>合図</b>#dcfa77　締切5分以内・選択中・主ボタン・一番</span></div>
+    <div><i style="background:#74c4ba"></i><span><b>補助</b>#74c4ba　2着・3着・3連対率</span></div>
+  </div>
+  <p class="note">枠番の6色は今のまま固定。色だけで意味を伝えず、数字・文字・線の太さを添える（色の見分けにくい人のため）。</p>
+</div></section>
+
+<section class="section" id="type"><div class="wrap">
+  <h2>文字</h2>
+  <p class="lede">見出しは太く字間を詰めた和文、数字は等幅で桁をそろえる。場名はキルゴU（12/13 けん裁定）。</p>
+  <div class="type">
+    <div><small>頭の見出し</small><span style="font-size:40px;font-weight:900;letter-spacing:-.06em;line-height:1">唐津 4号機</span></div>
+    <div><small>節の見出し</small><span style="font-size:28px;font-weight:900;letter-spacing:-.05em">2連対率の推移</span></div>
+    <div><small>札の見出し</small><span style="font-size:17px;font-weight:900;letter-spacing:-.025em">乗り手6人</span></div>
+    <div><small>本文</small><span>新替から49走で37回が3着以内。</span></div>
+    <div><small>添え</small><span class="muted" style="font-size:13px">集計は12月5日まで（見本）</span></div>
+    <div><small>数字</small><span class="num" style="font-size:32px;font-weight:800;letter-spacing:-.06em">52.2<span style="font-size:.45em">%</span></span><span class="num muted">10:45　29,520円</span></div>
+  </div>
+</div></section>
+
+<section class="section" id="parts"><div class="wrap">
+  <h2>部品</h2>
+  <p class="lede">札は角を少し丸めたカード。押せる所は44px以上。押すと少し縮んで応える。</p>
+  <div class="pair">
+    <div class="panel rv">
+      <h3>ボタン</h3>
+      <p>主ボタンは黄緑で1画面に1つまで。ほかは線のボタンか文字のボタン。</p>
+      <div class="btns" style="margin-top:12px"><button type="button" class="btn btn-main">出走表を開く</button><button type="button" class="btn btn-sub">締切順</button><button type="button" class="btn btn-text">場の朝刊へ</button></div>
+    </div>
+    <div class="panel rv">
+      <h3>タブ</h3>
+      <p>選んだタブの下を黄緑の線がすべって移る。矢印キーでも動く。</p>
+      <div class="tabs" role="tablist" aria-label="見本のタブ" id="demoTabs" style="margin-top:8px">
+        <button type="button" role="tab" aria-selected="true">荒れ</button><button type="button" role="tab" aria-selected="false" tabindex="-1">堅め</button><button type="button" role="tab" aria-selected="false" tabindex="-1">場別</button>
+        <span class="ind" aria-hidden="true"></span>
+      </div>
+    </div>
+    <div class="panel rv">
+      <h3>印</h3>
+      <p>格・状態は文字の印。選んでいる印だけ黄緑。</p>
+      <div class="chips" style="margin-top:10px"><span class="chip on">推しのみ</span><span class="chip">5日目</span><span class="chip">一般戦</span><span class="chip">①着外3</span></div>
+      <div class="chips" style="margin-top:10px;align-items:center"><span class="wk wk1">1</span><span class="wk wk2">2</span><span class="wk wk3">3</span><span class="wk wk4">4</span><span class="wk wk5">5</span><span class="wk wk6">6</span><span class="kyu A1">A1</span><span class="kyu">A2</span><span class="kyu">B1</span><span class="kyu">B2</span></div>
+    </div>
+    <div class="panel rv">
+      <h3>下から開くシート・知らせ</h3>
+      <p>詳しい中身は下から開く。開いている間は裏を触れない。Escか「閉じる」で戻る。</p>
+      <div class="btns" style="margin-top:12px"><button type="button" class="btn btn-sub" id="openSheet">シートを開く</button><button type="button" class="btn btn-sub" id="toastBtn">知らせを出す</button></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="section" id="lists"><div class="wrap">
+  <h2>一覧</h2>
+  <p class="lede">場の札とレースの札。締切が近いものは上の線で知らせる（15分以内は細い灰、5分以内は太い黄緑）。</p>
+  <div class="venues">
+    <button type="button" class="vcard t5 rv"><span><span class="nm">唐津</span><span class="day">4日目</span></span><span class="ss">見本の節名・一般戦</span><span class="nx"><b class="num">5<small>R</small></b><span>12:04</span></span><span class="pg" aria-hidden="true"><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="n"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="vh">次は5R、締切12:04（あと4分）</span></button>
+    <button type="button" class="vcard t15 rv"><span><span class="nm">住之江</span><span class="day">2日目</span></span><span class="ss">見本の節名・予選</span><span class="nx"><b class="num">1<small>R</small></b><span>15:17</span></span><span class="pg" aria-hidden="true"><i class="n"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="vh">次は1R、締切15:17（あと12分）</span></button>
+    <button type="button" class="vcard rv"><span><span class="nm">大村</span><span class="day">最終日</span></span><span class="ss">見本の節名・優勝戦</span><span class="nx"><b class="num">8<small>R</small></b><span>17:45</span></span><span class="pg" aria-hidden="true"><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="n"></i><i></i><i></i><i></i><i></i></span><span class="vh">次は8R、締切17:45</span></button>
+  </div>
+  <div class="races" style="margin-top:16px" id="raceGrid" aria-label="見本のレース">
+    <button type="button" class="rb done" aria-pressed="false"><strong>1<small>R</small></strong>済み</button>
+    <button type="button" class="rb p1" aria-pressed="false"><strong>2<small>R</small></strong>1着</button>
+    <button type="button" class="rb done" aria-pressed="false"><strong>3<small>R</small></strong>済み</button>
+    <button type="button" class="rb done" aria-pressed="false"><strong>4<small>R</small></strong>済み</button>
+    <button type="button" class="rb t5" aria-pressed="true"><strong>5<small>R</small></strong>12:04</button>
+    <button type="button" class="rb" aria-pressed="false"><strong>6<small>R</small></strong>12:31</button>
+    <button type="button" class="rb" aria-pressed="false"><strong>7<small>R</small></strong>12:58</button>
+    <button type="button" class="rb" aria-pressed="false"><strong>8<small>R</small></strong>13:26</button>
+  </div>
+  <p class="note">選んだ札は黄緑の枠、一番（1着など）は黄緑を薄く混ぜた地に黄緑の文字。</p>
+</div></section>
+
+<section class="section" id="data"><div class="wrap">
+  <h2>数字と棒</h2>
+  <p class="lede">大きな数字は等幅で詰める。分母と期間を必ず添える。棒は黄緑＝1着率、青緑＝3連対率。</p>
+  <div class="metrics">
+    <div class="metric top1 rv"><span>3連対率</span><b class="value" data-count="75.5">75.5<em>%</em></b><small>49走中37回（見本）</small></div>
+    <div class="metric rv"><span>2連対率（公式）</span><b class="value" data-count="52.2">52.2<em>%</em></b><small>12/6時点（見本）</small></div>
+    <div class="metric rv"><span>65機中の順位</span><b class="value" data-count="1">1<em>位</em></b><small>20走以上（見本）</small></div>
+    <div class="metric rv"><span>乗り手</span><b class="value" data-count="6">6<em>人</em></b><small>新替から（見本）</small></div>
+  </div>
+  <div class="pair" style="margin-top:12px">
+    <div class="panel rv">
+      <h3>枠別成績</h3>
+      <p>走数が少ない枠は参考値。</p>
+      <div class="bars rv" style="margin-top:8px">
+        <div class="lane"><span class="wk wk1">1</span><span class="who"><b class="num">9走7勝</b><span class="track wins"><i style="width:78%"></i></span><span class="track"><i style="width:100%"></i></span></span><small class="num">78% / 100%</small></div>
+        <div class="lane"><span class="wk wk2">2</span><span class="who"><b class="num">8走2勝</b><span class="track wins"><i style="width:25%"></i></span><span class="track"><i style="width:75%"></i></span></span><small class="num">25% / 75%</small></div>
+        <div class="lane"><span class="wk wk3">3</span><span class="who"><b class="num">9走1勝</b><span class="track wins"><i style="width:11%"></i></span><span class="track"><i style="width:67%"></i></span></span><small class="num">11% / 67%</small></div>
+      </div>
+      <p class="key"><i style="background:var(--accent);margin-left:0"></i>1着率<i style="background:var(--teal)"></i>3連対率</p>
+    </div>
+    <div class="panel rv">
+      <h3>公式2連対率の推移</h3>
+      <p>10月5日〜12月6日の掲載値（見本）</p>
+      <div class="plot rv" aria-label="2連対率は33.3%から52.2%へ上がった（見本）" role="img"><svg viewBox="0 0 320 180" preserveAspectRatio="none" aria-hidden="true">
+        <g stroke="#333c3d" stroke-width="1"><line x1="0" y1="30" x2="320" y2="30"/><line x1="0" y1="90" x2="320" y2="90"/><line x1="0" y1="150" x2="320" y2="150"/></g>
+        <path d="M0,130 L40,126 L80,120 L120,104 L160,96 L200,80 L240,66 L280,52 L320,44 L320,170 L0,170 Z" fill="#dcfa77" opacity=".09"/>
+        <polyline points="0,130 40,126 80,120 120,104 160,96 200,80 240,66 280,52 320,44" fill="none" stroke="#dcfa77" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
+      </svg></div>
+      <dl class="kv" style="margin-top:10px"><div><dt>10/5</dt><dd>33.3%</dd></div><div><dt>12/6</dt><dd>52.2%</dd></div></dl>
+    </div>
+  </div>
+</div></section>
+
+<section class="section motion" id="motion"><div class="wrap">
+  <h2>動き</h2>
+  <p class="lede">動きは「何が変わったか」を見せるためだけに使う。毎日何度も押す所は短く、1回見る所だけ少し長く。端末で動きを減らす設定の人には出さない。</p>
+  <div class="panel rv">
+    <dl class="kv">
+      <div><dt>押したとき</dt><dd>0.97に縮む・120ms</dd></div>
+      <div><dt>色・枠の変化</dt><dd>200ms</dd></div>
+      <div><dt>下から開くシート</dt><dd>下から上へ・240ms・止まり際をゆっくり</dd></div>
+      <div><dt>タブ・節の下線</dt><dd>すべって移る・280ms</dd></div>
+      <div><dt>画面に入ったとき</dt><dd>下から12pxフェード・380ms・60msずつずらす（最大8つ）・1回だけ</dd></div>
+      <div><dt>大きな数字</dt><dd>0から数え上がる・600ms・1回だけ</dd></div>
+      <div><dt>棒</dt><dd>左から伸びる・600ms</dd></div>
+      <div><dt>グラフ</dt><dd>左から描き出す・900ms</dd></div>
+      <div><dt>読み進め</dt><dd>上の黄緑の細い線が進み具合を示す</dd></div>
+      <div><dt>やらないこと</dt><dd>締切の数字・格子・一覧の描き直しは動かさない（毎日何度も見るため）</dd></div>
+    </dl>
+  </div>
+  <p class="note">この見本は、下へ送ると各部品が順に出てくる。棒は伸び、グラフは描き出され、数字は数え上がる。</p>
+</div></section>
+</main>
+
+<dialog class="sheet" id="sheet" aria-labelledby="sheetTitle">
+  <div class="sheet-in">
+    <div class="grab" aria-hidden="true"></div>
+    <div class="sheet-head"><h2 id="sheetTitle" style="font-size:22px;margin:0">唐津 5R（見本）</h2><button type="button" class="btn btn-sub" id="closeSheet">閉じる</button></div>
+    <dl class="kv"><div><dt>締切</dt><dd>12:04</dd></div><div><dt>1号艇</dt><dd>見本 太郎 A1</dd></div><div><dt>モーター2連・3連</dt><dd>52.2% / 75.5%</dd></div></dl>
+    <div class="btns" style="margin-top:12px"><a class="btn btn-main" href="#">出走表を開く</a></div>
+  </div>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<nav class="tb" aria-label="データ攻めのページ">
+  <a href="./next/topS.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg>トップ</a>
+  <a href="./next/racersS.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="5" height="5"/><path d="M11 6.5h10M3 14h5v5H3zM11 16.5h10"/></svg>出走表</a>
+  <a href="./next/highlightsS.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>見どころ</a>
+  <a href="./next/kata2.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h14l-3 4 3 4H5"/></svg>型見本</a>
+  <a href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>メニュー</a>
+</nav>
+
+<script>
+(function(){
+  var root=document.documentElement, reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* 読み進めの線と、節のナビの今いる所 */
+  var prog=document.getElementById("progress"), links=[].slice.call(document.querySelectorAll("nav.sec a")), secs=links.map(function(a){return document.querySelector(a.getAttribute("href"));});
+  var wrap=document.querySelector("nav.sec .wrap"), ind=document.createElement("span"); ind.className="nav-ind"; ind.setAttribute("aria-hidden","true"); wrap.appendChild(ind);
+  function moveInd(){ var a=wrap.querySelector("a[aria-current]"); if(!a){ ind.style.width="0"; return; } ind.style.width=a.offsetWidth+"px"; ind.style.transform="translateX("+a.offsetLeft+"px)"; }
+  function onScroll(){
+    var y=root.scrollTop||window.scrollY, max=Math.max(1,root.scrollHeight-root.clientHeight);
+    prog.style.transform="scaleX("+(y/max)+")";
+    var cur=-1; secs.forEach(function(s,i){ if(s&&s.getBoundingClientRect().top<120) cur=i; });
+    if(y+root.clientHeight>=root.scrollHeight-2) cur=secs.length-1;
+    links.forEach(function(a,i){ if(i===cur){ if(!a.hasAttribute("aria-current")){ a.setAttribute("aria-current","location"); if(wrap.scrollWidth>wrap.clientWidth) wrap.scrollTo({left:a.offsetLeft-24,behavior:reduce?"auto":"smooth"}); } } else a.removeAttribute("aria-current"); });
+    moveInd();
+  }
+  addEventListener("scroll",onScroll,{passive:true}); addEventListener("resize",onScroll); onScroll();
+
+  /* 画面に入ったら出す（1回だけ）。大きな数字は数え上がる */
+  if("IntersectionObserver" in window && !reduce){
+    root.classList.add("rv-on");
+    var grp={}; [].forEach.call(document.querySelectorAll(".rv"),function(el){ var p=el.parentElement; var k=grp[p&&p.className]||0; el.style.setProperty("--i",Math.min(k,7)); grp[p&&p.className]=k+1; });
+    var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(!e.isIntersecting) return; e.target.classList.add("in"); io.unobserve(e.target);
+      [].forEach.call(e.target.querySelectorAll("[data-count]"),countUp); if(e.target.matches("[data-count]")) countUp(e.target); }); },{rootMargin:"0px 0px -8% 0px"});
+    [].forEach.call(document.querySelectorAll(".rv"),function(el){ io.observe(el); });
+  }
+  function countUp(el){
+    if(el.__c) return; el.__c=1; var to=parseFloat(el.dataset.count), dec=(el.dataset.count.split(".")[1]||"").length, unit=el.querySelector("em"), u=unit?unit.outerHTML:"", t0=performance.now();
+    (function step(t){ var p=Math.min(1,(t-t0)/600), e=1-Math.pow(1-p,3); el.innerHTML=(to*e).toFixed(dec)+u; if(p<1) requestAnimationFrame(step); })(t0);
+  }
+
+  /* タブ：下線がすべる・矢印キー */
+  var tl=document.getElementById("demoTabs"), tabs=[].slice.call(tl.querySelectorAll("[role=tab]")), tind=tl.querySelector(".ind");
+  function sel(i,focus){ tabs.forEach(function(b,j){ b.setAttribute("aria-selected",j===i?"true":"false"); b.tabIndex=j===i?0:-1; }); var b=tabs[i]; tind.style.width=b.offsetWidth+"px"; tind.style.transform="translateX("+b.offsetLeft+"px)"; if(focus) b.focus(); }
+  tabs.forEach(function(b,i){ b.addEventListener("click",function(){ sel(i); }); });
+  tl.addEventListener("keydown",function(e){ var i=tabs.findIndex(function(b){return b.getAttribute("aria-selected")==="true";}); if(e.key==="ArrowRight"){ e.preventDefault(); sel((i+1)%tabs.length,true); } if(e.key==="ArrowLeft"){ e.preventDefault(); sel((i+tabs.length-1)%tabs.length,true); } if(e.key==="Home"){ e.preventDefault(); sel(0,true); } if(e.key==="End"){ e.preventDefault(); sel(tabs.length-1,true); } });
+  addEventListener("resize",function(){ sel(tabs.findIndex(function(b){return b.getAttribute("aria-selected")==="true";})); }); sel(0);
+
+  /* レースの札：選ぶ */
+  var grid=document.getElementById("raceGrid");
+  grid.addEventListener("click",function(e){ var b=e.target.closest(".rb"); if(!b) return; [].forEach.call(grid.querySelectorAll(".rb"),function(x){ x.setAttribute("aria-pressed",x===b?"true":"false"); }); });
+
+  /* シートと知らせ */
+  var sh=document.getElementById("sheet"), opener=null;
+  document.getElementById("openSheet").addEventListener("click",function(){ opener=this; sh.showModal(); });
+  document.getElementById("closeSheet").addEventListener("click",function(){ sh.close(); });
+  sh.addEventListener("click",function(e){ if(e.target===sh) sh.close(); });
+  sh.addEventListener("close",function(){ if(opener) opener.focus(); });
+  var toast=document.getElementById("toast"), tt=0;
+  function say(s){ toast.textContent=s; toast.classList.add("on"); clearTimeout(tt); tt=setTimeout(function(){ toast.classList.remove("on"); },1800); }
+  document.getElementById("toastBtn").addEventListener("click",function(){ say("推しに追加しました"); });
+  document.getElementById("copyBtn").addEventListener("click",function(){
+    var css=getComputedStyle(root), keys=["--bg","--panel","--panel-on","--line","--ink","--muted","--accent","--teal","--r-card","--r-btn","--d-press","--d-sheet","--d-ind","--d-reveal","--d-bar","--d-draw"];
+    var txt=keys.map(function(k){ return k+": "+css.getPropertyValue(k).trim()+";"; }).join("\n");
+    (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(function(){ say("決まりの値をコピーしました"); },function(){ say("コピーできませんでした"); });
+  });
+})();
+</script>
+</body>
+</html>
