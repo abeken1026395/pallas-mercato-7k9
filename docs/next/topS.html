@@ -483,7 +483,14 @@ body .ugChk svg{stroke:var(--c-text)}
 .tb-lc{position:fixed;left:50%;top:50%;z-index:70;display:flex;flex-direction:column;align-items:center;gap:var(--s3);min-width:10rem;padding:var(--s5) var(--s6);background:var(--c-panel-2);border:1px solid var(--c-rule-2);color:var(--c-text);font:700 var(--t-xl)/1.2 var(--f-body);transform:translate(-50%,-50%);pointer-events:none}
 .tb-lc span{white-space:nowrap}
 .tb a,.tb button{-webkit-touch-callout:none}
-nav.tb.lc-on{touch-action:none}
+nav.tb{touch-action:none}
+@media (max-height:500px){
+  .bar-in{min-height:3rem}.wm i{display:none}
+  .vs-h{padding:var(--s1) var(--gut) var(--s2)}.vs-t b{font-size:var(--t-xl)}.vs-h .grip{margin-bottom:var(--s1)}#vsM{margin-top:var(--s1)}
+  .tb-in{min-height:var(--hit)}.tb a span,.tb button span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  body{padding-bottom:calc(var(--hit) + var(--s2) + env(safe-area-inset-bottom))}
+  .sheet{bottom:calc(var(--hit) + env(safe-area-inset-bottom))}
+}
 .tb-lc svg{width:4rem;height:4rem;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:square;stroke-linejoin:miter}
 .tb-lc svg .k{fill:currentColor;stroke:none}
 nav.tb .dz-dot{top:7px;left:calc(50% + 10px);width:8px;height:8px;border-radius:0;background:var(--c-text-2);box-shadow:0 0 0 2px var(--c-ink)}
@@ -505,7 +512,7 @@ nav.tb .dz-dot{top:7px;left:calc(50% + 10px);width:8px;height:8px;border-radius:
 .sheet .g2 a{display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;gap:var(--s1);min-height:56px;padding:var(--s1) 2px;border-right:1px solid var(--c-rule);border-bottom:1px solid var(--c-rule);font-size:var(--t-sm)}
 .sheet .g2 a:nth-child(4n),.sheet .g2 a:last-child{border-right:0}
 .sheet .g2 b{font-weight:700;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}
-.sheet .g2 small{display:block;font-size:var(--t-xs);line-height:1.3;color:var(--c-text-3);word-break:keep-all;overflow-wrap:anywhere}
+.sheet .g2 small{display:block;font-size:var(--t-xs);line-height:1.3;color:var(--c-text-3);word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
 @media (max-height:760px){.sheet .sh2{display:none}}
 
 /* ---------- 場のシート ---------- */
@@ -817,7 +824,7 @@ window.dzFold=function(rows,key){
     <a href="./torisetsu/"><b>トリセツ</b><small>使い方</small></a>
     <a href="./glossary/"><b>用語<wbr>辞典</b><small>言葉の意味</small></a>
     <a href="./updates/"><b>更新<wbr>履歴</b><small>最近の変更</small></a>
-    <a href="./hikae/"><b>控え</b><small>フォローの移行</small></a>
+    <a href="./hikae/"><b>控え</b><small>記録の移行</small></a>
   </div>
 </div></div>
 <script>/* NEW は2026-12-01 0時（日本時間・公開から1週間）で消す。消し忘れて古い印が残るのを防ぐ（2026-11-24） */(function(){if(Date.now()>=Date.UTC(2026,10,30,15)){var l=document.querySelectorAll(".sns-new");for(var i=0;i<l.length;i++)l[i].hidden=true;}})();</script>
@@ -1186,13 +1193,14 @@ window.dzFold=function(rows,key){
       var nx=build(j); if(nx===false) return false;
       lastFocus=document.activeElement;
       vs.hidden=false; bd.hidden=false; setY(vh(),false);
-      requestAnimationFrame(function(){requestAnimationFrame(function(){ setY(half(),!RM); bd.classList.add("on"); root.classList.add("vs-open"); });});
-      state="half"; document.body.style.overflow="hidden";
+      var low=innerHeight<=500;
+      requestAnimationFrame(function(){requestAnimationFrame(function(){ setY(low?0:half(),!RM); bd.classList.add("on"); root.classList.add("vs-open"); });});
+      state=low?"full":"half"; document.body.style.overflow="hidden";
       if(!pushed){ try{history.pushState({vs:1},"");pushed=true;}catch(e){} }
       ["header.bar",".wrap","nav.tb"].forEach(function(q){var e=document.querySelector(q); if(e) e.inert=true;});
       document.getElementById("vsGo").tabIndex=0;
       document.getElementById("vsT").focus({preventScroll:true});
-      var on=vs.querySelector(".vr.nx-on"); var vi=document.getElementById("vsIn"); vi.style.paddingBottom=(Math.round(half())+64)+"px"; if(on){ var pv=on.previousElementSibling; vi.scrollTop=Math.max(0,(pv?pv.offsetTop:on.offsetTop)-vi.offsetTop); }
+      var on=vs.querySelector(".vr.nx-on"); var vi=document.getElementById("vsIn"); vi.style.paddingBottom=(low?64:Math.round(half())+64)+"px"; if(on){ var pv=on.previousElementSibling; vi.scrollTop=Math.max(0,(pv?pv.offsetTop:on.offsetTop)-vi.offsetTop); }
 
       return true;
     }
