@@ -115,24 +115,27 @@ a[href]:active,button:not(:disabled):active,summary:active{opacity:.7;transition
 }
 
 /* ---------- 融合の型（2026-12-13）：下のタブ ---------- */
-/* 角の丸い線のアイコン。選んだタブはアイコンの後ろに黄緑の薄い札が出て、アイコンは塗り・文字は黄緑の太字 */
+/* 競艇の題材のアイコン（競走艇・枠番6色の出走表・1マークのブイ・チェッカーフラッグ・札）。二色目はいつも薄く塗る。
+   選んだタブはアイコンの後ろに黄緑の薄い札が出て、二色目が濃くなり、出走表は枠番の6色になる */
 .tb{background:rgba(16,21,22,.96);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .tb a::before,.tb button::before{display:none}
-.tb .ic{position:relative;display:flex;align-items:center;justify-content:center;width:56px;height:30px;border-radius:15px;transition:background var(--d-base) var(--ease-out)}
-.tb svg{stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.tb svg .o{fill:none;transition:fill var(--d-base) var(--ease-out),fill-opacity var(--d-base)}
+.tb .ic{position:relative;display:flex;align-items:center;justify-content:center;width:58px;height:32px;border-radius:16px;transition:background var(--d-base) var(--ease-out),box-shadow var(--d-base) var(--ease-out),transform var(--d-fast) var(--ease-out)}
+.tb svg{width:26px;height:26px;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tb svg .t{fill:currentColor;fill-opacity:.14;stroke:none;transition:fill-opacity var(--d-base)}
+.tb svg .f,.tb svg .w{fill:currentColor;stroke:none;opacity:.55;transition:opacity var(--d-base)}
+.tb svg .o{fill:none}
 .tb .lb{font-weight:600}
 .tb .on{color:var(--c-led)}
-.tb .on .ic{background:rgba(220,250,119,.16)}
-.tb .on svg .o{fill:currentColor;fill-opacity:.22}
+.tb .on .ic,.tb button[aria-expanded="true"] .ic{background:rgba(220,250,119,.15);box-shadow:inset 0 0 0 1px rgba(220,250,119,.28)}
+.tb .on svg .t,.tb button[aria-expanded="true"] svg .t{fill-opacity:.32}
+.tb .on svg .f,.tb .on svg .w{opacity:1}
+.tb .on svg .w1{fill:var(--wk1)}.tb .on svg .w2{fill:#2a2f30}.tb .on svg .w3{fill:var(--wk3)}.tb .on svg .w4{fill:var(--wk4)}.tb .on svg .w5{fill:var(--wk5)}.tb .on svg .w6{fill:var(--wk6)}
 .tb .on .lb{font-weight:800}
 .tb button[aria-expanded="true"]{color:var(--c-led)}
-.tb button[aria-expanded="true"] .ic{background:rgba(220,250,119,.16)}
 .tb-in:has(button[aria-expanded="true"]) a.on{color:var(--c-text-3)}
-.tb-in:has(button[aria-expanded="true"]) a.on .ic{background:none}
-.tb-in:has(button[aria-expanded="true"]) a.on svg .o{fill:none}
+.tb-in:has(button[aria-expanded="true"]) a.on .ic{background:none;box-shadow:none}
+.tb-in:has(button[aria-expanded="true"]) a.on svg .w{fill:currentColor;opacity:.55}
 .tb a:active,.tb button:active{background:none}
-.tb a:active .ic,.tb button:active .ic{transform:scale(.94)}
-.tb .ic{transition:background var(--d-base) var(--ease-out),transform var(--d-fast) var(--ease-out)}
+.tb a:active .ic,.tb button:active .ic{transform:scale(.92)}
 @media (hover:hover) and (pointer:fine){.tb a:hover .ic,.tb button:hover .ic{background:rgba(241,244,238,.06)}.tb .on:hover .ic{background:rgba(220,250,119,.2)}}
-@media (prefers-reduced-motion:reduce){.tb .ic,.tb svg .o{transition:none}}
+@media (prefers-reduced-motion:reduce){.tb .ic,.tb svg .t,.tb svg .f,.tb svg .w{transition:none}}
