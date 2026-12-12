@@ -46,111 +46,9 @@
      ・色は紺1色。発売中は左端の金の線、発売終了は薄く。ナイター＝月・モーニング＝太陽・女子戦＝ハートの印。色を付けるのは格の札だけ
      ・分母つきの実測は格子に入れず、締切順の行と今日の注目のカードに出す（1号艇のイン1着率と走数。highlights.json の値をそのまま）
      データは todayTop.json・gradeSchedule.json・highlights.json（締切順か注目を描くときだけ読む）。買い目・確率は扱わない。 -->
+<link rel="stylesheet" href="./assets/dz1base.css?v=1">
+<script src="./assets/dz1frame.js?v=1"></script>
 <style>
-/* =====================================================================
-   データ攻め デザインの決まり DZ-1（2026-12-10）
-   ・この画面の見た目は、下の決まりの値だけで書く。直書きの数字・色を足さない
-   ・大胆にするのは「24場の電光掲示板」1か所だけ。ほかは静かに
-   ===================================================================== */
-:root{
-  /* 色の役割（6＋枠番6＋格） */
-  --c-ink:#070b14;      /* ページの地 */
-  --c-board:#03050a;    /* 盤面：データの帯（端から端まで） */
-  --c-panel:#0d1422;    /* 札・シート */
-  --c-panel-2:#16203a;  /* 押した・選んだ */
-  --c-rule:rgba(255,255,255,.10);  /* 行の区切り */
-  --c-rule-2:#3a4763;   /* 枠線の札・入力欄 */
-  --c-text:#f4f6fa;     /* 文字 */
-  --c-text-2:#b4bfcf;   /* 添え（盤面でも 9:1） */
-  --c-text-3:#8b99b0;   /* 注記（札の上でも 5:1） */
-  --c-led:#ffb21a;      /* 合図：締切5分以内・選んだタブ・主ボタン。ほかに使わない */
-  --c-ok:#5cc8b0;       /* 堅め */
-  --c-warn:#ffb4a3;     /* 中止 */
-  --c-warn-bg:#2a0f0c;
-  --g-sg:#c13838;--g-lady:#f4c2d0;--g-lady-tx:#3a1020;
-  --tabbar:58px;
-  --on-light:#111111;  /* 明るい地（白・黄の枠・合図）の上の文字 */
-  --on-dark:#ffffff;   /* 濃い地（黒・赤・青・緑の枠）の上の文字 */
-  --c-yt:#e0261b;
-  --c-track:#4a5878;   /* 進み具合のまだのコマ（盤面と3:1） */
-  --hair:1px;          /* 区切りの細線 */      /* YouTube の印だけ */
-  --wk1:#f4f4f4;--wk2:#111111;--wk3:#d82a33;--wk4:#2b6fdc;--wk5:#f2d02e;--wk6:#22843d;
-  /* 書体：題字・数字・本文の3つ。役割を混ぜない */
-  --c-brand:#f4f6fa;   /* ロゴ（2026-12-12 けん裁定で橙から白へ。合図の橙と分ける） */
-  --f-disp:"Dela Gothic One",sans-serif;
-  --f-num:"Bebas Neue",sans-serif;
-  --f-body:-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",Meiryo,sans-serif;
-  /* 文字の段階（これ以外の大きさは使わない） */
-  --t-xs:.75rem;--t-sm:.875rem;--t-md:1rem;--t-lg:1.25rem;--t-xl:1.5rem;--t-2xl:2rem;--t-3xl:2.75rem;
-  /* 余白の段階（4の倍数） */
-  --s1:.25rem;--s2:.5rem;--s3:.75rem;--s4:1rem;--s5:1.5rem;--s6:2rem;--s7:3rem;
-  --gut:16px;           /* 画面の左右 */
-  --hit:44px;           /* 押せる所の最小 */
-  /* 動き */
-  --ease-out:cubic-bezier(0.23,1,0.32,1);--ease-in-out:cubic-bezier(0.77,0,0.175,1);--ease-drawer:cubic-bezier(0.32,0.72,0,1);
-  --d-fast:140ms;--d-base:240ms;--d-slow:320ms;--d-sheet:480ms;
-  /* 古い部品が読む名前（中身は上の役割へつなぐだけ） */
-  --tx:var(--c-text);--dim:var(--c-text-2);--mute:var(--c-text-3);--line:var(--c-rule);--cell:var(--c-panel);--bg:var(--c-ink);--bar:var(--c-ink);--gold:var(--c-led);--blue:var(--c-text);
-  --accent:var(--c-led);--accent-2:var(--c-ok);--led:var(--c-led);--led-soft:var(--c-text-2);
-  --t-text:var(--c-text);--t-text-soft:var(--c-text-2);--t-dim:var(--c-text-2);--t-mute:var(--c-text-3);--t-mute-2:var(--c-text-3);
-  --t-line-strong:var(--c-rule-2);--t-surface:var(--c-panel);--t-surface-2:var(--c-panel-2);--t-bg:var(--c-ink);--t-bg-deep:var(--c-board);--board:var(--c-board);--hot:var(--c-led);
-  color-scheme:dark;
-}
-/* ---------- 土台 ---------- */
-*,*::before,*::after{box-sizing:border-box;border-radius:0}
-html{background:var(--c-ink);scroll-padding-bottom:72px}
-body{margin:0;color:var(--c-text);background:var(--c-ink);font:400 var(--t-md)/1.6 var(--f-body);-webkit-text-size-adjust:100%;padding-bottom:calc(var(--tabbar) + var(--s2) + env(safe-area-inset-bottom))}
-a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
-button{font:inherit;color:inherit}
-h1,h2,h3,p{margin:0}
-h2,h3{text-wrap:balance}p{text-wrap:pretty}
-.num{font-family:var(--f-num);font-variant-numeric:tabular-nums;letter-spacing:.01em}
-.vh{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
-html,body{overflow-x:clip}
-html.vs-open{overflow:hidden}
-[hidden]{display:none!important}
-a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--c-text);outline-offset:2px}
-.wrap{max-width:600px;margin:0 auto;padding:0 var(--gut) var(--s5)}
-/* 盤面の帯：.wrap の左右余白を打ち消して端から端まで */
-.nx,.nx3,.rz,.cxl,.sbt-r,.sbt-more,.fol-box,.ip-box,.ann,.ans-g,.promo,.smap,.ch-rail{margin-left:calc(var(--gut) * -1);margin-right:calc(var(--gut) * -1)}
-
-/* ---------- 上部バー・日付の帯 ---------- */
-header.bar{position:sticky;top:0;z-index:30;background:var(--c-ink);border-bottom:1px solid var(--c-rule)}
-.bar-in{max-width:600px;min-height:4rem;padding-top:var(--s1);padding-bottom:var(--s1);margin:0 auto;display:flex;align-items:center;gap:var(--s3);padding:0 var(--gut)}
-.brand{display:flex;align-items:center;gap:var(--s3);min-height:var(--hit)}
-.brand svg{height:40px;width:auto;flex:none;display:block}
-.brand .wm{display:flex;flex-direction:column;gap:var(--s1)}
-.brand b{font:400 var(--t-xl)/1 var(--f-disp);letter-spacing:.04em;white-space:nowrap}
-.brand i{font:400 var(--t-xs)/1 var(--f-disp);font-style:normal;letter-spacing:.3em;color:var(--c-text-3);white-space:nowrap}
-.bar .sp{flex:1}
-.bar .sr{display:flex;align-items:center;justify-content:center;width:var(--hit);height:var(--hit);margin-right:calc(var(--s3) * -1);padding:0;border:0;background:none;cursor:pointer}
-.bar .sr svg{width:22px;height:22px;stroke:var(--c-text);fill:none;stroke-width:1.6;stroke-linecap:round}
-.waku{display:flex;height:var(--s1)}.waku i{flex:1}
-.waku i:nth-child(1){background:var(--wk1)}.waku i:nth-child(2){background:var(--wk2);box-shadow:inset 0 0 0 1px var(--c-rule-2)}.waku i:nth-child(3){background:var(--wk3)}.waku i:nth-child(4){background:var(--wk4)}.waku i:nth-child(5){background:var(--wk5)}.waku i:nth-child(6){background:var(--wk6)}
-.cap{border-bottom:1px solid var(--c-rule)}
-.cap-in{max-width:600px;margin:0 auto;padding:var(--s2) var(--gut);display:flex;align-items:baseline;gap:var(--s3)}
-.cap .dt{font-size:var(--t-sm);font-weight:700;white-space:nowrap}
-.cap .tg{margin-left:auto;font-size:var(--t-xs);color:var(--c-text-2);text-align:right;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
-
-/* ---------- 札（小さな印）---------- */
-.gr{display:inline-block;flex:none;white-space:nowrap;padding:0 var(--s1);font:700 var(--t-xs)/1.6667 var(--f-body);color:var(--c-text);background:transparent;box-shadow:inset 0 0 0 1px var(--c-rule-2)}
-.gr.g1{box-shadow:inset 0 0 0 1px var(--c-text)}.gr.sg{background:var(--g-sg);box-shadow:none}.gr.lf{background:var(--g-lady);color:var(--g-lady-tx);box-shadow:none}
-.wk{display:inline-flex;align-items:center;justify-content:center;min-width:1.375rem;height:1.375rem;padding:0 .125rem;box-sizing:border-box;flex:none;font:400 var(--t-md)/1 var(--f-num);font-style:normal}
-.wk1{background:var(--wk1);color:var(--on-light)}.wk2{background:var(--wk2);color:var(--on-dark)}.wk3{background:var(--wk3);color:var(--on-dark)}.wk4{background:var(--wk4);color:var(--on-dark)}.wk5{background:var(--wk5);color:var(--on-light)}.wk6{background:var(--wk6);color:var(--on-dark)}
-.ic{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.ic.nt,.ic.mn,.ic.lf{color:var(--c-text-3)}
-
-/* ---------- 見出し ---------- */
-/* 段のまとまり：小さな字だけ。線・大文字・字間の広げはしない */
-.bk{margin:var(--s7) 0 0;font-size:var(--t-sm);font-weight:700;color:var(--c-text-3)}
-.bk small{display:none}
-.sh{display:flex;align-items:baseline;gap:var(--s3);margin:var(--s5) 0 var(--s3);font:400 var(--t-lg)/1.3 var(--f-disp);letter-spacing:.02em}
-.bk+.sh,.bk+section .sh:first-child,#sbTH{margin-top:var(--s3)}
-.sh>span:not([id]):not(.meta):not(.num){display:none}
-.sh .meta,.sh .num{font:400 var(--t-xs)/1 var(--f-body);color:var(--c-text-3)}
-.sh a{margin-left:auto;display:inline-flex;align-items:center;justify-content:flex-end;min-height:var(--hit);min-width:var(--hit);font:700 var(--t-sm)/1 var(--f-body);color:var(--c-text-2)}
-.chh #chH2{font:inherit!important;color:inherit!important;letter-spacing:inherit!important}
-
 /* ---------- 主役：次の締切 ---------- */
 .nx{display:block;padding:var(--s3) var(--gut);background:var(--c-board);border-bottom:1px solid var(--c-rule);color:var(--c-text)}
 .nx:active{background:var(--c-panel)}
@@ -454,134 +352,13 @@ body .ugChk svg{stroke:var(--c-text)}
 .smap-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 .smap-g a{display:flex;align-items:center;min-height:var(--hit);padding:0 var(--s1);border-bottom:1px solid var(--c-rule);color:var(--c-text-2);font-size:var(--t-sm)}
 .site-ft{margin:var(--s6) 0 0;padding:var(--s4) 0 var(--s2);border-top:1px solid var(--c-rule);text-align:center;font-size:var(--t-xs);line-height:1.6;color:var(--c-text-3)}
-
-/* ---------- 下のタブ・メニュー ---------- */
-/* 下のタブ（2026-12-12 作り直し）：24の格子・線1.75・直角の角でそろえた5つ。選んだタブは塗り＋上の橙の線（形でも分かる） */
-.tb{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--c-ink);border-top:1px solid var(--c-rule);padding-bottom:env(safe-area-inset-bottom);transform:translateZ(0)}
-.tb-in{max-width:600px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);height:auto;min-height:var(--tabbar)}
-.tb a,.tb button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s1);min-height:var(--hit);padding:0;background:none;border:0;font:500 min(var(--t-xs),14px)/1 var(--f-body);letter-spacing:.02em;white-space:nowrap;color:var(--c-text-3);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color var(--d-fast) var(--ease-out)}
-.tb a::before,.tb button::before{content:"";position:absolute;top:0;left:50%;width:28px;height:2px;margin-left:-14px;background:var(--c-led);transform:scaleX(0);transition:transform var(--d-base) var(--ease-out)}
-.tb .on,.tb button[aria-expanded="true"]{color:var(--c-text)}
-.tb .on::before{transform:scaleX(1)}
-#menuTop{display:none}
-.tb-in:has(button[aria-expanded="true"]) a.on{color:var(--c-text-3)}
-.tb-in:has(button[aria-expanded="true"]) a.on::before{transform:scaleX(0)}
-.tb-in:has(button[aria-expanded="true"]) a.on svg .o{fill:none}
-.tb button[aria-expanded="true"]::before{transform:scaleX(0)}
-.tb svg{flex:none;width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:square;stroke-linejoin:miter;transition:transform var(--d-fast) var(--ease-out)}
-.tb svg .k{fill:currentColor;stroke:none;opacity:.75}
-.tb .on svg .o{fill:currentColor}
-.tb .on svg .k{opacity:1}
-.tb a:active,.tb button:active{background:rgba(255,255,255,.06)}
-.tb a:active svg,.tb button:active svg{transform:scale(.92)}
-.tb a:focus-visible,.tb button:focus-visible{outline:2px solid var(--c-text);outline-offset:-4px}
-@media (hover:hover) and (pointer:fine){.tb a:hover,.tb button:hover{color:var(--c-text-2)}.tb .on:hover{color:var(--c-text)}}
-@media (max-width:359px){.sh{flex-wrap:wrap}.sh .num,.sh .meta{flex-basis:100%}.cap .tg{display:none}.sub .meta{flex-basis:100%}.c .ft{flex-wrap:nowrap}.c .ft small,.c .ft span{font-size:var(--t-xs)}}
-@media (prefers-reduced-motion:reduce){.tb a,.tb button,.tb svg,.tb a::before,.tb button::before{transition:none}.tb a:active svg,.tb button:active svg{transform:none}}
-/* 新着の点（shinchaku.js）は青い丸をやめ、白い四角に */
-/* 文字を大きくしている人：タブを長押しすると大きく表示（iOS の拡大表示と同じ考え） */
-.tb-lc{position:fixed;left:50%;top:50%;z-index:70;display:flex;flex-direction:column;align-items:center;gap:var(--s3);min-width:10rem;padding:var(--s5) var(--s6);background:var(--c-panel-2);border:1px solid var(--c-rule-2);color:var(--c-text);font:700 var(--t-xl)/1.2 var(--f-body);transform:translate(-50%,-50%);pointer-events:none}
-.tb-lc span{white-space:nowrap}
-.tb a,.tb button{-webkit-touch-callout:none}
-nav.tb{touch-action:none}
-
-.tb-lc svg{width:4rem;height:4rem;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:square;stroke-linejoin:miter}
-.tb-lc svg .k{fill:currentColor;stroke:none}
-nav.tb .dz-dot{top:7px;left:calc(50% + 10px);width:8px;height:8px;border-radius:0;background:var(--c-text-2);box-shadow:0 0 0 2px var(--c-ink)}
-.shbd{position:fixed;inset:0;z-index:28;background:rgba(0,0,0,.6);touch-action:none}
-.sheet{position:fixed;left:0;right:0;bottom:calc(var(--tabbar) + env(safe-area-inset-bottom));z-index:29;max-height:calc(100dvh - 128px - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;background:var(--c-ink);border-top:1px solid var(--c-rule);border-bottom:1px solid var(--c-rule-2);touch-action:pan-y}
-.sheet.sh-more::after{content:"";position:sticky;bottom:0;display:block;height:24px;margin-top:-24px;background:linear-gradient(transparent,var(--c-ink));pointer-events:none}
-.g2w>a{grid-column:span 2}
-#sheet:focus{outline:none}
-#sheet a:focus-visible,#sheet button:focus-visible,#sheet input:focus-visible{outline-offset:-2px}
-.sheet .q input:focus-visible{outline:none;border-bottom-color:var(--c-text)}
-.sheet-in{max-width:600px;margin:0 auto;display:grid;grid-template-columns:repeat(2,1fr);padding-bottom:var(--s4)}
-.sheet .sh2{grid-column:1/-1;padding:var(--s2) var(--gut) var(--s1);font-size:var(--t-xs);color:var(--c-text-3);border-bottom:1px solid var(--c-rule)}
-.sheet .q{grid-column:1/-1;display:flex;align-items:center;gap:var(--s2);padding:var(--s3) var(--gut);border-bottom:1px solid var(--c-rule)}
-.sheet .q input{flex:1;min-width:0;height:var(--hit);padding:0 var(--s1);border:0;border-bottom:1px solid var(--c-rule-2);background:transparent;color:var(--c-text);font-size:var(--t-md)}
-.sheet .q input::placeholder{color:var(--c-text-3);opacity:1}
-.sheet .q button{flex:none;display:flex;align-items:center;justify-content:center;width:var(--hit);height:var(--hit);padding:0;border:0;background:none;cursor:pointer}
-.sheet .q svg{width:20px;height:20px;stroke:var(--c-text);stroke-width:1.6;fill:none}
-.sheet .g2{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr)}
-.sheet .g2 a{display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;gap:var(--s1);min-height:56px;padding:var(--s1) 2px;border-right:1px solid var(--c-rule);border-bottom:1px solid var(--c-rule);font-size:var(--t-sm)}
-.sheet .g2 a:nth-child(4n),.sheet .g2 a:last-child{border-right:0}
-.sheet .g2 b{font-weight:700;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}
-.sheet .g2 small{display:block;font-size:var(--t-xs);line-height:1.3;color:var(--c-text-3);word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
-@media (max-height:760px){.sheet .sh2{display:none}}
-
-/* ---------- 場のシート ---------- */
-.vs-bd{position:fixed;inset:0;z-index:58;background:rgba(0,0,0,.6);opacity:0;transition:opacity var(--d-slow) ease}
-.vs-bd.on{opacity:1}
-.vs{position:fixed;left:0;right:0;bottom:0;z-index:59;max-width:600px;margin:0 auto;height:92dvh;display:flex;flex-direction:column;background:var(--c-panel);border-top:1px solid var(--c-rule-2);transform:translateY(100%);transition:transform var(--d-sheet) var(--ease-drawer);will-change:transform}
-.vs.drag{transition:none}
-.vs-h{flex:none;padding:var(--s2) var(--gut) var(--s3);touch-action:none;cursor:grab}
-.vs-h .grip{display:block;width:var(--hit);height:5px;margin:0 auto var(--s3);background:var(--c-rule-2)}
-.vs-t{display:flex;align-items:baseline;gap:var(--s3)}
-.vs-t b{font:400 var(--t-2xl)/1.1 var(--f-disp)}
-.vs-t span{font-size:var(--t-sm);color:var(--c-text-2)}
-.vs-x{margin-left:auto;min-width:var(--hit);min-height:var(--hit);border:0;background:none;color:var(--c-text);font-size:var(--t-sm);font-weight:700}
-.vs-in{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-.vr{display:block;padding:var(--s3) var(--gut);border-top:1px solid var(--c-rule)}
-.vr:active{background:var(--c-panel-2)}
-.vr-1{display:flex;align-items:baseline;gap:var(--s3)}
-.vr-1 .r{min-width:52px;font:400 var(--t-2xl)/1 var(--f-num)}
-.vr-1 .tm{font:400 var(--t-lg)/1 var(--f-num);color:var(--c-text-2)}
-.vr-1 .k{flex:1;min-width:4.5em;font-size:var(--t-xs);color:var(--c-text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.vr-1 .st{font-size:var(--t-xs);font-weight:700;color:var(--c-text-2);white-space:nowrap}
-.vr.nx-on{box-shadow:inset 2px 0 0 var(--c-text)}
-.vr.nx-on .tm,.vr.nx-on .st{color:var(--c-text)}
-.vr.past .r,.vr.past .tm{color:var(--c-text-3)}
-.vr.cx .st{color:var(--c-warn)}
-.vr.nx-on.soon .st{color:var(--c-led)}
-.vr-2{display:flex;align-items:center;gap:var(--s2);margin-top:var(--s2);font-size:var(--t-sm)}
-.vr-2 .rt{margin-left:auto;color:var(--c-text-2);font-size:var(--t-xs)}
-.vr-2 .rt b{color:var(--c-text);font-weight:700}
-.vr-3{display:flex;align-items:center;gap:var(--s1);margin-top:var(--s2);font-size:var(--t-xs);color:var(--c-text-2)}
-.vr-3 .wk{min-width:1.75rem;height:1.25rem;font-size:var(--t-md)}
-.vs .mt{margin-top:var(--s3)}
-.vs-go{position:fixed;left:0;right:0;bottom:0;z-index:61;max-width:600px;margin:0 auto;display:flex;align-items:center;justify-content:center;min-height:52px;padding-bottom:env(safe-area-inset-bottom);background:var(--c-panel-2);color:var(--c-led);border-top:1px solid var(--c-rule-2);font-weight:700;font-size:var(--t-md);transform:translateY(110%);visibility:hidden;transition:transform var(--d-slow) var(--ease-out),visibility 0s linear var(--d-slow)}
-html.vs-open .vs-go{transform:none;visibility:visible;transition:transform var(--d-slow) var(--ease-out) var(--d-fast),visibility 0s}
-
-/* ---------- 押したときの反応・動きを減らす設定 ---------- */
-a[href]:active,button:not(:disabled):active,summary:active{opacity:.7;transition:opacity 0s linear .05s}
-.c:active,.nx:active,.sbr:active,.row:active,.fol-r:active,.vr:active{opacity:1}
-@media (prefers-reduced-motion:reduce){
-  .seg-ind,.vs,.vs-bd,.vs-go,.nx-bar i,.c{transition:none}
-  .mt i.j{animation:none}
-}
-@media (max-width:359px){
-  .c{padding:var(--s2)}.c .vn{font-size:var(--t-md);padding-right:var(--s3)}.cap .tg{white-space:normal;text-align:right;line-height:1.4}
-}
-
-/* 1号艇の級別（todayTop.json の 級別 をそのまま。A1だけ白で強め、他は控えめ） */
-.kyu{display:inline-block;flex:none;white-space:nowrap;padding:0 var(--s1);margin-left:var(--s1);font:700 var(--t-xs)/1.6667 var(--f-body);color:var(--c-text-3);box-shadow:inset 0 0 0 1px var(--c-rule-2);vertical-align:middle}
-.kyu-A1{color:var(--c-text)}
-.kyu-A2{color:var(--c-text-2)}
-/* 高さ500px以下（横向き・低い画面）：上の帯を詰め、下のタブはアイコンの横にラベルを並べた背の低い帯に（帯の高さは --tabbar 1つで持つ） */
-@media (max-height:500px){
-  .bar-in{min-height:3rem}.wm i{display:none}
-  .vs-h{padding:var(--s1) var(--gut) var(--s2)}.vs-t b{font-size:var(--t-xl)}.vs-h .grip{margin-bottom:var(--s1)}#vsM{margin-top:var(--s1)}
-}
-/* 横向きで低いときだけ：タブはアイコンの横にラベル（縦持ちで低いとき・キーボードで縮んだときは普段の縦並びのまま） */
-@media (max-height:500px) and (orientation:landscape){
-  :root{--tabbar:var(--hit)}
-  .tb a,.tb button{flex-direction:row;gap:var(--s2)}
-  .tb .lb{order:2}
-  nav.tb .dz-dot{position:static;order:1;align-self:center;margin:-16px -4px 0 -9px}
-}
 </style>
+<link rel="stylesheet" href="./assets/dz1ui.css?v=1">
 <script>window.__kyu=function(b){var k=b&&b["級別"];return /^(A1|A2|B1|B2)$/.test(k||"")?'<span class="kyu kyu-'+k+'" aria-label="級別 '+k+'">'+k+'</span>':"";};</script>
 <link rel="stylesheet" href="./assets/ugoki.css?v=a0c08edf">
 </head>
 <body>
-<header class="bar"><div class="bar-in">
-  <a class="brand" href="./" aria-label="データ攻め トップ">
-    <svg viewBox="49 676 1917 955" aria-hidden="true"><path fill="var(--c-brand)" fill-rule="evenodd" d="M 548 730 C 540 734, 525 741, 515 745 C 401 796, 280 883, 194 974 C 170 1000, 124 1058, 113 1076 C 65 1155, 45 1218, 50 1272 C 57 1336, 109 1382, 193 1400 C 218 1405, 227 1405, 242 1403 C 247 1402, 262 1400, 276 1398 C 326 1391, 348 1386, 390 1373 C 428 1361, 431 1359, 433 1353 C 434 1348, 432 1347, 419 1344 C 373 1335, 328 1310, 309 1283 C 295 1264, 280 1223, 278 1202 C 276 1175, 282 1130, 293 1101 C 309 1056, 337 1005, 364 969 C 407 915, 452 870, 521 815 C 559 783, 603 755, 678 715 C 721 691, 724 690, 727 686 C 730 680, 727 676, 720 676 C 708 676, 666 687, 635 697 C 626 700, 611 705, 602 708 C 583 714, 567 721, 548 730 M 1306 815 C 1221 826, 1174 916, 1216 989 C 1221 996, 1221 999, 1222 1005 C 1223 1014, 1222 1013, 1258 1043 C 1294 1073, 1298 1075, 1308 1074 C 1314 1074, 1380 1063, 1398 1059 C 1411 1056, 1415 1042, 1405 1035 C 1404 1034, 1384 1024, 1362 1012 C 1339 1000, 1319 989, 1318 987 C 1312 982, 1313 979, 1323 960 C 1340 927, 1342 924, 1350 925 C 1352 926, 1369 935, 1389 945 C 1428 966, 1432 967, 1439 964 C 1455 955, 1448 904, 1426 871 C 1401 833, 1350 809, 1306 815 M 1062 906 C 1036 907, 998 916, 970 927 C 916 949, 878 975, 832 1020 C 807 1045, 791 1067, 770 1099 C 757 1121, 737 1159, 736 1166 C 734 1174, 740 1181, 748 1181 C 752 1181, 839 1164, 878 1155 C 892 1152, 918 1146, 934 1143 C 965 1137, 973 1135, 1048 1122 C 1072 1118, 1104 1112, 1119 1109 C 1134 1106, 1159 1102, 1175 1099 C 1207 1094, 1211 1093, 1214 1088 C 1220 1079, 1217 1074, 1198 1058 C 1178 1042, 1171 1032, 1169 1016 C 1167 1007, 1166 1002, 1161 987 C 1154 969, 1152 957, 1151 938 C 1151 923, 1150 921, 1148 918 C 1141 909, 1106 904, 1062 906 M 1898 1068 C 1892 1068, 1879 1069, 1870 1070 C 1861 1071, 1846 1072, 1836 1073 C 1826 1074, 1809 1076, 1797 1077 C 1719 1084, 1472 1120, 1365 1140 C 1350 1143, 1320 1148, 1298 1152 C 1276 1156, 1250 1161, 1240 1162 C 1231 1164, 1206 1169, 1186 1172 C 1167 1175, 1139 1180, 1124 1183 C 1109 1186, 1077 1192, 1052 1196 C 959 1213, 954 1214, 908 1224 C 893 1227, 853 1236, 819 1243 C 692 1268, 542 1304, 523 1314 C 496 1328, 504 1349, 539 1359 C 570 1368, 583 1369, 678 1370 C 763 1370, 777 1370, 812 1366 C 821 1365, 837 1364, 846 1363 C 856 1362, 865 1362, 868 1361 C 917 1355, 959 1351, 977 1349 C 989 1348, 1006 1346, 1016 1345 C 1026 1344, 1042 1343, 1052 1342 C 1061 1341, 1078 1340, 1089 1339 C 1133 1335, 1247 1334, 1282 1337 C 1289 1338, 1309 1340, 1325 1341 C 1390 1347, 1464 1363, 1534 1385 C 1579 1399, 1588 1401, 1603 1397 C 1621 1393, 1626 1389, 1681 1342 C 1707 1320, 1819 1227, 1850 1201 C 1912 1151, 1949 1120, 1956 1112 C 1969 1096, 1969 1083, 1955 1072 C 1947 1066, 1928 1064, 1898 1068 M 540 1151 C 531 1154, 517 1167, 515 1175 C 515 1177, 513 1203, 511 1232 C 508 1282, 508 1284, 510 1287 C 513 1295, 521 1297, 534 1293 C 537 1292, 559 1286, 581 1281 C 624 1270, 626 1269, 629 1263 C 632 1258, 632 1259, 623 1208 C 614 1159, 614 1156, 608 1152 C 604 1150, 547 1149, 540 1151 M 1132 1401 C 1073 1404, 968 1424, 902 1445 C 867 1455, 733 1493, 714 1498 C 676 1508, 630 1515, 596 1518 C 586 1519, 567 1521, 554 1523 C 525 1526, 464 1527, 442 1524 C 346 1513, 307 1504, 238 1479 C 195 1464, 192 1463, 185 1467 C 182 1469, 179 1474, 179 1478 C 179 1493, 239 1539, 297 1568 C 364 1602, 413 1616, 498 1626 C 617 1640, 734 1621, 898 1560 C 1002 1521, 1080 1498, 1142 1487 C 1199 1477, 1221 1476, 1306 1476 C 1382 1477, 1401 1478, 1461 1489 C 1486 1494, 1491 1493, 1495 1485 C 1501 1473, 1491 1466, 1445 1448 C 1389 1426, 1341 1414, 1269 1405 C 1239 1400, 1167 1398, 1132 1401"/></svg>
-    <span class="wm"><b>データ攻め</b><i>DATA ZEME</i></span>
-  </a>
-  <span class="sp"></span>
-  <button type="button" class="sr" id="menuTop" aria-label="メニュー" aria-expanded="false" aria-controls="sheet"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-</div><div class="waku" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div></header>
+<script>DZF.head()</script>
 <div class="cap"><div class="cap-in"><span class="dt" id="capD"></span><span class="tg">材料はそろえた。決めるのは、あなた。</span></div></div>
 <script>/* 日付は最初の描画の前に入れる（後から入ると帯の高さが変わって下が全部ずれる・2026-11-10） */(function(){var d=new Date(Date.now()+9*3600e3);document.getElementById("capD").textContent=(d.getUTCMonth()+1)+"月"+d.getUTCDate()+"日（"+"日月火水木金土".charAt(d.getUTCDay())+"）";})();</script>
 
@@ -792,68 +569,7 @@ window.dzFold=function(rows,key){
 </footer>
 </div>
 
-<div class="shbd" id="shbd" hidden></div>
-<div class="sheet" id="sheet" role="region" aria-label="メニュー" hidden><div class="sheet-in">
-  <form class="q" id="menuQ" role="search" action="./players/"><input type="search" name="toban" placeholder="選手名・登番で探す" aria-label="選手名・登番で探す" enterkeyhint="search" autocomplete="off"><button type="submit" aria-label="探す"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/></svg></button></form>
-  <div class="sh2">今日のレースに使う</div>
-  <div class="g2">
-    <a href="./motor/"><b>モーター</b><small>各場の成績</small></a>
-    <a href="./motor-maintenance/"><b>モーター<wbr>整備</b><small>部品交換</small></a>
-    <a href="./ichimark/"><b>1マーク<wbr>の見立て</b><small>展示前の図</small></a>
-    <a href="./note/"><b>自分の<wbr>記録</b><small>買い目と収支</small></a>
-  </div>
-  <div class="sh2">選手と場を調べる</div>
-  <div class="g2">
-    <a href="./players/"><b>選手<wbr>図鑑</b><small>成績と経歴</small></a>
-    <a href="./players/card.html"><b>選手<wbr>カード</b><small>全体の位置</small></a>
-    <a href="./stadium/"><b>24場</b><small>水面と風</small></a>
-    <a href="./banzuke/"><b>24場<wbr>番付</b><small>場の格</small></a>
-  </div>
-  <div class="sh2">読む・楽しむ</div>
-  <div class="g2">
-    <a href="./choukan/"><b>場の朝刊</b><small>場の読みもの</small></a>
-    <a href="./kensho/"><b>検証</b><small>定説を確認</small></a>
-    <a href="./payouts/"><b>万舟の<wbr>ツボ</b><small>荒れ率</small></a>
-    <a href="./fan/"><b>場の<wbr>文化</b><small>場の名物</small></a>
-    <a href="./announcers/"><b>実況アナ</b><small>24場の実況</small></a>
-    <a href="./uranai/"><b>選手<wbr>占い</b><small>今日の勝負運</small></a>
-    <a href="./#annH"><b>お知らせ</b><small>告知と更新</small></a>
-    <a href="https://note.com/abeken2000" target="_blank" rel="noopener"><b>有料note</b><small>買い目販売</small></a>
-  </div>
-  <div class="sh2">SNS</div>
-  <div class="g2 g2w">
-    <a href="./in/menu/sns-x/" target="_blank" rel="noopener"><b>X</b><small>昨日の数字</small></a>
-    <a href="./in/menu/sns-ig/" target="_blank" rel="noopener"><b>Instagram</b><small>速報と告知</small></a>
-  </div>
-  <div class="sh2">使い方と設定</div>
-  <div class="g2">
-    <a href="./torisetsu/"><b>トリセツ</b><small>使い方</small></a>
-    <a href="./glossary/"><b>用語<wbr>辞典</b><small>言葉の意味</small></a>
-    <a href="./updates/"><b>更新<wbr>履歴</b><small>最近の変更</small></a>
-    <a href="./hikae/"><b>控え</b><small>記録の移行</small></a>
-  </div>
-</div></div>
-<script>/* NEW は2026-12-01 0時（日本時間・公開から1週間）で消す。消し忘れて古い印が残るのを防ぐ（2026-11-24） */(function(){if(Date.now()>=Date.UTC(2026,10,30,15)){var l=document.querySelectorAll(".sns-new");for(var i=0;i<l.length;i++)l[i].hidden=true;}})();</script>
-<nav class="tb" aria-label="ページ"><div class="tb-in">
-  <a class="on" href="./" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="o" d="M4 10.5L12 4l8 6.5V20h-5.5v-5.5h-5V20H4z"/></svg><span class="lb">トップ</span></a>
-  <a href="./racers/"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="k" d="M4 4.5h4v4H4zM4 10h4v4H4zM4 15.5h4v4H4z"/><path d="M11 6.5h9M11 12h9M11 17.5h9"/></svg><span class="lb">出走表</span></a>
-  <a href="./highlights/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12S7 6.5 12 6.5 20 12 20 12s-3 5.5-8 5.5S4 12 4 12z"/><circle class="o" cx="12" cy="12" r="3"/></svg><span class="lb">見どころ</span></a>
-  <a href="./results/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V4"/><path d="M5 4h13.5v9H5z"/><path class="k" d="M5 4h4.5v4.5H5zM14 4h4.5v4.5H14zM9.5 8.5H14V13H9.5z"/></svg><span class="lb">結果</span></a>
-  <button id="moreBtn" aria-expanded="false" aria-controls="sheet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span class="lb">メニュー</span></button>
-</div></nav>
-<script>/* タブの拡大表示：文字の大きさが標準より大きいときだけ、長押し0.45秒で出す */
-(function(){var tb=document.querySelector("nav.tb"); if(!tb) return; var t=0, box=null;
-  function big(){ return parseFloat(getComputedStyle(document.documentElement).fontSize)>16.5; }
-  function hide(){ clearTimeout(t); if(box){ box.remove(); box=null; } }
-  var cur=null, st=null;
-  function fill(a){ if(!box||a===cur) return; cur=a; var sv=a.querySelector("svg"), lb=a.querySelector(".lb"); box.innerHTML=(sv?sv.outerHTML:"")+"<span>"+(lb?lb.textContent:"")+"</span>"; }
-  tb.addEventListener("pointerdown",function(e){ var a=e.target.closest("a,button"); if(!a||!big()) return; hide(); cur=null; st=a;
-    t=setTimeout(function(){ box=document.createElement("div"); box.className="tb-lc"; box.setAttribute("aria-hidden","true"); document.body.appendChild(box); tb.classList.add("lc-on"); fill(a); },450); });
-  tb.addEventListener("pointermove",function(e){ if(!box) return; var el=document.elementFromPoint(e.clientX,e.clientY), a=el&&el.closest&&el.closest("nav.tb a,nav.tb button"); if(a) fill(a); });
-  tb.addEventListener("pointerup",function(e){ if(box){ var a=cur; hide(); tb.classList.remove("lc-on"); if(a&&a!==st) a.click(); } else hide(); });
-  tb.addEventListener("pointercancel",function(){ hide(); tb.classList.remove("lc-on"); });
-  tb.addEventListener("contextmenu",function(e){ if(box) e.preventDefault(); });
-})();</script>
+<script>DZF.foot("top")</script>
 
 <script>
 (function(){
@@ -1264,34 +980,7 @@ window.dzFold=function(rows,key){
   function __vt(f){f();}
   document.getElementById("sgA").onclick=function(){__vt(function(){setMode("grid");});};
   document.getElementById("sgB").onclick=function(){__vt(function(){setMode("list");});};
-  var mb=document.getElementById("moreBtn"), sh=document.getElementById("sheet");
-  /* その他：後ろを暗くし、後ろのページを動かさない。閉じたら元の位置のまま（2026-11-08 けん「まとめて改善しよう」） */
-  var bd=document.getElementById("shbd"),keepY=0,bs=document.body.style;
-  /* 右上のメニュー（2026-11-12 けん「A」）：右上からも同じメニューを開く。開いた回数・選手を探した回数を数える（中身は送らない） */
-  var mt=document.getElementById("menuTop"),hb=document.querySelector("header.bar"),from="",MS=mt.innerHTML,XS='<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-  function cnt(k){try{var f=document.createElement("iframe");f.src="./in/c/menu/"+k+"/";f.title="";f.setAttribute("aria-hidden","true");f.tabIndex=-1;f.style.cssText="position:absolute;width:1px;height:1px;border:0;left:-9999px;top:0;visibility:hidden";document.body.appendChild(f);setTimeout(function(){if(f.parentNode)f.parentNode.removeChild(f);},15000);}catch(e){}}
-  function openSh(w){from=w==="top"?"top":"bottom";if(from==="top"){var y=Math.max(0,Math.round(hb.getBoundingClientRect().bottom));sh.classList.add("top");sh.style.top=y+"px";sh.style.maxHeight="calc(100dvh - "+y+"px - 58px - env(safe-area-inset-bottom))";}else{sh.classList.remove("top");sh.style.top="";var hy=Math.round(hb.getBoundingClientRect().bottom),th=document.querySelector("nav.tb").offsetHeight;sh.style.maxHeight=Math.max(160,innerHeight-hy-th)+"px";}cnt(from);keepY=window.scrollY;sh.hidden=false;bd.hidden=false;if(from==="top"){mt.setAttribute("aria-expanded","true");mt.innerHTML=XS;mt.setAttribute("aria-label","メニューを閉じる");}else{mb.setAttribute("aria-expanded","true");mb.className="on";mb.__h=mb.__h||mb.innerHTML;mb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="lb">閉じる</span>';}bs.position="fixed";bs.top=-keepY+"px";bs.left="0";bs.right="0";bs.width="100%";
-    ["header.bar",".wrap"].forEach(function(q){var e=document.querySelector(q);if(e)e.inert=true;});
-    mo(); setTimeout(function(){ if(__kb){var f=sh.querySelector("input,a,button");if(f)f.focus({preventScroll:true});} else { sh.tabIndex=-1; sh.focus({preventScroll:true}); } },30);}
-  var __kb=false;
-  function fitSh(){ if(sh.hidden||from==="top") return; var hy=Math.round(hb.getBoundingClientRect().bottom),th=document.querySelector("nav.tb").offsetHeight; sh.style.maxHeight=Math.max(160,innerHeight-hy-th)+"px"; mo(); }
-  addEventListener("resize",fitSh); addEventListener("orientationchange",function(){ setTimeout(fitSh,250); });
-  function mo(){sh.classList.toggle("sh-more",sh.scrollTop+sh.clientHeight<sh.scrollHeight-1);}
-  sh.addEventListener("scroll",mo,{passive:true});
-  sh.addEventListener("keydown",function(e){ if(e.key!=="Tab") return; var f=[].slice.call(sh.querySelectorAll("input,a[href],button")); var i=f.indexOf(document.activeElement);
-    if(e.shiftKey&&i<=0){e.preventDefault();mb.focus();} else if(!e.shiftKey&&(i===f.length-1||i<0)){e.preventDefault();mb.focus();} });
-  mb.addEventListener("keydown",function(e){ if(e.key==="Tab"&&e.shiftKey&&!sh.hidden){ e.preventDefault(); var f=sh.querySelectorAll("input,a[href],button"); if(f.length) f[f.length-1].focus(); } });
-  document.querySelectorAll("nav.tb a").forEach(function(a){ a.addEventListener("click",function(){ if(!sh.hidden) closeSh(); }); });
-  mb.addEventListener("keydown",function(e){ if(e.key==="Tab"&&!e.shiftKey&&!sh.hidden){ e.preventDefault(); var f=sh.querySelector("input,a,button"); if(f) f.focus(); } });
-  function closeSh(){if(sh.hidden)return;sh.hidden=true;bd.hidden=true;mb.setAttribute("aria-expanded","false");if(mb.__h)mb.innerHTML=mb.__h;mt.setAttribute("aria-expanded","false");mt.innerHTML=MS;mt.setAttribute("aria-label","メニュー");mb.className="";bs.position="";bs.top="";bs.left="";bs.right="";bs.width="";window.scrollTo(0,keepY);["header.bar",".wrap"].forEach(function(q){var e=document.querySelector(q);if(e)e.inert=false;});if(from!=="top"&&sh.contains(document.activeElement)||document.activeElement===document.body)mb.focus({preventScroll:true});}
-  mb.onclick=function(e){if(sh.hidden){__kb=e.detail===0;openSh("bottom");}else closeSh();};
-  mt.onclick=function(){if(sh.hidden)openSh("top");else closeSh();};
-  var qf=document.getElementById("menuQ");
-  qf.addEventListener("submit",function(e){e.preventDefault();var v=(qf.querySelector("input").value||"").trim().slice(0,40);try{sessionStorage.setItem("dzIn","menu/kensaku");}catch(x){}location.href="./players/"+(v?"?toban="+encodeURIComponent(v):"");});
-  bd.onclick=closeSh;
-  sh.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href="./#annH"]');if(!a)return;e.preventDefault();closeSh();var h=document.getElementById("annH");if(h&&!h.hidden)h.scrollIntoView({block:"start"});else location.href="./updates/";});
-  document.addEventListener("keydown",function(e){if(e.key==="Escape")closeSh();});
-  window.addEventListener("pageshow",function(e){if(e.persisted)closeSh();});
+  /* 上の帯・メニュー・下のタブは assets/dz1frame.js */
   /* 前の「#hikitsugi」で来たときは、フォローの控えのページへ（2026-11-08 独立ページに移した） */
   if(location.hash==="#hikitsugi") location.replace("./hikae/");
   var gsP=fetch("./data/gradeSchedule.json?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){GS=j;}).catch(function(){});

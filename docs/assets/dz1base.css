@@ -1,0 +1,104 @@
+/* データ攻め DZ-1：決まりの値・土台・上の帯・札・見出し。正本はここ（docs/assets/）。ページ側の <style> と読み込む順番を変えないこと（ページの <style> より前に読む） */
+/* =====================================================================
+   データ攻め デザインの決まり DZ-1（2026-12-10）
+   ・この画面の見た目は、下の決まりの値だけで書く。直書きの数字・色を足さない
+   ・大胆にするのは「24場の電光掲示板」1か所だけ。ほかは静かに
+   ===================================================================== */
+:root{
+  /* 色の役割（6＋枠番6＋格） */
+  --c-ink:#070b14;      /* ページの地 */
+  --c-board:#03050a;    /* 盤面：データの帯（端から端まで） */
+  --c-panel:#0d1422;    /* 札・シート */
+  --c-panel-2:#16203a;  /* 押した・選んだ */
+  --c-rule:rgba(255,255,255,.10);  /* 行の区切り */
+  --c-rule-2:#3a4763;   /* 枠線の札・入力欄 */
+  --c-text:#f4f6fa;     /* 文字 */
+  --c-text-2:#b4bfcf;   /* 添え（盤面でも 9:1） */
+  --c-text-3:#8b99b0;   /* 注記（札の上でも 5:1） */
+  --c-led:#ffb21a;      /* 合図：締切5分以内・選んだタブ・主ボタン。ほかに使わない */
+  --c-ok:#5cc8b0;       /* 堅め */
+  --c-warn:#ffb4a3;     /* 中止 */
+  --c-warn-bg:#2a0f0c;
+  --g-sg:#c13838;--g-lady:#f4c2d0;--g-lady-tx:#3a1020;
+  --tabbar:58px;
+  --on-light:#111111;  /* 明るい地（白・黄の枠・合図）の上の文字 */
+  --on-dark:#ffffff;   /* 濃い地（黒・赤・青・緑の枠）の上の文字 */
+  --c-yt:#e0261b;
+  --c-track:#4a5878;   /* 進み具合のまだのコマ（盤面と3:1） */
+  --hair:1px;          /* 区切りの細線 */      /* YouTube の印だけ */
+  --wk1:#f4f4f4;--wk2:#111111;--wk3:#d82a33;--wk4:#2b6fdc;--wk5:#f2d02e;--wk6:#22843d;
+  /* 書体：題字・数字・本文の3つ。役割を混ぜない */
+  --c-brand:#f4f6fa;   /* ロゴ（2026-12-12 けん裁定で橙から白へ。合図の橙と分ける） */
+  --f-disp:"Dela Gothic One",sans-serif;
+  --f-num:"Bebas Neue",sans-serif;
+  --f-body:-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",Meiryo,sans-serif;
+  /* 文字の段階（これ以外の大きさは使わない） */
+  --t-xs:.75rem;--t-sm:.875rem;--t-md:1rem;--t-lg:1.25rem;--t-xl:1.5rem;--t-2xl:2rem;--t-3xl:2.75rem;
+  /* 余白の段階（4の倍数） */
+  --s1:.25rem;--s2:.5rem;--s3:.75rem;--s4:1rem;--s5:1.5rem;--s6:2rem;--s7:3rem;
+  --gut:16px;           /* 画面の左右 */
+  --hit:44px;           /* 押せる所の最小 */
+  /* 動き */
+  --ease-out:cubic-bezier(0.23,1,0.32,1);--ease-in-out:cubic-bezier(0.77,0,0.175,1);--ease-drawer:cubic-bezier(0.32,0.72,0,1);
+  --d-fast:140ms;--d-base:240ms;--d-slow:320ms;--d-sheet:480ms;
+  /* 古い部品が読む名前（中身は上の役割へつなぐだけ） */
+  --tx:var(--c-text);--dim:var(--c-text-2);--mute:var(--c-text-3);--line:var(--c-rule);--cell:var(--c-panel);--bg:var(--c-ink);--bar:var(--c-ink);--gold:var(--c-led);--blue:var(--c-text);
+  --accent:var(--c-led);--accent-2:var(--c-ok);--led:var(--c-led);--led-soft:var(--c-text-2);
+  --t-text:var(--c-text);--t-text-soft:var(--c-text-2);--t-dim:var(--c-text-2);--t-mute:var(--c-text-3);--t-mute-2:var(--c-text-3);
+  --t-line-strong:var(--c-rule-2);--t-surface:var(--c-panel);--t-surface-2:var(--c-panel-2);--t-bg:var(--c-ink);--t-bg-deep:var(--c-board);--board:var(--c-board);--hot:var(--c-led);
+  color-scheme:dark;
+}
+/* ---------- 土台 ---------- */
+*,*::before,*::after{box-sizing:border-box;border-radius:0}
+html{background:var(--c-ink);scroll-padding-bottom:72px}
+body{margin:0;color:var(--c-text);background:var(--c-ink);font:400 var(--t-md)/1.6 var(--f-body);-webkit-text-size-adjust:100%;padding-bottom:calc(var(--tabbar) + var(--s2) + env(safe-area-inset-bottom))}
+a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit}
+h1,h2,h3,p{margin:0}
+h2,h3{text-wrap:balance}p{text-wrap:pretty}
+.num{font-family:var(--f-num);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.vh{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+html,body{overflow-x:clip}
+html.vs-open{overflow:hidden}
+[hidden]{display:none!important}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--c-text);outline-offset:2px}
+.wrap{max-width:600px;margin:0 auto;padding:0 var(--gut) var(--s5)}
+/* 盤面の帯：.wrap の左右余白を打ち消して端から端まで */
+.nx,.nx3,.rz,.cxl,.sbt-r,.sbt-more,.fol-box,.ip-box,.ann,.ans-g,.promo,.smap,.ch-rail{margin-left:calc(var(--gut) * -1);margin-right:calc(var(--gut) * -1)}
+
+/* ---------- 上部バー・日付の帯 ---------- */
+header.bar{position:sticky;top:0;z-index:30;background:var(--c-ink);border-bottom:1px solid var(--c-rule)}
+.bar-in{max-width:600px;min-height:4rem;padding-top:var(--s1);padding-bottom:var(--s1);margin:0 auto;display:flex;align-items:center;gap:var(--s3);padding:0 var(--gut)}
+.brand{display:flex;align-items:center;gap:var(--s3);min-height:var(--hit)}
+.brand svg{height:40px;width:auto;flex:none;display:block}
+.brand .wm{display:flex;flex-direction:column;gap:var(--s1)}
+.brand b{font:400 var(--t-xl)/1 var(--f-disp);letter-spacing:.04em;white-space:nowrap}
+.brand i{font:400 var(--t-xs)/1 var(--f-disp);font-style:normal;letter-spacing:.3em;color:var(--c-text-3);white-space:nowrap}
+.bar .sp{flex:1}
+.bar .sr{display:flex;align-items:center;justify-content:center;width:var(--hit);height:var(--hit);margin-right:calc(var(--s3) * -1);padding:0;border:0;background:none;cursor:pointer}
+.bar .sr svg{width:22px;height:22px;stroke:var(--c-text);fill:none;stroke-width:1.6;stroke-linecap:round}
+.waku{display:flex;height:var(--s1)}.waku i{flex:1}
+.waku i:nth-child(1){background:var(--wk1)}.waku i:nth-child(2){background:var(--wk2);box-shadow:inset 0 0 0 1px var(--c-rule-2)}.waku i:nth-child(3){background:var(--wk3)}.waku i:nth-child(4){background:var(--wk4)}.waku i:nth-child(5){background:var(--wk5)}.waku i:nth-child(6){background:var(--wk6)}
+.cap{border-bottom:1px solid var(--c-rule)}
+.cap-in{max-width:600px;margin:0 auto;padding:var(--s2) var(--gut);display:flex;align-items:baseline;gap:var(--s3)}
+.cap .dt{font-size:var(--t-sm);font-weight:700;white-space:nowrap}
+.cap .tg{margin-left:auto;font-size:var(--t-xs);color:var(--c-text-2);text-align:right;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
+
+/* ---------- 札（小さな印）---------- */
+.gr{display:inline-block;flex:none;white-space:nowrap;padding:0 var(--s1);font:700 var(--t-xs)/1.6667 var(--f-body);color:var(--c-text);background:transparent;box-shadow:inset 0 0 0 1px var(--c-rule-2)}
+.gr.g1{box-shadow:inset 0 0 0 1px var(--c-text)}.gr.sg{background:var(--g-sg);box-shadow:none}.gr.lf{background:var(--g-lady);color:var(--g-lady-tx);box-shadow:none}
+.wk{display:inline-flex;align-items:center;justify-content:center;min-width:1.375rem;height:1.375rem;padding:0 .125rem;box-sizing:border-box;flex:none;font:400 var(--t-md)/1 var(--f-num);font-style:normal}
+.wk1{background:var(--wk1);color:var(--on-light)}.wk2{background:var(--wk2);color:var(--on-dark)}.wk3{background:var(--wk3);color:var(--on-dark)}.wk4{background:var(--wk4);color:var(--on-dark)}.wk5{background:var(--wk5);color:var(--on-light)}.wk6{background:var(--wk6);color:var(--on-dark)}
+.ic{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ic.nt,.ic.mn,.ic.lf{color:var(--c-text-3)}
+
+/* ---------- 見出し ---------- */
+/* 段のまとまり：小さな字だけ。線・大文字・字間の広げはしない */
+.bk{margin:var(--s7) 0 0;font-size:var(--t-sm);font-weight:700;color:var(--c-text-3)}
+.bk small{display:none}
+.sh{display:flex;align-items:baseline;gap:var(--s3);margin:var(--s5) 0 var(--s3);font:400 var(--t-lg)/1.3 var(--f-disp);letter-spacing:.02em}
+.bk+.sh,.bk+section .sh:first-child,#sbTH{margin-top:var(--s3)}
+.sh>span:not([id]):not(.meta):not(.num){display:none}
+.sh .meta,.sh .num{font:400 var(--t-xs)/1 var(--f-body);color:var(--c-text-3)}
+.sh a{margin-left:auto;display:inline-flex;align-items:center;justify-content:flex-end;min-height:var(--hit);min-width:var(--hit);font:700 var(--t-sm)/1 var(--f-body);color:var(--c-text-2)}
+.chh #chH2{font:inherit!important;color:inherit!important;letter-spacing:inherit!important}
