@@ -50,7 +50,7 @@
 .gb-plain{border:0;box-shadow:inset 0 0 0 1px var(--c-rule-2);color:var(--c-text-2)}
 
 /* レースの格子 */
-.rgrid{gap:2px;margin-top:var(--s3)}
+.rgrid{grid-template-columns:repeat(auto-fill,minmax(5.5rem,1fr));gap:2px;margin-top:var(--s3)}
 .rbtn{all:unset;box-sizing:border-box;position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;min-height:76px;padding:var(--s2) var(--s2) var(--s3);background:var(--c-panel);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .rbtn:active{background:var(--c-panel-2)}
 .rbtn:focus-visible{outline:2px solid var(--c-text);outline-offset:-2px}
@@ -61,13 +61,13 @@
 .rbtn.closed .rno{color:var(--c-text-3)}
 .rbtn.closed .dl{font:400 var(--t-xs)/1.4 var(--f-body);color:var(--c-text-3)}
 .rbtn.chushi .dl{font:700 var(--t-xs)/1.4 var(--f-body);color:var(--c-warn)}
-.rbtn.nx{box-shadow:inset 0 -2px 0 var(--c-text)}
-.rbtn.t15{box-shadow:inset 0 -2px 0 var(--c-text-3)}
-.rbtn.t5{box-shadow:inset 0 -4px 0 var(--c-led)}
+.rbtn.nx{box-shadow:inset 0 2px 0 var(--c-text)}
+.rbtn.t15{box-shadow:inset 0 2px 0 var(--c-text-3)}
+.rbtn.t5{box-shadow:inset 0 4px 0 var(--c-led)}
 .rbtn .dot{top:var(--s2);right:var(--s2);width:auto;height:auto;padding:0 var(--s1);background:none;box-shadow:inset 0 0 0 1px var(--c-rule-2);font:700 var(--t-xs)/1.5 var(--f-body);color:var(--c-text-2)}
 .rbtn .dot-高{color:var(--c-text);box-shadow:inset 0 0 0 1px var(--c-text)}
 .rbtn .rbtn-om{top:auto;bottom:var(--s2);left:auto;right:var(--s2)}
-.rbtn .rbtn-down{margin-top:var(--s2);font-size:var(--t-xs);color:var(--c-text-2);line-height:1.3}
+.rbtn .rbtn-down{white-space:nowrap;margin-top:var(--s2);font-size:var(--t-xs);color:var(--c-text-2);line-height:1.3}
 .rbtn .rbtn-down b{color:var(--c-text)}
 
 /* レースの頭（盤面の帯） */
@@ -134,3 +134,54 @@
 .ptab-b{min-width:var(--hit)}
 .shu td.shu-empty{color:var(--c-text-3)}
 .nums .h a{position:relative;display:inline-block}.nums .h a::after{content:"";position:absolute;left:-4px;right:-4px;top:-13px;bottom:-13px}
+
+/* ===== 検査1（71点）の直し ===== */
+/* 1 レースの帯が出たら上の帯を隠す（重ならないように） */
+header.bar{transition:transform var(--d-base) var(--ease-out)}
+body:has(#rbar:not([hidden])) header.bar{transform:translateY(-100%)}
+@media (prefers-reduced-motion:reduce){header.bar{transition:none}}
+/* 2・5・15 保存の帯：1段44px・タブの真上・選ぶ前は控えめ。低い画面では選ぶまで出さない */
+.kb-bar{bottom:calc(var(--tabbar) + env(safe-area-inset-bottom))}
+.kb-bari{gap:2px;padding:0}
+.kb-bari button,.kb-bari a{min-height:var(--hit);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kb-barp{padding:var(--s1) var(--gut) 0;font-size:var(--t-xs)}
+.kb-bar.kb-empty .kb-bari .kb-bs{background:none;color:var(--c-text);box-shadow:inset 0 0 0 1px var(--c-rule-2)}
+body.kb-has{padding-bottom:calc(var(--tabbar) + var(--hit) + var(--s5) + env(safe-area-inset-bottom))!important}
+@media (max-height:500px){.kb-bar.kb-empty{display:none!important}}
+/* 4 箱を外す：リンクは区切り線の文字の行、札は「項目 値」の文 */
+.race-links{grid-template-columns:1fr 1fr;column-gap:var(--s4);row-gap:0;margin-top:var(--s3);border-top:var(--hair) solid var(--c-rule)}
+.race-links .offlink,.race-links .watchbtn{justify-content:flex-start;text-align:left;padding:0;box-shadow:none;border-bottom:var(--hair) solid var(--c-rule)!important;font-weight:700}
+.race-links .offlink-result,.race-links .watchbtn.on{box-shadow:none;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+.rs .dzt-row{column-gap:var(--s4);row-gap:0}
+.rs .dzt-b{box-shadow:none;border-bottom:var(--hair) solid var(--c-rule);text-align:left;justify-content:flex-start;padding:0}
+.chips{gap:var(--s1) var(--s4)}
+.chips .chip{box-shadow:none;padding:0;min-height:0}
+.chips .chip-arare-高{box-shadow:none;font-weight:700}
+.chips .chip-link{min-height:var(--hit)}
+.ns-badge{border:0;padding:0;background:none}
+.kinmotor{background:none;border:0;padding:0}
+.badge-detail{text-decoration:underline;text-underline-offset:3px;padding:0}
+.rnav{gap:0;border-top:var(--hair) solid var(--c-rule);border-bottom:var(--hair) solid var(--c-rule)}
+.rnav-b{background:none;border:0;box-shadow:none}
+.rnav-b + .rnav-b{border-left:var(--hair) solid var(--c-rule)}
+.rnav-off{visibility:hidden}
+/* 6 選んでいる物は、どこでも「橙の下線＋太字」 */
+.sortbar,.ptab{gap:0 var(--s4);border-bottom:var(--hair) solid var(--c-rule)}
+.sortbtn,.ptab-b{display:inline-flex;align-items:center;justify-content:center;padding:0 var(--s1);box-shadow:none}
+.sortbtn.on,.ptab-b.on,.kb-t[aria-pressed="true"],.kb-u[aria-pressed="true"],.kb-wb[aria-pressed="true"],.yomibtn.on,.zbtn.on{background:none!important;color:var(--c-text)!important;border-color:var(--c-rule-2)!important;box-shadow:inset 0 -2px 0 var(--c-led)!important;font-weight:700}
+/* 7 角丸なし */
+.rs .dzom-btn{border-radius:0!important}
+.kmr-seg + .kmr-seg{box-shadow:inset 1px 0 0 var(--c-ink)}
+/* 13・17・18 */
+.cmp6 .ns-nm{display:inline-block;max-width:4.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle}
+.cmp6 .kyu{margin-left:0}
+.crumb:empty{display:none}
+.card-legend .nw{white-space:nowrap;margin-right:var(--s2)}
+.boat .lane-bar[style*="#000000"]{box-shadow:inset 0 0 0 1px var(--c-text-3)}
+.vr .venue-day{box-shadow:none}
+.rh-pg{gap:0;border-top:var(--hair) solid var(--c-rule);border-bottom:var(--hair) solid var(--c-rule)}
+.rh-pb{box-shadow:none}
+.rh-pb + .rh-pb{border-left:var(--hair) solid var(--c-rule)}
+.cmp6 .ns-body{overflow-x:auto;overscroll-behavior-x:contain}
+.cmp6 table{min-width:21rem}
+.cmp6 th,.cmp6 td{white-space:nowrap}

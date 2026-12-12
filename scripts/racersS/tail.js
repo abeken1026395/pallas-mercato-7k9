@@ -3,6 +3,7 @@
 var DZ_PRESS=".watchbtn,.sortbtn,.yomibtn,.fortune-bar,.zbtn,.fortune-reset,.harvest-x,.harvest-all,.rchip[data-k],.my-row[data-k]";
 function dzA11y(){
   var app=document.getElementById("app"); if(!app) return;
+  var rt=app.querySelector(".race-head .rt"); if(rt){ rt.setAttribute("role","heading"); rt.setAttribute("aria-level","2"); rt.tabIndex=-1; }
   Array.prototype.forEach.call(app.querySelectorAll(DZ_PRESS),function(el){
     if(/^(A|BUTTON)$/.test(el.tagName)) return;
     el.setAttribute("role","button"); if(el.tabIndex<0) el.tabIndex=0;
@@ -22,9 +23,79 @@ function dzFocusKey(el){
 (function(){
   var base=render;
   render=function(){
-    var k=dzFocusKey(document.activeElement), y=window.scrollY;
+    var k=dzFocusKey(document.activeElement), y=window.scrollY, sg=view.page+"|"+(view.key||"")+"|"+(view.rno||"");
     base(); dzA11y();
-    if(k){ var all=document.querySelectorAll("#app "+k.s), el=all[k.i]||all[0]; if(el&&el.focus){ el.focus({preventScroll:true}); window.scrollTo(0,y); } }
+    if(k&&sg===(view.page+"|"+(view.key||"")+"|"+(view.rno||""))){ var all=document.querySelectorAll("#app "+k.s), el=all[k.i]||all[0]; if(el&&el.focus){ el.focus({preventScroll:true}); window.scrollTo(0,y); } }
   };
   dzA11y();
+})();
+
+/* --- 文字の整え（本番の siteFrame.js・kata.js と同じ：全角英数字を半角に、絵文字・飾りの矢印・「──」を外す） --- */
+var DZ_EMO=/(?:\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}])️?|️|‍/gu;
+var DZ_FIX=/[０-９Ａ-Ｚａ-ｚ\u{1F1E6}-\u{1F1FF}‍️→›»—―─]|\p{Extended_Pictographic}/u;
+var DZ_KEEP="📍©®★☆▶◀▲▼△▽◆◇■□●○◎✓✔✕✖";
+function dzText(root){
+  if(!root) return;
+  var tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),n,list=[];
+  while((n=tw.nextNode())) list.push(n);
+  list.forEach(function(t){
+    var v=t.nodeValue; if(!DZ_FIX.test(v)) return;
+    var p=t.parentElement; if(!p||p.closest("script,style,textarea,svg,code,pre,footer,input")) return;
+    var nv=v.replace(/[０-９Ａ-Ｚａ-ｚ]/g,function(c){ return String.fromCharCode(c.charCodeAt(0)-0xFEE0); })
+      .replace(/⭐️?/g,"★").replace(DZ_EMO,function(s){ var c=Array.from(s)[0]; return DZ_KEEP.indexOf(c)>=0?c:""; });
+    if(p.closest("a,button,[role=button]")) nv=nv.replace(/\s*(?:→|›|»)\s*$/,"").replace(/^\s*(?:→|›)\s*/,"");
+    nv=nv.replace(/[—―─]{2}\s*(?=[」』）)]|$)/g,"").replace(/([。、！？」』])\s*[—―─]{2}\s*/g,"$1").replace(/\s*[—―─]{2}\s*/g,"。");
+    if(nv===v) return;
+    var host=p.closest("a,button,[role=button],label");
+    if(!nv.trim()&&host&&host.textContent.replace(v,"").trim()===""&&!host.getAttribute("aria-label")) return;
+    t.nodeValue=nv.replace(/^\s+(?=\S)/,"");
+  });
+}
+
+/* --- 保存の帯：選ぶ前は控えめ・案内は読み上げ用だけ・押したら短く知らせる --- */
+(function(){
+  var base=kbBar;
+  kbBar=function(){
+    base();
+    if(!KB_BAR) return;
+    var n=(view.page==="race"&&KB_CUR)?kbCur().length:0, bp=document.getElementById("kbBarP");
+    KB_BAR.classList.toggle("kb-empty",!n);
+    if(bp&&!bp.__dzMsg) bp.classList.toggle("vh",!n);
+    var sb=document.getElementById("kbBarSave");
+    if(sb&&!sb.__dz){ sb.__dz=1; sb.addEventListener("click",function(){
+      if(kbCur().length) return;
+      bp.textContent="艇番を選んでください"; bp.hidden=false; bp.classList.remove("vh"); bp.__dzMsg=1;
+      setTimeout(function(){ bp.__dzMsg=0; kbBar(); },2400);
+    }); }
+    dzText(KB_BAR);
+  };
+})();
+
+/* --- 画面を移ったら見出しへフォーカスを移す・日付のタブは押すボタンに・凡例 --- */
+var DZ_SIG=null;
+function dzSig(){ return view.page+"|"+(view.key||"")+"|"+(view.rno||""); }
+function dzAfter(){
+  var app=document.getElementById("app");
+  var tl=app.querySelector(".date-tabs"); if(tl) tl.removeAttribute("role");
+  Array.prototype.forEach.call(app.querySelectorAll(".date-tab"),function(b){ b.removeAttribute("role"); b.removeAttribute("aria-selected"); b.setAttribute("aria-pressed",b.classList.contains("on")?"true":"false"); });
+  var rt=app.querySelector(".race-head .rt"); if(rt){ rt.setAttribute("role","heading"); rt.setAttribute("aria-level","2"); rt.tabIndex=-1; }
+  if(view.page==="venues"&&app.querySelector(".venue-card")&&!app.querySelector(".dz-lg")){
+    var lg=document.createElement("p"); lg.className="legend-note dz-lg";
+    lg.textContent="右の大きな数字は次のレースと締切。上の線：細い灰＝締切15分以内、太い橙＝5分以内";
+    var first=app.querySelector(".venue-card"); first.parentNode.insertBefore(lg,first);
+  }
+  dzText(app); dzText(document.getElementById("updated"));
+}
+(function(){
+  var base=render;
+  render=function(){
+    var prev=DZ_SIG;
+    base(); dzAfter();
+    DZ_SIG=dzSig();
+    if(prev!==null&&prev!==DZ_SIG){
+      var t=view.page==="race"?document.querySelector(".race-head .rt"):view.page==="races"?document.getElementById("crumb"):document.querySelector(".pg-h h1");
+      if(t){ if(t.tabIndex<0) t.tabIndex=-1; t.focus({preventScroll:true}); }
+    }
+  };
+  dzAfter(); DZ_SIG=dzSig(); dzText(document.querySelector(".pg-h"));
 })();

@@ -657,7 +657,7 @@ body.kb-has{padding-bottom:calc(144px + env(safe-area-inset-bottom))!important}
 .gb-plain{border:0;box-shadow:inset 0 0 0 1px var(--c-rule-2);color:var(--c-text-2)}
 
 /* レースの格子 */
-.rgrid{gap:2px;margin-top:var(--s3)}
+.rgrid{grid-template-columns:repeat(auto-fill,minmax(5.5rem,1fr));gap:2px;margin-top:var(--s3)}
 .rbtn{all:unset;box-sizing:border-box;position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;min-height:76px;padding:var(--s2) var(--s2) var(--s3);background:var(--c-panel);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .rbtn:active{background:var(--c-panel-2)}
 .rbtn:focus-visible{outline:2px solid var(--c-text);outline-offset:-2px}
@@ -668,13 +668,13 @@ body.kb-has{padding-bottom:calc(144px + env(safe-area-inset-bottom))!important}
 .rbtn.closed .rno{color:var(--c-text-3)}
 .rbtn.closed .dl{font:400 var(--t-xs)/1.4 var(--f-body);color:var(--c-text-3)}
 .rbtn.chushi .dl{font:700 var(--t-xs)/1.4 var(--f-body);color:var(--c-warn)}
-.rbtn.nx{box-shadow:inset 0 -2px 0 var(--c-text)}
-.rbtn.t15{box-shadow:inset 0 -2px 0 var(--c-text-3)}
-.rbtn.t5{box-shadow:inset 0 -4px 0 var(--c-led)}
+.rbtn.nx{box-shadow:inset 0 2px 0 var(--c-text)}
+.rbtn.t15{box-shadow:inset 0 2px 0 var(--c-text-3)}
+.rbtn.t5{box-shadow:inset 0 4px 0 var(--c-led)}
 .rbtn .dot{top:var(--s2);right:var(--s2);width:auto;height:auto;padding:0 var(--s1);background:none;box-shadow:inset 0 0 0 1px var(--c-rule-2);font:700 var(--t-xs)/1.5 var(--f-body);color:var(--c-text-2)}
 .rbtn .dot-高{color:var(--c-text);box-shadow:inset 0 0 0 1px var(--c-text)}
 .rbtn .rbtn-om{top:auto;bottom:var(--s2);left:auto;right:var(--s2)}
-.rbtn .rbtn-down{margin-top:var(--s2);font-size:var(--t-xs);color:var(--c-text-2);line-height:1.3}
+.rbtn .rbtn-down{white-space:nowrap;margin-top:var(--s2);font-size:var(--t-xs);color:var(--c-text-2);line-height:1.3}
 .rbtn .rbtn-down b{color:var(--c-text)}
 
 /* レースの頭（盤面の帯） */
@@ -742,6 +742,57 @@ body.kb-has{padding-bottom:calc(144px + env(safe-area-inset-bottom))!important}
 .shu td.shu-empty{color:var(--c-text-3)}
 .nums .h a{position:relative;display:inline-block}.nums .h a::after{content:"";position:absolute;left:-4px;right:-4px;top:-13px;bottom:-13px}
 
+/* ===== 検査1（71点）の直し ===== */
+/* 1 レースの帯が出たら上の帯を隠す（重ならないように） */
+header.bar{transition:transform var(--d-base) var(--ease-out)}
+body:has(#rbar:not([hidden])) header.bar{transform:translateY(-100%)}
+@media (prefers-reduced-motion:reduce){header.bar{transition:none}}
+/* 2・5・15 保存の帯：1段44px・タブの真上・選ぶ前は控えめ。低い画面では選ぶまで出さない */
+.kb-bar{bottom:calc(var(--tabbar) + env(safe-area-inset-bottom))}
+.kb-bari{gap:2px;padding:0}
+.kb-bari button,.kb-bari a{min-height:var(--hit);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kb-barp{padding:var(--s1) var(--gut) 0;font-size:var(--t-xs)}
+.kb-bar.kb-empty .kb-bari .kb-bs{background:none;color:var(--c-text);box-shadow:inset 0 0 0 1px var(--c-rule-2)}
+body.kb-has{padding-bottom:calc(var(--tabbar) + var(--hit) + var(--s5) + env(safe-area-inset-bottom))!important}
+@media (max-height:500px){.kb-bar.kb-empty{display:none!important}}
+/* 4 箱を外す：リンクは区切り線の文字の行、札は「項目 値」の文 */
+.race-links{grid-template-columns:1fr 1fr;column-gap:var(--s4);row-gap:0;margin-top:var(--s3);border-top:var(--hair) solid var(--c-rule)}
+.race-links .offlink,.race-links .watchbtn{justify-content:flex-start;text-align:left;padding:0;box-shadow:none;border-bottom:var(--hair) solid var(--c-rule)!important;font-weight:700}
+.race-links .offlink-result,.race-links .watchbtn.on{box-shadow:none;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+.rs .dzt-row{column-gap:var(--s4);row-gap:0}
+.rs .dzt-b{box-shadow:none;border-bottom:var(--hair) solid var(--c-rule);text-align:left;justify-content:flex-start;padding:0}
+.chips{gap:var(--s1) var(--s4)}
+.chips .chip{box-shadow:none;padding:0;min-height:0}
+.chips .chip-arare-高{box-shadow:none;font-weight:700}
+.chips .chip-link{min-height:var(--hit)}
+.ns-badge{border:0;padding:0;background:none}
+.kinmotor{background:none;border:0;padding:0}
+.badge-detail{text-decoration:underline;text-underline-offset:3px;padding:0}
+.rnav{gap:0;border-top:var(--hair) solid var(--c-rule);border-bottom:var(--hair) solid var(--c-rule)}
+.rnav-b{background:none;border:0;box-shadow:none}
+.rnav-b + .rnav-b{border-left:var(--hair) solid var(--c-rule)}
+.rnav-off{visibility:hidden}
+/* 6 選んでいる物は、どこでも「橙の下線＋太字」 */
+.sortbar,.ptab{gap:0 var(--s4);border-bottom:var(--hair) solid var(--c-rule)}
+.sortbtn,.ptab-b{display:inline-flex;align-items:center;justify-content:center;padding:0 var(--s1);box-shadow:none}
+.sortbtn.on,.ptab-b.on,.kb-t[aria-pressed="true"],.kb-u[aria-pressed="true"],.kb-wb[aria-pressed="true"],.yomibtn.on,.zbtn.on{background:none!important;color:var(--c-text)!important;border-color:var(--c-rule-2)!important;box-shadow:inset 0 -2px 0 var(--c-led)!important;font-weight:700}
+/* 7 角丸なし */
+.rs .dzom-btn{border-radius:0!important}
+.kmr-seg + .kmr-seg{box-shadow:inset 1px 0 0 var(--c-ink)}
+/* 13・17・18 */
+.cmp6 .ns-nm{display:inline-block;max-width:4.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle}
+.cmp6 .kyu{margin-left:0}
+.crumb:empty{display:none}
+.card-legend .nw{white-space:nowrap;margin-right:var(--s2)}
+.boat .lane-bar[style*="#000000"]{box-shadow:inset 0 0 0 1px var(--c-text-3)}
+.vr .venue-day{box-shadow:none}
+.rh-pg{gap:0;border-top:var(--hair) solid var(--c-rule);border-bottom:var(--hair) solid var(--c-rule)}
+.rh-pb{box-shadow:none}
+.rh-pb + .rh-pb{border-left:var(--hair) solid var(--c-rule)}
+.cmp6 .ns-body{overflow-x:auto;overscroll-behavior-x:contain}
+.cmp6 table{min-width:21rem}
+.cmp6 th,.cmp6 td{white-space:nowrap}
+
 </style>
 <link rel="stylesheet" href="./assets/dz1ui.css?v=1">
 <script src="./assets/dz1frame.js?v=1"></script>
@@ -798,7 +849,7 @@ function calcViewport(){
 var HOME_BRANCH = {"01":"群馬","02":"埼玉","03":"東京","04":"東京","05":"東京","06":"静岡","07":"愛知","08":"愛知","09":"三重","10":"福井","11":"滋賀","12":"大阪","13":"兵庫","14":"徳島","15":"香川","16":"岡山","17":"広島","18":"山口","19":"山口","20":"福岡","21":"福岡","22":"福岡","23":"佐賀","24":"長崎"};
 var LANE_COLOR = {1:["#f4f4f4","#0b1726"],2:["#000000","#ffffff"],3:["#d82a33","#ffffff"],4:["#2b6fdc","#ffffff"],5:["#f2d02e","#0b1726"],6:["#1f8540","#ffffff"]}; /* プロ化3 第2弾：トップの6色の線と同じ色 */
 /* 決まり手カテゴリ色（dataviz検証済み: CVD ΔE 41+）。その他＝抜き・恵まれ */
-var KMR_COLS = {"逃げ":"#3987e5","差し":"#199e70","まくり":"#d6d6d6","まくり差し":"#dcbd78","その他":"#5c6773"};
+var KMR_COLS = {"逃げ":"#f4f6fa","差し":"#b4bfcf","まくり":"#7f8ca3","まくり差し":"#4a5878","その他":"#2a3448"}; /* DZ-1：決まりの明るさの段（色だけに頼らない） */
 
 var col = {}; RAW.columns.forEach(function(c,i){ col[c]=i; });
 function g(row,name){ var i=col[name]; return i===undefined ? "" : String(row[i]==null?"":row[i]); }
@@ -1368,7 +1419,7 @@ function renderBody(){
 }
 
 function renderVenues(app,crumb,keys){
-  crumb.innerHTML="場を選択";
+  crumb.innerHTML="";
   var byDate={};
   keys.forEach(function(k){ var v=venues[k]; (byDate[v.hd]=byDate[v.hd]||[]).push(v); });
   var dates=Object.keys(byDate).sort();
@@ -1621,8 +1672,8 @@ function cmp6Table(boats){
   var head='<tr><th>枠・選手</th><th>級</th>'+cols.map(function(c){return '<th>'+c[1]+'</th>';}).join("")+'</tr>';
   var rows=boats.map(function(row){
     var lane=parseInt(g(row,"枠"));
-    var nm=g(row,"氏名").replace(/　+/g,"").slice(0,4);
-    return '<tr><td>'+laneChip(lane)+'<span class="ns-nm">'+esc(nm)+'</span></td><td>'+esc(g(row,"級別"))+'</td>'
+    var nm=g(row,"氏名").replace(/　+/g,"");
+    return '<tr><td>'+laneChip(lane)+'<span class="ns-nm">'+esc(nm)+'</span></td><td><span class="kyu kyu-'+esc(g(row,"級別"))+'">'+esc(g(row,"級別"))+'</span></td>'
       +cols.map(function(c,j){
         var x=parseFloat(g(row,c[0]));
         if(isNaN(x)) return '<td>-</td>';
@@ -2134,7 +2185,7 @@ function renderRace(app,crumb,v){
     html+='<div class="panel panel-arare"><div class="ttl">荒れサイン（'+esc((arare&&arare.max_score)||"-")+'点中'+esc(ar.score)+'点）</div><ul>'+ar.factors.map(function(f){return '<li>'+esc(f)+'（'+(/荒れ度高/.test(f)?2:1)+'点）</li>';}).join("")+'</ul><div class="arare-def">6点の内訳：水面の荒れ度（高2点・中1点）、1号艇の級別、1号艇の当地勝率、4号艇のスタート、1号艇の機力（各1点）</div></div>';
   }
   /* ①の下振れ要因（highlights.json の値をそのまま表示。新規集計はしない） */
-  if(hl&&hl.df){ mido+=downFactorPanel(hl.df); midoParts.push('下振れ要因'+((hl.df.count)||0)+'つ'); }
+  if(hl&&hl.df){ mido+=downFactorPanel(hl.df); midoParts.push((hl.df.count)?'下振れ要因'+hl.df.count+'つ':'下振れ要因なし'); }
   /* 展開（複数シナリオ・断定なし。見立て/波及は非表示） */
   if(hl&&hl.tenkai&&hl.tenkai.length){
     midoParts.push('展開'); mido+='<div class="panel panel-tenkai"><div class="ttl">展開の見どころ</div><ul>'
@@ -2191,7 +2242,7 @@ function renderRace(app,crumb,v){
   html+=cmp6Table(boats);
   html+=wakuStatsTable(rc.boats);
   html+=nigeSecondTable(rc.boats);
-  html+='<div class="card-legend">札：<span class="sw sw-j">点線</span>数字から出した判定<span class="sw sw-l">丸</span>地元<span class="sw sw-f">太線</span>F持ち</div>';
+  html+='<div class="card-legend">札：<span class="nw"><span class="sw sw-j">点線</span>数字から出した判定</span><span class="nw"><span class="sw sw-l">丸</span>地元</span><span class="nw"><span class="sw sw-f">太線</span>F持ち</span></div>';
   html+=boats.map(function(row){ return boatCard(row,v,hl,minST,maxST,maxMotor); }).join("");
 
   html+=yomiBox(v,view.rno);
@@ -2724,6 +2775,7 @@ setInterval(function(){
 var DZ_PRESS=".watchbtn,.sortbtn,.yomibtn,.fortune-bar,.zbtn,.fortune-reset,.harvest-x,.harvest-all,.rchip[data-k],.my-row[data-k]";
 function dzA11y(){
   var app=document.getElementById("app"); if(!app) return;
+  var rt=app.querySelector(".race-head .rt"); if(rt){ rt.setAttribute("role","heading"); rt.setAttribute("aria-level","2"); rt.tabIndex=-1; }
   Array.prototype.forEach.call(app.querySelectorAll(DZ_PRESS),function(el){
     if(/^(A|BUTTON)$/.test(el.tagName)) return;
     el.setAttribute("role","button"); if(el.tabIndex<0) el.tabIndex=0;
@@ -2743,11 +2795,81 @@ function dzFocusKey(el){
 (function(){
   var base=render;
   render=function(){
-    var k=dzFocusKey(document.activeElement), y=window.scrollY;
+    var k=dzFocusKey(document.activeElement), y=window.scrollY, sg=view.page+"|"+(view.key||"")+"|"+(view.rno||"");
     base(); dzA11y();
-    if(k){ var all=document.querySelectorAll("#app "+k.s), el=all[k.i]||all[0]; if(el&&el.focus){ el.focus({preventScroll:true}); window.scrollTo(0,y); } }
+    if(k&&sg===(view.page+"|"+(view.key||"")+"|"+(view.rno||""))){ var all=document.querySelectorAll("#app "+k.s), el=all[k.i]||all[0]; if(el&&el.focus){ el.focus({preventScroll:true}); window.scrollTo(0,y); } }
   };
   dzA11y();
+})();
+
+/* --- 文字の整え（本番の siteFrame.js・kata.js と同じ：全角英数字を半角に、絵文字・飾りの矢印・「──」を外す） --- */
+var DZ_EMO=/(?:\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}])️?|️|‍/gu;
+var DZ_FIX=/[０-９Ａ-Ｚａ-ｚ\u{1F1E6}-\u{1F1FF}‍️→›»—―─]|\p{Extended_Pictographic}/u;
+var DZ_KEEP="📍©®★☆▶◀▲▼△▽◆◇■□●○◎✓✔✕✖";
+function dzText(root){
+  if(!root) return;
+  var tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),n,list=[];
+  while((n=tw.nextNode())) list.push(n);
+  list.forEach(function(t){
+    var v=t.nodeValue; if(!DZ_FIX.test(v)) return;
+    var p=t.parentElement; if(!p||p.closest("script,style,textarea,svg,code,pre,footer,input")) return;
+    var nv=v.replace(/[０-９Ａ-Ｚａ-ｚ]/g,function(c){ return String.fromCharCode(c.charCodeAt(0)-0xFEE0); })
+      .replace(/⭐️?/g,"★").replace(DZ_EMO,function(s){ var c=Array.from(s)[0]; return DZ_KEEP.indexOf(c)>=0?c:""; });
+    if(p.closest("a,button,[role=button]")) nv=nv.replace(/\s*(?:→|›|»)\s*$/,"").replace(/^\s*(?:→|›)\s*/,"");
+    nv=nv.replace(/[—―─]{2}\s*(?=[」』）)]|$)/g,"").replace(/([。、！？」』])\s*[—―─]{2}\s*/g,"$1").replace(/\s*[—―─]{2}\s*/g,"。");
+    if(nv===v) return;
+    var host=p.closest("a,button,[role=button],label");
+    if(!nv.trim()&&host&&host.textContent.replace(v,"").trim()===""&&!host.getAttribute("aria-label")) return;
+    t.nodeValue=nv.replace(/^\s+(?=\S)/,"");
+  });
+}
+
+/* --- 保存の帯：選ぶ前は控えめ・案内は読み上げ用だけ・押したら短く知らせる --- */
+(function(){
+  var base=kbBar;
+  kbBar=function(){
+    base();
+    if(!KB_BAR) return;
+    var n=(view.page==="race"&&KB_CUR)?kbCur().length:0, bp=document.getElementById("kbBarP");
+    KB_BAR.classList.toggle("kb-empty",!n);
+    if(bp&&!bp.__dzMsg) bp.classList.toggle("vh",!n);
+    var sb=document.getElementById("kbBarSave");
+    if(sb&&!sb.__dz){ sb.__dz=1; sb.addEventListener("click",function(){
+      if(kbCur().length) return;
+      bp.textContent="艇番を選んでください"; bp.hidden=false; bp.classList.remove("vh"); bp.__dzMsg=1;
+      setTimeout(function(){ bp.__dzMsg=0; kbBar(); },2400);
+    }); }
+    dzText(KB_BAR);
+  };
+})();
+
+/* --- 画面を移ったら見出しへフォーカスを移す・日付のタブは押すボタンに・凡例 --- */
+var DZ_SIG=null;
+function dzSig(){ return view.page+"|"+(view.key||"")+"|"+(view.rno||""); }
+function dzAfter(){
+  var app=document.getElementById("app");
+  var tl=app.querySelector(".date-tabs"); if(tl) tl.removeAttribute("role");
+  Array.prototype.forEach.call(app.querySelectorAll(".date-tab"),function(b){ b.removeAttribute("role"); b.removeAttribute("aria-selected"); b.setAttribute("aria-pressed",b.classList.contains("on")?"true":"false"); });
+  var rt=app.querySelector(".race-head .rt"); if(rt){ rt.setAttribute("role","heading"); rt.setAttribute("aria-level","2"); rt.tabIndex=-1; }
+  if(view.page==="venues"&&app.querySelector(".venue-card")&&!app.querySelector(".dz-lg")){
+    var lg=document.createElement("p"); lg.className="legend-note dz-lg";
+    lg.textContent="右の大きな数字は次のレースと締切。上の線：細い灰＝締切15分以内、太い橙＝5分以内";
+    var first=app.querySelector(".venue-card"); first.parentNode.insertBefore(lg,first);
+  }
+  dzText(app); dzText(document.getElementById("updated"));
+}
+(function(){
+  var base=render;
+  render=function(){
+    var prev=DZ_SIG;
+    base(); dzAfter();
+    DZ_SIG=dzSig();
+    if(prev!==null&&prev!==DZ_SIG){
+      var t=view.page==="race"?document.querySelector(".race-head .rt"):view.page==="races"?document.getElementById("crumb"):document.querySelector(".pg-h h1");
+      if(t){ if(t.tabIndex<0) t.tabIndex=-1; t.focus({preventScroll:true}); }
+    }
+  };
+  dzAfter(); DZ_SIG=dzSig(); dzText(document.querySelector(".pg-h"));
 })();
 </script>
 <script>

@@ -1,4 +1,8 @@
 # ひな形の本体の台本に当てる差し替え。各差し替えはちょうど1回当たることを確かめる。
+CMP_OLD="""    var nm=g(row,"氏名").replace(/　+/g,"").slice(0,4);
+    return '<tr><td>'+laneChip(lane)+'<span class="ns-nm">'+esc(nm)+'</span></td><td>'+esc(g(row,"級別"))+'</td>'"""
+CMP_NEW="""    var nm=g(row,"氏名").replace(/　+/g,"");
+    return '<tr><td>'+laneChip(lane)+'<span class="ns-nm">'+esc(nm)+'</span></td><td><span class="kyu kyu-'+esc(g(row,"級別"))+'">'+esc(g(row,"級別"))+'</span></td>'"""
 def P(main,old,new,label):
     n=main.count(old)
     assert n==1,(label,n)
@@ -43,7 +47,15 @@ LEGEND_NEW='''    ?'<div class="legend-note">右上の字＝荒れ指数（高�
 KYU_OLD='''+'<span class="klass k-'+esc(kl)+'">'+esc(kl)+'</span>\''''
 KYU_NEW='''+'<span class="kyu kyu-'+esc(kl)+'" aria-label="級別 '+esc(kl)+'">'+esc(kl)+'</span>\''''
 
+MORE=[
+ (CMP_OLD,CMP_NEW,'cmp'),
+ ('''var KMR_COLS = {"逃げ":"#3987e5","差し":"#199e70","まくり":"#d6d6d6","まくり差し":"#dcbd78","その他":"#5c6773"};''','''var KMR_COLS = {"逃げ":"#f4f6fa","差し":"#b4bfcf","まくり":"#7f8ca3","まくり差し":"#4a5878","その他":"#2a3448"}; /* DZ-1：決まりの明るさの段（色だけに頼らない） */''','kmr'),
+ ('''midoParts.push('下振れ要因'+((hl.df.count)||0)+'つ');''','''midoParts.push((hl.df.count)?'下振れ要因'+hl.df.count+'つ':'下振れ要因なし');''','df0'),
+ ('''  crumb.innerHTML="場を選択";''','''  crumb.innerHTML="";''','crumb'),
+ ('''札：<span class="sw sw-j">点線</span>数字から出した判定<span class="sw sw-l">丸</span>地元<span class="sw sw-f">太線</span>F持ち</div>''','''札：<span class="nw"><span class="sw sw-j">点線</span>数字から出した判定</span><span class="nw"><span class="sw sw-l">丸</span>地元</span><span class="nw"><span class="sw sw-f">太線</span>F持ち</span></div>''','legend2'),
+]
 def apply(main):
+    for o,n,l in MORE: main=P(main,o,n,l)
     main=P(main,VENUE_OLD_HEAD,VENUE_NEW,'venue')
     main=P(main,GRID_OLD_A,GRID_NEW_A,'gridA')
     main=P(main,GRID_OLD_B,GRID_NEW_B,'gridB')
