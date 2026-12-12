@@ -573,6 +573,26 @@ body.hdr-up header.bar{transform:translateY(-100%)}
 html{scroll-snap-type:none!important}
 .race{scroll-snap-align:none!important;scroll-margin-top:calc(var(--hdr-h,0px) + 3rem)}
 
+/* ===== 検査2（98点）の直し ===== */
+/* 文字を大きくしても逃げ時2着の表が読めるように：列の間を空け、入らない幅では横に送れることを影で示す */
+.nsfact .nsb{overflow-x:auto;overscroll-behavior-x:contain;
+  background:linear-gradient(to right,var(--c-ink) 30%,transparent) left/1.5rem 100% no-repeat local,
+             linear-gradient(to left,var(--c-ink) 30%,transparent) right/1.5rem 100% no-repeat local,
+             linear-gradient(to right,rgba(244,246,250,.28),transparent) left/.75rem 100% no-repeat scroll,
+             linear-gradient(to left,rgba(244,246,250,.28),transparent) right/.75rem 100% no-repeat scroll}
+.nsfact table{width:100%;min-width:max-content}
+.nsfact th,.nsfact td{padding-left:.6em;white-space:nowrap}
+.nsfact th:first-child,.nsfact td:first-child{padding-left:0}
+/* 選手の行：名前は折らず、入らない幅ではモーターと勝率を2行目へ */
+.boat{flex-wrap:wrap;row-gap:0}
+.boat .nm{flex:1 1 8em;min-width:0}
+.boat .nmline{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 札の「・」の間隔をそろえる */
+.rtop .nichi,.rtop .kikaku,.rtop .badge,.rtop .bunrui{margin:0!important}
+/* 推しの札は塗らず、★つきの太字に */
+.oshi-badge{background:none!important;border:0!important;box-shadow:none!important;color:var(--c-text)!important;font-weight:700;padding:0!important}
+.oshi-badge::before{content:"★";margin-right:1px}
+
 </style>
 <link rel="stylesheet" href="./assets/dz1ui.css?v=1">
 <script src="./assets/dz1frame.js?v=1"></script>
