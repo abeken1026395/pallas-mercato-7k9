@@ -1641,6 +1641,45 @@ fetch(SRC+'?_='+Date.now())
 }
 loadHL();
 </script>
+<script src="../assets/tenjiLive.js?v=1"></script>
+<script>
+/* 当日の展示（2026-12-13 けん「展示タイムは今の見どころ、出走表にも実装しといて」「新UIの前に興味引かせたい」）。
+   ・展示が出たレースは、札の見出しに「展示」の印を付ける（今日のタブだけ・2分ごとに見直す）
+   ・札を開くと、中身のいちばん上に展示の表を出す。中身は assets/tenjiLive.js */
+(function(){
+  if(!window.DZTJ) return;
+  function isToday(){ return SRC==='highlights.json'&&!ISNEXT; }
+  function find(uid){ for(var i=0;i<RACES.length;i++){ var r=RACES[i]; if(r['場コード']+'_'+r['レース']===uid) return r; } return null; }
+  function rid(uid){ var p=uid.split('_'); return {j:p[0],r:parseInt(p[1],10)}; }
+  function fill(el,force){
+    var uid=el.dataset.uid, r=find(uid), body=el.querySelector(':scope > .rbody'); if(!r||!body||!KAISAI) return;
+    var x=rid(uid), names=[1,2,3,4,5,6].map(function(l){ var b=(r['艇']||[]).filter(function(b){ return +b['枠']===l; })[0]; return b?String(b['氏名']||'').split(/[　\s]+/)[0]:''; });
+    DZTJ.get(KAISAI,x.j,force).then(function(d){
+      if(!el.classList.contains('open')) return;
+      var t=d.races[String(x.r)], h=t?DZTJ.html(t,names):(isToday()?DZTJ.wait():''), slot=body.querySelector(':scope > .dztj-slot');
+      if(!slot){ slot=document.createElement('div'); slot.className='dztj-slot'; body.insertBefore(slot,body.firstChild); }
+      if(slot.innerHTML!==h) slot.innerHTML=h;
+      clearTimeout(el.__tj); if(!t&&isToday()) el.__tj=setTimeout(function(){ fill(el,true); },60000);
+    });
+  }
+  var base=setRaceOpen; setRaceOpen=function(el,open){ base(el,open); if(open) fill(el,false); };
+  function marks(force){
+    if(!isToday()||!KAISAI) return;
+    var els=[].slice.call(document.querySelectorAll('#list .race[data-uid]')), js={};
+    els.forEach(function(el){ js[rid(el.dataset.uid).j]=1; });
+    Object.keys(js).forEach(function(j){ DZTJ.get(KAISAI,j,force).then(function(d){
+      els.forEach(function(el){ var x=rid(el.dataset.uid); if(x.j!==j) return; var top=el.querySelector('.rtop'); if(!top) return;
+        var has=!!d.races[String(x.r)], b=top.querySelector('.dztj-b');
+        if(has&&!b){ b=document.createElement('span'); b.className='dztj-b'; b.textContent='展示'; var nm=top.querySelector('.rname'); if(nm) nm.after(b); else top.appendChild(b); }
+        else if(!has&&b) b.remove();
+        if(has&&el.classList.contains('open')) fill(el,false); });
+    }); });
+  }
+  var r0=render; render=function(){ r0(); marks(false); };
+  setInterval(function(){ marks(true); },120000);
+  setTimeout(function(){ marks(false); },1500);
+})();
+</script>
 <footer style="margin:24px auto 8px;max-width:900px;text-align:center;font-size:12px;color:#8a94a3;letter-spacing:.3px;line-height:1.7;">© 2026 データ攻め ── 制作・運営 阿部</footer>
 <script src="../assets/tsuchi.js?v=5" defer></script>
 <script src="../assets/kaimeSheet.js?v=3" defer></script>
