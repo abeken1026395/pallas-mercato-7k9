@@ -132,6 +132,24 @@ class TestRunner(unittest.TestCase):
         self.assertEqual(self.run_job(cfg, at("06:40")), "SKIP")
         self.assertEqual(runs(self.r)[-1]["reason"], "選手データ変更なし")
 
+    def test_reloads_config_from_main(self):
+        """12/10：main で設定を直しても起動時の古い設定で動き、直しが1便遅れた。main にそろえたあと読み直す"""
+        good = job_cfg(APPEND, [{"path": KEXTRA, "fromRepo": True}], schedule=("06:40",))
+        seed_file(self.r, "cfg/jobs.json", json.dumps(good).encode())
+        old = job_cfg("import sys; sys.exit(3)", [{"path": KEXTRA, "fromRepo": True}], schedule=("06:40",))
+        r = taskRunner.Runner("t", old, self.clone, now=at("06:40"), log=self.quiet, cfg_rel="cfg/jobs.json")
+        self.assertEqual(r.run(), "OK")
+        self.assertEqual(file_on_main(self.r, KEXTRA), b"d,x\r\n1,a\r\n2,b\r\n")
+
+    def test_job_missing_on_main_fails(self):
+        """main の設定から job が消えていたら、古い設定で動かずに FAIL"""
+        seed_file(self.r, "cfg/jobs.json", json.dumps({"common": {}, "jobs": {}}).encode())
+        old = job_cfg(APPEND, [{"path": KEXTRA, "fromRepo": True}], schedule=("06:40",))
+        r = taskRunner.Runner("t", old, self.clone, now=at("06:40"), log=self.quiet, cfg_rel="cfg/jobs.json")
+        self.assertEqual(r.run(), "FAIL")
+        self.assertIn("job t が無い", runs(self.r)[-1]["reason"])
+        self.assertEqual(file_on_main(self.r, KEXTRA), b"d,x\r\n1,a\r\n")
+
 
 class TestLock(unittest.TestCase):
     def test_second_job_waits_instead_of_colliding(self):

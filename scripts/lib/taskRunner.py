@@ -44,8 +44,9 @@ class StepError(Exception):
 
 
 class Runner:
-    def __init__(self, job, cfg, repo, now=None, log=None, push_record=None):
+    def __init__(self, job, cfg, repo, now=None, log=None, push_record=None, cfg_rel=None):
         self.name = job
+        self.cfg_rel = cfg_rel  # 設定が clone の中にあれば、main にそろえたあと読み直す（12/10 の打ち切り延長が1便遅れた穴）
         self.job = cfg["jobs"][job]
         self.common = cfg.get("common", {})
         self.repo = repo
@@ -96,6 +97,19 @@ class Runner:
         with open(p, encoding="utf-8") as f:
             recs = [json.loads(l) for l in f if l.strip()]
         return any(r.get("job") == self.name and r.get("status") == "OK" for r in recs)
+
+    def reload_config(self):
+        """clone を main にそろえたあと、main の設定で job を読み直す。job が消えていれば止める。"""
+        if not self.cfg_rel:
+            return
+        with open(os.path.join(self.repo, self.cfg_rel), encoding="utf-8") as f:
+            cfg = json.load(f)
+        if self.name not in cfg.get("jobs", {}):
+            raise RuntimeError("main の設定 %s に job %s が無い" % (self.cfg_rel, self.name))
+        if cfg["jobs"][self.name] != self.job or cfg.get("common", {}) != self.common:
+            self.log("main の設定が起動時と違うので、main の設定で動く")
+        self.job = cfg["jobs"][self.name]
+        self.common = cfg.get("common", {})
 
     # ---- 手順 ----
     def run_steps(self, stage):
@@ -163,6 +177,7 @@ class Runner:
         try:
             safePush.git(["fetch", "origin", "main"], self.repo)
             safePush.git(["checkout", "-q", "--force", "-B", "task-work", "origin/main"], self.repo)
+            self.reload_config()
             if self.already_ok_today():
                 return self.record("SKIP", reason="本日分は OK 済み（先の便）")
             for o in self.job["outputs"]:
@@ -229,7 +244,9 @@ def main(argv=None):
     logdir = common.get("logDir") or tempfile.gettempdir()
     os.makedirs(logdir, exist_ok=True)
     logf = os.path.join(logdir, "%s_%s.log" % (a.job, datetime.datetime.now(JST).strftime("%Y%m%d")))
-    r = Runner(a.job, cfg, repo, now=now, log=logf)
+    cfg_abs = os.path.abspath(a.config)
+    cfg_rel = os.path.relpath(cfg_abs, repo) if cfg_abs.startswith(repo + os.sep) else None
+    r = Runner(a.job, cfg, repo, now=now, log=logf, cfg_rel=cfg_rel)
     lock = common.get("lockFile") or (repo.rstrip("\\/") + ".lock")
     try:
         with Lock(lock, int(common.get("lockWaitMin", 60)), r.log):
