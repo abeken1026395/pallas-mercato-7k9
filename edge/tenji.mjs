@@ -1,10 +1,20 @@
 // 当日の展示（展示タイム・チルト・スタート展示・オリジナル展示）を、リポジトリを通さずに配る（2026-12-13 けん「展示取る方法は既にあるだろ」）。
 // 取るのは PC の定時タスク（collectLive・オリ展の取得。どちらもけんが決めた PC の経路）。ここは受け取って配るだけで、公式にも BOATCAST にも取りに行かない。
-// 受け口  POST /api/tenji   … PC だけ（合図 x-dz-tenji が秘密 DZ_TENJI_KEY と一致）。1回に1レース
+// 受け口  POST /api/tenji   … PC だけ。中身への署名（x-dz-sig・Ed25519）を下の公開鍵で確かめる。1回に1レース
+//          秘密鍵は PC の pushTenji.json だけにある。ここに置くのは公開鍵なので、公開リポジトリに書いてよい（2026-12-13）
 // 配り口  GET  /live/tenji?h=YYYYMMDD&j=場2桁 … ページから。/live/ は人間確認の関門（_middleware.js）を通る
 // 保存先は D1（DZ_DB）。買い目・確率・予想は扱わない。生の数字と、その時刻だけ。
 import { json } from "./live.mjs";
 
+export const TENJI_PUB = "d70d91544a1214971c67019265d0fd8ac102f88b17cddd452acd622a83d2f9a1";
+const hexb = (h) => new Uint8Array((h.match(/../g) || []).map(x => parseInt(x, 16)));
+export async function sigOk(txt, sigHex, pub = TENJI_PUB) {
+  if (!/^[0-9a-f]{128}$/.test(sigHex || "")) return false;
+  try {
+    const k = await crypto.subtle.importKey("raw", hexb(pub), { name: "Ed25519" }, false, ["verify"]);
+    return await crypto.subtle.verify({ name: "Ed25519" }, k, hexb(sigHex), new TextEncoder().encode(txt));
+  } catch (e) { return false; }
+}
 export const TENJI_SCHEMA = "CREATE TABLE IF NOT EXISTS tenji (rid TEXT PRIMARY KEY, hj TEXT NOT NULL, v TEXT NOT NULL, t INTEGER NOT NULL)";
 const RID = /^(0[1-9]|1\d|2[0-4])_(\d{8})_([1-9]|1[0-2])$/;
 const num = (x, lo, hi) => { const n = typeof x === "string" ? parseFloat(x) : x; return Number.isFinite(n) && n >= lo && n <= hi ? Math.round(n * 100) / 100 : null; };
@@ -39,9 +49,11 @@ export function cleanTenji(b, now = Date.now()) {
 export async function onTenjiPost(context, now = Date.now()) {
   const { request, env } = context;
   if (request.method !== "POST") return json({ ok: false }, 405);
-  if (!env || !env.DZ_DB || !env.DZ_TENJI_KEY) return json({ ok: false, e: "off" }, 503);
-  if (request.headers.get("x-dz-tenji") !== env.DZ_TENJI_KEY) return json({ ok: false }, 403);
-  let b; try { const txt = await request.text(); if (txt.length > 8000) return json({ ok: false }, 413); b = JSON.parse(txt); } catch (e) { return json({ ok: false }, 400); }
+  if (!env || !env.DZ_DB) return json({ ok: false, e: "off" }, 503);
+  let txt, b; try { txt = await request.text(); if (txt.length > 8000) return json({ ok: false }, 413); } catch (e) { return json({ ok: false }, 400); }
+  if (!(await sigOk(txt, request.headers.get("x-dz-sig"), env.DZ_TENJI_PUB || TENJI_PUB))) return json({ ok: false }, 403);
+  try { b = JSON.parse(txt); } catch (e) { return json({ ok: false }, 400); }
+  if (!b || !(Math.abs(now - Number(b.t)) < 15 * 60000)) return json({ ok: false }, 403);  // 古い中身の送り直しは受けない
   const v = cleanTenji(b, now); if (!v) return json({ ok: false }, 400);
   const [j, h] = v.rid.split("_");
   const db = env.DZ_DB;
