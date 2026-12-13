@@ -391,6 +391,14 @@ html[data-vr] body::after{content:none;margin:0}
 .ksk-chip{font-size:13px;padding:5px 12px;margin:6px 6px 0 0}
 .kskall-bar{border-left:1px solid #24384b}
 .bnote{font-size:12.5px;color:var(--sub);margin:0 2px 10px;line-height:1.6}
+/* 強弱の決まり（2026-12-13 けん裁定）：札の見出しは「場R・締切・印2つまで（展示／①着外）」。日目・企画名は札を開いた中、「まもなく」は締切の文字に入れる */
+.rmeta{font-size:13px;color:var(--sub);margin:2px 0 8px}
+.race.soon .rtop .deadline::before{content:"まもなく ";font-weight:800}
+.race.soon .rtop .deadline{color:var(--acc)}
+.race.urgent .rtop .deadline{color:var(--hot)}
+:root body .race .rmitate .lbl{background:none!important;border:0!important;padding:0!important;color:var(--sub)!important;font-weight:700}
+.race.soon .rtop .deadline,.race.soon .rtop .deadline::before{color:var(--acc)!important}
+.race.urgent .rtop .deadline,.race.urgent .rtop .deadline::before{color:var(--hot)!important}
 </style>
 <!-- kata6:head -->
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&amp;family=Dela+Gothic+One&amp;display=swap" rel="stylesheet">
@@ -410,6 +418,7 @@ html[data-vr] body::after{content:none;margin:0}
   <div class="eyebrow">TODAY'S FOCUS</div>
   <h1>本日の見どころ</h1>
   <div class="lead1">出走表とモーターのデータから、機械的に拾える条件だけを並べています。買い目・確率・勝者予想は出しません。</div>
+  <script>/* 説明の1行は、はじめての人と7日以上空いた人だけに出す（2026-12-13 けん裁定・強弱の決まり）。前に見どころを開いた日は dz_seen.hl */(function(){try{var S=JSON.parse(localStorage.getItem("dz_seen")||"{}")||{},h=String(S.hl||"");if(!/^\d{8}$/.test(h))return;var t=Date.UTC(+h.slice(0,4),+h.slice(4,6)-1,+h.slice(6,8)),j=new Date(Date.now()+9*3600e3),n=Date.UTC(j.getUTCFullYear(),j.getUTCMonth(),j.getUTCDate()),d=(n-t)/864e5;if(d>=0&&d<=6)document.currentScript.previousElementSibling.hidden=true;}catch(e){}})();</script>
   <div class="date" id="date"></div>
   <details class="howto"><summary>このページの見方・記号</summary><div class="howto-in">
     <p>展開文はコース別の役割（①逃げ／②差し／③④まくり）に沿った<b>複数の筋の併置</b>です。最後の一歩は読み手が埋めてください。</p>
@@ -758,10 +767,11 @@ function renderCard(r, ctx){
   const resRow=res?`<div class="rresult-row">🏁 <span>結果 <b>${esc(res.finish)}</b></span>${res.payout!=null?`<span>3連単 <b class="${res.payout>=10000?'man':''}">${esc((res.payout).toLocaleString())}円</b></span>`:''}<span class="src">出典：results（確定成績）</span></div>`:'';
   return `<div class="race${open?' open':''}" data-uid="${esc(uid)}" data-dl="${esc(dl2min(r['締切時刻']))}">
     <div class="rhead" role="button" tabindex="0" aria-expanded="${open?'true':'false'}" aria-controls="rb-${esc(uid)}" data-uid="${esc(uid)}">
-      <div class="rtop"><span class="rname">${esc(title)}</span>${r['日目']?`<span class="nichi">${esc(r['日目'])}</span>`:''}${r['企画名']?`<span class="kikaku">${esc(r['企画名'])}</span>`:''}${badge(r)}<span class="oshi-slot">${oshiRaceBadge(r)}</span>${omRaceBadge(r)}<span class="soon-badge" aria-hidden="true">まもなく</span>${resHead}${r['締切時刻']?`<span class="deadline">締切 ${esc(r['締切時刻'])}</span>`:''}<span class="rchev" aria-hidden="true">▼</span></div>
+      <div class="rtop"><span class="rname">${esc(title)}</span>${badge(r)}<span class="oshi-slot">${oshiRaceBadge(r)}</span>${omRaceBadge(r)}${resHead}${r['締切時刻']?`<span class="deadline">締切 ${esc(r['締切時刻'])}</span>`:''}<span class="rchev" aria-hidden="true">▼</span></div>
       <div class="rmitate"><span class="lbl">見立て</span><span class="mt-txt">${esc(r['見立て'])}</span></div>
     </div>
     <div class="rbody" id="rb-${esc(uid)}"${open?'':' hidden'}>
+      ${(r['日目']||r['企画名'])?`<div class="rmeta">${[r['日目'],r['企画名']].filter(Boolean).map(esc).join('・')}</div>`:''}
       ${dztHtml(r)}
       ${kzHtml(r)}
       ${resRow}
