@@ -2,7 +2,8 @@
 import test from "node:test";
 import assert from "node:assert";
 import { DatabaseSync } from "node:sqlite";
-import { cleanTenji, onTenjiPost, onTenjiGet } from "./tenji.mjs";
+import { cleanTenji, onTenjiPost, onTenjiGet, sigOk } from "./tenji.mjs";
+import { generateKeyPairSync, sign as nsign } from "node:crypto";
 
 function fakeD1() {
   const db = new DatabaseSync(":memory:");
@@ -13,7 +14,10 @@ function fakeD1() {
 }
 const NOW = Date.UTC(2026, 11, 13, 5, 0);
 const ok = { rid: "02_20261213_9", t: NOW - 60000, ex: ["6.69", 6.71, 6.72, 6.62, 6.79, 6.64], tl: [-0.5, 0, 0, 0.5, 0, 0], st: [{ b: 1, s: ".12" }, { b: 2, s: "F.03" }, { b: 3, s: "0.15" }, { b: 4, s: "L" }, { b: 5, s: "0.20" }, { b: 6, s: "0.08" }], ori: { h: ["一　周", "まわり足", "直　線"], v: [[36.7, 36.9, 37.2, 36.8, 37.1, 36.5], [5.6, 5.5, 5.5, 5.3, 5.6, 5.4], [6.8, 6.9, 7.0, 6.8, 6.9, 6.9]] } };
-const post = (b, key = "k") => ({ request: new Request("https://x.test/api/tenji", { method: "POST", headers: { "x-dz-tenji": key }, body: JSON.stringify(b) }), env: { DZ_DB: E.db, DZ_TENJI_KEY: "k" } });
+const KP = generateKeyPairSync("ed25519"), BAD = generateKeyPairSync("ed25519");
+const PUB = KP.publicKey.export({ format: "der", type: "spki" }).subarray(-32).toString("hex");
+const sg = (txt, k = KP) => nsign(null, Buffer.from(txt), k.privateKey).toString("hex");
+const post = (b, k = KP) => { const txt = JSON.stringify(b); return { request: new Request("https://x.test/api/tenji", { method: "POST", headers: { "x-dz-sig": sg(txt, k) }, body: txt }), env: { DZ_DB: E.db, DZ_TENJI_PUB: PUB } }; };
 const E = { db: fakeD1() };
 
 test("形を整える", () => {
@@ -30,8 +34,14 @@ test("おかしな値は落とす", () => {
   assert.strictEqual(cleanTenji({ ...ok, st: [{ b: 1, s: ".1" }] }, NOW).st, null);
   assert.strictEqual(cleanTenji({ ...ok, ori: { h: ["<b>"], v: [[1, 2, 3, 4, 5, 6]] } }, NOW).ori, null);
 });
-test("合図が違えば断る・合えば保存して配る", async () => {
-  assert.strictEqual((await onTenjiPost(post(ok, "x"), NOW)).status, 403);
+test("署名を確かめる", async () => {
+  const txt = JSON.stringify(ok);
+  assert.strictEqual(await sigOk(txt, sg(txt), PUB), true);
+  assert.strictEqual(await sigOk(txt + " ", sg(txt), PUB), false);
+  assert.strictEqual(await sigOk(txt, sg(txt, BAD), PUB), false);
+});
+test("署名が違えば断る・合えば保存して配る", async () => {
+  assert.strictEqual((await onTenjiPost(post(ok, BAD), NOW)).status, 403);
   assert.strictEqual((await onTenjiPost(post(ok), NOW)).status, 200);
   const r = await onTenjiGet({ request: new Request("https://x.test/live/tenji?h=20261213&j=02"), env: { DZ_DB: E.db } });
   const j = await r.json();
