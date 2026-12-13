@@ -81,6 +81,27 @@ def load_kana_map(path=RACER_STATS):
     return out
 
 
+def load_ki_map(path=RACER_STATS):
+    """登録番号 -> 養成期（「92」のような数字の文字列）。出走表の「何期」の表示にだけ使う（2026-12-13 けん）。
+
+    供給元は docs/data/racerStats.json の yousei（期首固定）。読めなければ空辞書を返す。
+    期が出ないだけで処理は止まらない。数字でない値は持たない。
+    """
+    try:
+        with open(path, encoding="utf-8") as f:
+            players = json.load(f).get("players", [])
+    except Exception as e:
+        print("養成期の辞書スキップ:", e)
+        return {}
+    out = {}
+    for p in players:
+        no = str(p.get("no") or "").strip()
+        ki = str(p.get("yousei") or "").strip()
+        if no and re.fullmatch(r"\d{1,3}", ki):
+            out[no] = ki
+    return out
+
+
 def cell_decimals(td):
     """td内の小数(X.XX)を出現順に返す"""
     return re.findall(r"\d+\.\d+", td.get_text(" ", strip=True))
@@ -717,9 +738,19 @@ def main():
                 kana[toban] = ka
     print("氏名カナ: {}名（辞書{}名）".format(len(kana), len(kana_map)))
 
+    # 養成期: {登録番号: "92"}。カナと同じく出走表に載る選手ぶんだけ
+    ki = {}
+    ki_map = load_ki_map()
+    if ki_map and "登録番号" in df.columns:
+        for toban in df["登録番号"].astype(str):
+            k = ki_map.get(toban)
+            if k:
+                ki[toban] = k
+    print("養成期: {}名（辞書{}名）".format(len(ki), len(ki_map)))
+
     data_json = json.dumps(
         {"columns": cols, "data": data, "venues": dict(VENUES), "updated": updated,
-         "birthdays": birthdays, "kana": kana, "prevHd": prev_hd},
+         "birthdays": birthdays, "kana": kana, "ki": ki, "prevHd": prev_hd},
         ensure_ascii=False, default=str,
     )
     with open(TEMPLATE_PATH, "r", encoding="utf-8") as f:

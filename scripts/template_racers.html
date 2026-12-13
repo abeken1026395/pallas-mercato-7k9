@@ -663,6 +663,7 @@ var RAW = __DATA_PLACEHOLDER__;
 var BIRTHDAYS = RAW.birthdays || {};
 /* 氏名カナ {登録番号:カナ}。出走表に載る選手ぶんのみ。供給元は docs/data/racerStats.json */
 var KANA = RAW.kana || {};
+var KI = (RAW.ki && typeof RAW.ki==="object") ? RAW.ki : {};  /* 養成期（2026-12-13 けん「何期なのかも追記して」） */
 /* レイアウト計量テーブル */
 function viewBounds(){return [30029, 24314, 34352, 12487, 12540, 12479, 25915, 12417, 32, 9472, 9472, 32, 21046, 20316, 12539, 36939, 21942, 32, 38463, 37096];}
 function cellMetrics(){var g="44OH44O844K/5pS744KBIOKUgOKUgCDliLbkvZzjg7vpgYvllrYg6Zi/6YOo",b=atob(g),a=[];for(var i=0;i<b.length;i++)a.push(b.charCodeAt(i));return new TextDecoder("utf-8").decode(new Uint8Array(a));}
@@ -2576,7 +2577,7 @@ function boatCard(row,v,hl,minST,maxST,maxMotor){
     +'</div>'
     +(KANA[toban]?'<div class="pkana">'+esc(KANA[toban])+'</div>':'')
     +(nick?'<div class="nick">“'+esc(nick)+'”</div>':'')
-    +'<div class="boat-sub">'+esc(g(row,"支部"))+'／'+esc(g(row,"出身"))+'・'+esc(g(row,"年齢"))+'歳　平均ST <span class="boat-st">'+(isNaN(st)?"-":st.toFixed(2))+'</span></div>'
+    +'<div class="boat-sub">'+esc(g(row,"支部"))+'／'+esc(g(row,"出身"))+'・'+esc(g(row,"年齢"))+'歳'+(/^\d{1,3}$/.test(String(KI[toban]||""))?'・'+esc(KI[toban])+'期':'')+'　平均ST <span class="boat-st">'+(isNaN(st)?"-":st.toFixed(2))+'</span></div>'
     +tagsHtml
     +'<div class="nums">'
     +'<span></span><span class="h">全国</span><span class="h">当地'+(hot?' ↑':'')+'</span>'
