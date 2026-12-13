@@ -8,6 +8,7 @@ on:
       - "scripts/lib/**"
       - "tests/phase1/**"
       - "tests/phase2/**"
+      - "tests/phase3/**"
       - "scripts/registerTaskRunner.py"
       - ".github/workflows/phase1Tests.yml"
       - ".github/workflows/watchdog.yml"
@@ -28,6 +29,6 @@ jobs:
       - name: pytest を入れる
         run: python -m pip install pytest==8.3.4
       - name: 再現テスト
-        run: python -m pytest tests/phase1 tests/phase2 -v
+        run: python -m pytest tests/phase1 tests/phase2 tests/phase3 -v
       - name: 禁止パターンが増えていないこと
         run: python scripts/lib/forbiddenScan.py --baseline scripts/lib/forbiddenBaseline.json
