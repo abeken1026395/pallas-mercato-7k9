@@ -142,3 +142,82 @@ function dzKgApply(){
   var base=render; render=function(){ base(); dzKgApply(); };
   fetch("./assets/kgVenue.json").then(function(r){ return r.ok?r.json():null; }).then(function(k){ if(k){ DZ_KG=k; dzKgApply(); } }).catch(function(){});
 })();
+
+/* --- 当日の展示（2026-12-13 けん「ボートレース日和に勝たなきゃ意味がない」「展示取る方法は既にあるだろ」） ---
+   PC が取った展示を /live/tenji から読む（edge/tenji.mjs）。6艇の比較のすぐ上に、展示タイム・スタート展示・チルト・オリジナル展示を順位つきで。
+   自前の採点で、回収まで上げた項目は展示だけ（外すと的中−0.94pt・回収−1.50pt）。だから一番上の表にする。生の数字と順位だけで、予想は出さない */
+var DZ_TJ={}, DZ_TJ_T=null;
+function dzTjGet(v,force){
+  var k=v.hd+"_"+v.jcd, c=DZ_TJ[k];
+  if(c&&!force&&Date.now()-c.t<45000) return Promise.resolve(c.d);
+  return fetch("./live/tenji?h="+v.hd+"&j="+v.jcd,{cache:"no-store"}).then(function(r){ return r.ok?r.json():null; })
+    .then(function(d){ d=d&&d.races?d:{races:{}}; DZ_TJ[k]={t:Date.now(),d:d}; return d; }).catch(function(){ return {races:{}}; });
+}
+function dzTjRank(a,lowBest){
+  var xs=a.map(function(x,i){ return {x:x,i:i}; }).filter(function(o){ return o.x!=null&&!(lowBest&&o.x<0); }).sort(function(p,q){ return lowBest?p.x-q.x:q.x-p.x; });
+  var r=a.map(function(){ return null; }); xs.forEach(function(o,j){ r[o.i]=(j>0&&o.x===xs[j-1].x)?r[xs[j-1].i]:j+1; }); return r;
+}
+/* --- 艇ごとの縦の列で見せる表（12/13 けん「日和のように分かりやすくかつ見やすく」）
+   新聞・日和と同じ並び：横に1〜6号艇（枠の色の見出し）、縦に項目。6艇の中の1位は黄緑の地、2位は薄い黄緑の地。
+   スマホの幅に横送りなしで収まる。rows：{h:見出し, v:[6艇の値], low:小さいほど上なら true, f:小数桁, raw:順位を付けない, fmt:表示を作る関数} */
+function dzGrid(cls,title,side,boats,rows,note){
+  var by={}; (boats||[]).forEach(function(r){ by[parseInt(g(r,"枠"),10)]=r; });
+  var head='<tr><th class="gl"></th>'+[1,2,3,4,5,6].map(function(l){ var r=by[l], nm=r?g(r,"氏名").split(/[　\s]+/)[0]:"";
+    return '<th class="gh gh'+l+'"><b>'+l+'</b><span>'+esc(nm)+'</span></th>'; }).join("")+'</tr>';
+  var body=rows.map(function(rw){
+    var rk=rw.raw?null:dzTjRank(rw.v,rw.low);
+    return '<tr><th class="gl">'+rw.h+'</th>'+rw.v.map(function(x,i){
+      var t=x==null?'-':rw.fmt?rw.fmt(x,i):(typeof x==="number"?x.toFixed(rw.f||0):esc(String(x)));
+      var c=rk&&x!=null?(rk[i]===1?' g1':rk[i]===2?' g2':''):'';
+      if(typeof x==="number"&&x.toFixed(rw.f||0).length>=5) c+=' n5';  /* 36.73 のような5桁は少し小さく */
+      return '<td class="'+c.trim()+'">'+t+'</td>'; }).join("")+'</tr>';
+  }).join("");
+  return '<div class="ns dzg '+cls+'"><div class="ns-body"><div class="cmp-h">'+title+(side?'<span class="tj-t">'+side+'</span>':'')+'</div><table>'+head+body+'</table>'
+    +'<div class="cmp-note"><span class="lg1">1位</span><span class="lg2">2位</span>'+note+'</div></div></div>';
+}
+function dzTjHtml(v,rc,t){
+  if(!t){
+    var pre=raceStatus(v.hd,rc.deadline)==="pre";
+    return pre?'<div class="ns dzg tj6 wait"><div class="ns-body"><div class="cmp-h">展示</div><p class="tj-wait">まだ出ていません。展示が終わると、締切のおよそ15分前からここに入ります（1分ごとに見直します）。</p></div></div>':'';
+  }
+  var rows=[], stB={}, stC={};
+  if(t.st){ t.st.forEach(function(o,i){ stB[o.b]=o.s; stC[o.b]=i+1; });
+    if(t.st.some(function(o,i){ return o.b!==i+1; })) rows.push({h:"進入",v:[1,2,3,4,5,6].map(function(l){ return stC[l]||null; }),raw:true});
+    rows.push({h:"展示ST",v:[1,2,3,4,5,6].map(function(l){ var s=stB[l]; if(!s||s==="L") return null; var n=parseFloat(s.replace(/^F/,"")); return /^F/.test(s)?-n:n; }),low:true,
+      fmt:function(x){ return x<0?'<u>F'+(-x).toFixed(2).replace(/^0/,"")+'</u>':x.toFixed(2).replace(/^0/,""); }}); }
+  if(t.ex) rows.push({h:"展示",v:t.ex,low:true,f:2});
+  if(t.ori) t.ori.h.forEach(function(h,j){ rows.push({h:h,v:t.ori.v[j],low:true,f:2}); });
+  if(t.tl) rows.push({h:"チルト",v:t.tl,raw:true,f:1});
+  var tm=new Date(t.t+9*3600e3).toISOString().slice(11,16);
+  return dzGrid("tj6","展示",tm+" 取得",rc.boats,rows,'タイムは速い順。下線はフライング。'+(t.ori?'オリ展の項目は場によって違います。':'')+'出典：公式の直前情報・BOATCAST');
+}
+function dzTjApply(force){
+  clearTimeout(DZ_TJ_T);
+  if(view.page!=="race") return;
+  var v=venues[view.key], rc=v&&v.races[view.rno]; if(!v||!rc) return;
+  var key=view.key, rno=view.rno;
+  dzTjGet(v,force).then(function(d){
+    if(view.page!=="race"||view.key!==key||view.rno!==rno) return;
+    var t=d.races[String(rno)]||null, html=dzTjHtml(v,rc,t), old=document.querySelector("#app .tj6");
+    if(old){ if(old.outerHTML!==html){ if(html){ old.insertAdjacentHTML("afterend",html); old.remove(); } else old.remove(); } }
+    else if(html){ var at=document.querySelector("#app .cmp6"); if(at) at.insertAdjacentHTML("beforebegin",html); }
+    if(raceStatus(v.hd,rc.deadline)==="pre") DZ_TJ_T=setTimeout(function(){ dzTjApply(true); },60000);
+  });
+}
+(function(){ var base=render; render=function(){ base(); dzTjApply(false); }; dzTjApply(false); })();
+
+/* 6艇の比較も同じ縦の列の形に（並びは常に1〜6号艇。並び替えは下の選手の札に効く） */
+cmp6Table=function(boats){
+  if(!boats||!boats.length) return "";
+  var by={}; boats.forEach(function(r){ by[parseInt(g(r,"枠"),10)]=r; });
+  var col=function(k){ return [1,2,3,4,5,6].map(function(l){ var x=by[l]?parseFloat(g(by[l],k)):NaN; return isNaN(x)?null:x; }); };
+  var rows=[
+    {h:"級別",v:[1,2,3,4,5,6].map(function(l){ return by[l]?g(by[l],"級別"):null; }),raw:true,fmt:function(x){ return '<span class="kyu kyu-'+esc(x)+'">'+esc(x)+'</span>'; }},
+    {h:"平均ST",v:col("平均ST"),low:true,f:2,fmt:function(x){ return x.toFixed(2).replace(/^0/,""); }},
+    {h:"全国勝率",v:col("全国勝率"),f:2},
+    {h:"当地勝率",v:col("当地勝率"),f:2},
+    {h:"機2連",v:col("モーター2連率"),f:1},
+    {h:"機3連",v:col("モーター3連率"),f:1}
+  ];
+  return dzGrid("cmp6","6艇の比較","",boats,rows,"平均STは早い順。機2連・機3連はモーターの2連対率・3連対率（%）");
+};
