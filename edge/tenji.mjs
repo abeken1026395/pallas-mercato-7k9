@@ -58,6 +58,13 @@ export async function onTenjiPost(context, now = Date.now()) {
   const [j, h] = v.rid.split("_");
   const db = env.DZ_DB;
   try {
+    /* 後から届いた中身にオリ展・展示STが無ければ、前に届いたものを残す（送り元が複数・取り直しで欠けることがあるため） */
+    if (!v.ori || !v.st) {
+      try {
+        const old = await db.prepare("SELECT v FROM tenji WHERE rid = ?1").bind(v.rid).first();
+        if (old && old.v) { const o = JSON.parse(old.v); if (!v.ori && o.ori) v.ori = o.ori; if (!v.st && o.st) v.st = o.st; }
+      } catch (e) { /* 表がまだ無いときなど */ }
+    }
     await db.batch([db.prepare(TENJI_SCHEMA),
       db.prepare("INSERT INTO tenji (rid, hj, v, t) VALUES (?1, ?2, ?3, ?4) ON CONFLICT(rid) DO UPDATE SET v = excluded.v, t = excluded.t").bind(v.rid, h + "_" + j, JSON.stringify(v), v.t)]);
     if (Math.random() < 0.02) await db.prepare("DELETE FROM tenji WHERE t < ?1").bind(now - 3 * 86400000).run();

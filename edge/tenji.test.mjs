@@ -8,7 +8,7 @@ import { generateKeyPairSync, sign as nsign } from "node:crypto";
 function fakeD1() {
   const db = new DatabaseSync(":memory:");
   const prep = (sql) => { const st = { args: [], bind(...a) { st.args = a; return st; },
-    all: async () => ({ results: db.prepare(sql).all(...st.args) }), run: async () => { db.prepare(sql).run(...st.args); return {}; },
+    all: async () => ({ results: db.prepare(sql).all(...st.args) }), first: async () => db.prepare(sql).get(...st.args) ?? null, run: async () => { db.prepare(sql).run(...st.args); return {}; },
     _exec() { const p = db.prepare(sql); return /^\s*select/i.test(sql) ? { results: p.all(...st.args) } : (p.run(...st.args), { results: [] }); } }; return st; };
   return { prepare: prep, batch: async (sts) => sts.map(s => s._exec()) };
 }
@@ -48,4 +48,12 @@ test("署名が違えば断る・合えば保存して配る", async () => {
   assert.deepStrictEqual(j.races["9"].ex, [6.69, 6.71, 6.72, 6.62, 6.79, 6.64]);
   const r2 = await onTenjiGet({ request: new Request("https://x.test/live/tenji?h=2026121&j=02"), env: { DZ_DB: E.db } });
   assert.strictEqual(r2.status, 400);
+});
+
+test("後から届いた中身にオリ展が無ければ前のを残す", async () => {
+  assert.strictEqual((await onTenjiPost(post({ ...ok, ex: [6.6, 6.7, 6.8, 6.6, 6.9, 6.5], ori: undefined }), NOW)).status, 200);
+  const r = await onTenjiGet({ request: new Request("https://x.test/live/tenji?h=20261213&j=02"), env: { DZ_DB: E.db } });
+  const v = (await r.json()).races["9"];
+  assert.deepStrictEqual(v.ex, [6.6, 6.7, 6.8, 6.6, 6.9, 6.5]);
+  assert.deepStrictEqual(v.ori.h, ["一周", "まわり足", "直線"]);
 });
