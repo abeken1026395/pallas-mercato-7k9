@@ -207,6 +207,7 @@ details.hf>summary:hover{background:none}
 .hfEmpty{font-size:1rem;color:#c3d0dd;line-height:1.7;padding:8px 0}
 @media (max-width:359px){.hfList a{gap:6px}.hfList .hfLf{width:4.9em}}
 @media (prefers-reduced-motion:reduce){details.hf *{transition:none!important;animation:none!important}}
+.rq-note{margin:0 0 12px;padding:10px 12px;border:1px solid #2a3a4d;border-radius:8px;background:#0f1a26;color:#c8d2dc;font-size:14px;line-height:1.6}.rq-note p{margin:0 0 6px}.rq-off{display:inline-flex;align-items:center;min-height:44px;color:#7fb4ff;font-weight:700;text-decoration:none}
 </style>
 <!-- kata6:head -->
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&amp;family=Dela+Gothic+One&amp;display=swap" rel="stylesheet">
@@ -593,6 +594,41 @@ async function loadDay(hd){
   }
 }
 
+function rqRead(){
+  let p; try{ p = new URL(location.href).searchParams; }catch(e){ return null; }
+  const d = String(p.get('d')||''), j = String(p.get('j')||''), r = String(p.get('r')||'');
+  if(!/^\d{8}$/.test(d) || !/^\d{1,2}$/.test(j) || !/^\d{1,2}$/.test(r)) return null;
+  const jn = parseInt(j,10), rn = parseInt(r,10);
+  if(jn<1 || jn>24 || rn<1 || rn>12) return null;
+  return {hd:d, jcd:String(jn).padStart(2,'0'), rno:rn};
+}
+async function rqOpen(q, days, fallback){
+  const sel = document.getElementById('dsel');
+  const has = days.some(x=>x['開催日']===q.hd);
+  const hd = has ? q.hd : fallback;
+  sel.value = hd;
+  await loadDay(hd);
+  const card = has ? document.querySelector('#out details.venue[data-jcd="'+q.jcd+'"]') : null;
+  const race = card && card.querySelector('details.race[data-r="'+q.rno+'R"]');
+  if(card){ document.querySelectorAll('#out details.venue[open]').forEach(x=>{ if(x!==card) x.open=false; }); card.open = true; }
+  if(race){
+    race.open = true;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const y = race.getBoundingClientRect().top + scrollY - 72;
+    scrollTo({top: Math.max(0,y), behavior: reduce ? 'auto' : 'smooth'});
+    return;
+  }
+  // まだ取り込んでいないレース：公式の結果へ案内する（取り込みはおよそ1時間ごと）
+  const off = 'https://www.boatrace.jp/owpc/pc/race/raceresult?rno='+q.rno+'&jcd='+q.jcd+'&hd='+q.hd;
+  const n = document.createElement('div');
+  n.className = 'rq-note'; n.setAttribute('role','status');
+  const vn = ['','桐生','戸田','江戸川','平和島','多摩川','浜名湖','蒲郡','常滑','津','三国','びわこ','住之江','尼崎','鳴門','丸亀','児島','宮島','徳山','下関','若松','芦屋','福岡','唐津','大村'][parseInt(q.jcd,10)]||'';
+  n.innerHTML = '<p>'+hfEsc(vn+' '+q.rno+'R')+'の結果は、まだ取り込んでいません。取り込みはおよそ1時間ごとです。</p>'
+    +'<a class="rq-off" href="'+off+'" target="_blank" rel="noopener">公式の結果を見る ↗</a>';
+  const out = document.getElementById('out');
+  out.parentNode.insertBefore(n, out);
+}
+
 async function init(){
   const sel = document.getElementById('dsel');
   try{
@@ -612,6 +648,9 @@ async function init(){
     sel.addEventListener('change',()=>loadDay(sel.value));
     // レースがある最新日を既定表示(空の日は選ばない)
     const first = days.find(d=>(d['レース数']||0)>0) || days[0];
+    // 出走表のレースから来たとき（?d=日付&j=場&r=R）は、そのレースを開いて始める（2026-12-13 けん裁定）
+    const q = rqRead();
+    if(q){ await rqOpen(q, days, first['開催日']); return; }
     sel.value = first['開催日'];
     loadDay(first['開催日']);
   }catch(e){
