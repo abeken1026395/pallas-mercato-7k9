@@ -954,7 +954,7 @@ function renderCard(r, ctx){
       <div class="rtop"><span class="rname">${esc(title)}</span>${r['日目']?`<span class="nichi">${esc(r['日目'])}</span>`:''}${r['企画名']?`<span class="kikaku">${esc(r['企画名'])}</span>`:''}${badge(r)}<span class="oshi-slot">${oshiRaceBadge(r)}</span>${omRaceBadge(r)}<span class="soon-badge" aria-hidden="true">まもなく</span>${resHead}<span class="rt-end">${r['締切時刻']?`<span class="deadline">締切 ${esc(r['締切時刻'])}</span>`:''}<span class="rchev" aria-hidden="true">▼</span></span></div>
       <div class="rmitate"><span class="lbl">見立て</span><span class="mt-txt">${esc(r['見立て'])}</span></div>
     </div>
-    <div class="rbody" id="rb-${esc(uid)}"${open?'':' hidden'}>
+    <div class="rbody" id="rb-${esc(uid)}"${open?'':' hidden data-lazy="1"'}>${open?'':'</div>'}${(RBODY[uid]=()=>`
       <a class="go-racers" href="./next/racersS.html#v${esc(r['場コード'])}r${esc(String(r['レース']).replace('R',''))}">${esc(r['場名'])} ${esc(r['レース'])}の出走表へ</a>
       ${dztHtml(r)}
       ${kzHtml(r)}
@@ -972,8 +972,7 @@ function renderCard(r, ctx){
       ${downFactorHtml(r)}
       ${collapseHtml(r)}
       ${uranaiCard(r)}
-      ${motorNote(r)}
-    </div>
+      ${motorNote(r)}`, open?RBODY[uid]()+'</div>':'')}
   </div>`;
 }
 
@@ -1020,11 +1019,13 @@ function toggleVenue(ba){OPEN_VENUE = (OPEN_VENUE===ba)? null : ba; render();}
 
 // レース・アコーディオンの開閉（同時に複数開いてよい・状態は再描画をまたいで保持）
 let OPEN_RACES=new Set();
+const RBODY={};  // 閉じたレースの中身を作る関数（開いたときに使う）
 function setRaceOpen(el, open){
   const head=el.querySelector(':scope > .rhead');
   const body=el.querySelector(':scope > .rbody');
   el.classList.toggle('open', open);
   if(head) head.setAttribute('aria-expanded', open?'true':'false');
+  if(body&&open&&body.dataset.lazy&&RBODY[el.dataset.uid]){ body.innerHTML=RBODY[el.dataset.uid](); delete body.dataset.lazy; if(typeof bindNsTabs==='function') bindNsTabs(); if(typeof bindTjsTabs==='function') bindTjsTabs(); }
   if(body){ if(open) body.removeAttribute('hidden'); else body.setAttribute('hidden',''); }
 }
 function toggleRace(uid, el){

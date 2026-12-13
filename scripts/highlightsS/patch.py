@@ -26,6 +26,16 @@ def apply(body,main):
     main=P(main,"var NSLANE={1:['#ffffff','#111111'],2:['#15181c','#ffffff'],3:['#e63946','#ffffff'],4:['#1d6fd6','#ffffff'],5:['#f2c94c','#111111'],6:['#27ae60','#ffffff']};",
        "var NSLANE={1:['#f4f4f4','#111111'],2:['#111111','#ffffff'],3:['#d82a33','#ffffff'],4:['#2b6fdc','#ffffff'],5:['#f2d02e','#111111'],6:['#22843d','#ffffff']}; /* DZ-1 の枠番6色 */",'nslane')
     body=P(body,'<span class="mtr-leg-title">機バッジの枠色</span>','<span class="mtr-leg-title">機の印</span>','mtrleg')
+    # 速さ（uxKenkyu 6・2026-12-13）：閉じたレースの中身は作らず、開いたときに作る。
+    #   88レース全部の中身（選手6人・展開・成績表）を先に作ると5万要素を超え、荒れ↔堅めの切り替えが遅い（4倍遅い端末で1.3秒）
+    main=P(main,"""    <div class="rbody" id="rb-${esc(uid)}"${open?'':' hidden'}>""","""    <div class="rbody" id="rb-${esc(uid)}"${open?'':' hidden data-lazy="1"'}>${open?'':'</div>'}${(RBODY[uid]=()=>`""",'lazy1')
+    main=P(main,"""      ${motorNote(r)}
+    </div>
+  </div>`;""","""      ${motorNote(r)}`, open?RBODY[uid]()+'</div>':'')}
+  </div>`;""",'lazy2')
+    main=P(main,"""  if(body){ if(open) body.removeAttribute('hidden'); else body.setAttribute('hidden',''); }""","""  if(body&&open&&body.dataset.lazy&&RBODY[el.dataset.uid]){ body.innerHTML=RBODY[el.dataset.uid](); delete body.dataset.lazy; if(typeof bindNsTabs==='function') bindNsTabs(); if(typeof bindTjsTabs==='function') bindTjsTabs(); }
+  if(body){ if(open) body.removeAttribute('hidden'); else body.setAttribute('hidden',''); }""",'lazy3')
+    main=P(main,"let OPEN_RACES=new Set();","let OPEN_RACES=new Set();\nconst RBODY={};  // 閉じたレースの中身を作る関数（開いたときに使う）",'lazy4')
     return body,main
 
 EMOJI=['📝 ','⭐ ','🏁 ','🔮 ','📖 ','✅ ','🔖 ','⚡']
