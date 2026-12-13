@@ -835,6 +835,16 @@ body.kb-has{padding-bottom:calc(var(--tabbar) + var(--hit) + var(--s5) + env(saf
 .cmp6 th:first-child,.cmp6 td:first-child{padding-left:0}
 .ksk-link{position:relative}.ksk-link::after{content:"";position:absolute;left:-2px;right:-2px;top:-12px;bottom:-12px}
 
+/* ===== 当日の展示（2026-12-13）===== */
+.tj6 .cmp-h{display:flex;align-items:baseline;gap:var(--s2)}
+.tj6 .tj-t{margin-left:auto;font-size:var(--t-xs);font-weight:400;color:var(--c-text-3)}
+.tj6 td small{margin-left:3px;font:400 var(--t-xs)/1 var(--f-num);color:var(--c-text-3)}
+.tj6 td.tj-r1{font-weight:700;color:var(--c-text)}
+.tj6 td.tj-r1 small{color:var(--c-led)}
+.tj6 td.tj-r5,.tj6 td.tj-r6{color:var(--c-text-3)}
+.tj6 td.tj-f{color:var(--c-text);text-decoration:underline}
+.tj6.wait .tj-wait{margin:var(--s2) 0 0;font-size:var(--t-sm);color:var(--c-text-2);line-height:1.6}
+
 </style>
 <link rel="stylesheet" href="./assets/dz1ui.css?v=1">
 <script src="./assets/dz1frame.js?v=1"></script>
@@ -2957,6 +2967,59 @@ function dzKgApply(){
   var base=render; render=function(){ base(); dzKgApply(); };
   fetch("./assets/kgVenue.json").then(function(r){ return r.ok?r.json():null; }).then(function(k){ if(k){ DZ_KG=k; dzKgApply(); } }).catch(function(){});
 })();
+
+/* --- 当日の展示（2026-12-13 けん「ボートレース日和に勝たなきゃ意味がない」「展示取る方法は既にあるだろ」） ---
+   PC が取った展示を /live/tenji から読む（edge/tenji.mjs）。6艇の比較のすぐ上に、展示タイム・スタート展示・チルト・オリジナル展示を順位つきで。
+   自前の採点で、回収まで上げた項目は展示だけ（外すと的中−0.94pt・回収−1.50pt）。だから一番上の表にする。生の数字と順位だけで、予想は出さない */
+var DZ_TJ={}, DZ_TJ_T=null;
+function dzTjGet(v,force){
+  var k=v.hd+"_"+v.jcd, c=DZ_TJ[k];
+  if(c&&!force&&Date.now()-c.t<45000) return Promise.resolve(c.d);
+  return fetch("./live/tenji?h="+v.hd+"&j="+v.jcd,{cache:"no-store"}).then(function(r){ return r.ok?r.json():null; })
+    .then(function(d){ d=d&&d.races?d:{races:{}}; DZ_TJ[k]={t:Date.now(),d:d}; return d; }).catch(function(){ return {races:{}}; });
+}
+function dzTjRank(a,lowBest){
+  var xs=a.map(function(x,i){ return {x:x,i:i}; }).filter(function(o){ return o.x!=null; }).sort(function(p,q){ return lowBest?p.x-q.x:q.x-p.x; });
+  var r=a.map(function(){ return null; }); xs.forEach(function(o,j){ r[o.i]=(j>0&&o.x===xs[j-1].x)?r[xs[j-1].i]:j+1; }); return r;
+}
+function dzTjHtml(v,rc,t){
+  if(!t){
+    var pre=raceStatus(v.hd,rc.deadline)==="pre";
+    return pre?'<div class="ns tj6 wait"><div class="ns-body"><div class="cmp-h">展示</div><p class="tj-wait">まだ出ていません。展示が終わると、締切のおよそ15分前からここに入ります（1分ごとに見直します）。</p></div></div>':'';
+  }
+  var cols=[];
+  if(t.ex) cols.push({h:"展示",v:t.ex,low:true,f:2});
+  var stB={}, stC={}; if(t.st) t.st.forEach(function(o,i){ stB[o.b]=o.s; stC[o.b]=i+1; });
+  if(t.ori) t.ori.h.forEach(function(h,j){ cols.push({h:h,v:t.ori.v[j],low:true,f:2}); });
+  var rk=cols.map(function(c){ return dzTjRank(c.v,c.low); });
+  var moved=t.st&&t.st.some(function(o,i){ return o.b!==i+1; });  /* 進入は枠なりでないときだけ列を出す */
+  var head='<tr><th>枠・選手</th>'+(t.st?(moved?'<th>進入</th>':'')+'<th>展示ST</th>':'')+cols.map(function(c){ return '<th>'+esc(c.h)+'</th>'; }).join("")+(t.tl?'<th>チルト</th>':'')+'</tr>';
+  var rows=rc.boats.map(function(row){
+    var lane=parseInt(g(row,"枠")), i=lane-1, nm=g(row,"氏名").split(/[　\s]+/)[0];  /* 幅が足りないので姓だけ */
+    var s=stB[lane]||"", sn=parseFloat(s.replace(/^F/,"-"));
+    return '<tr><td>'+laneChip(lane)+'<span class="ns-nm">'+esc(nm)+'</span></td>'
+      +(t.st?(moved?'<td>'+(stC[lane]||"-")+'</td>':'')+'<td class="'+(/^F/.test(s)?'tj-f':'')+'">'+(s?esc(s.replace(/^F0\./,"F.").replace(/^0\./,".")):"-")+'</td>':'')
+      +cols.map(function(c,j){ var x=c.v[i], r=rk[j][i]; return x==null?'<td>-</td>':'<td class="tj-r'+r+'">'+x.toFixed(c.f)+'<small>'+r+'</small></td>'; }).join("")
+      +(t.tl?'<td>'+(t.tl[i]==null?"-":t.tl[i].toFixed(1))+'</td>':'')+'</tr>';
+  }).join("");
+  var tm=new Date(t.t+9*3600e3).toISOString().slice(11,16);
+  return '<div class="ns cmp6 tj6"><div class="ns-body"><div class="cmp-h">展示<span class="tj-t">'+tm+' 取得</span></div><table>'+head+rows+'</table>'
+    +'<div class="cmp-note">小さい数字は6艇の中の順位（タイムは速い順）。1位は太字、5・6位は薄い字。'+(t.ori?'オリジナル展示は場によって項目が違います。':'')+'出典：公式の直前情報・BOATCAST。</div></div></div>';
+}
+function dzTjApply(force){
+  clearTimeout(DZ_TJ_T);
+  if(view.page!=="race") return;
+  var v=venues[view.key], rc=v&&v.races[view.rno]; if(!v||!rc) return;
+  var key=view.key, rno=view.rno;
+  dzTjGet(v,force).then(function(d){
+    if(view.page!=="race"||view.key!==key||view.rno!==rno) return;
+    var t=d.races[String(rno)]||null, html=dzTjHtml(v,rc,t), old=document.querySelector("#app .tj6");
+    if(old){ if(old.outerHTML!==html){ if(html){ old.insertAdjacentHTML("afterend",html); old.remove(); } else old.remove(); } }
+    else if(html){ var at=document.querySelector("#app .cmp6"); if(at) at.insertAdjacentHTML("beforebegin",html); }
+    if(raceStatus(v.hd,rc.deadline)==="pre") DZ_TJ_T=setTimeout(function(){ dzTjApply(true); },60000);
+  });
+}
+(function(){ var base=render; render=function(){ base(); dzTjApply(false); }; dzTjApply(false); })();
 </script>
 <script>
 /* 本番の出走表に埋め込まれた数字を読んでから、本番と同じ処理を動かす */
