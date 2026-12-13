@@ -319,6 +319,11 @@ html{scroll-snap-type:y proximity}
 .rmitate{margin-top:8px;font-size:var(--t-md);font-weight:400;color:var(--txt);line-height:1.65;display:flex;gap:6px;align-items:baseline}
 .rmitate .lbl{font-size:var(--t-xs);font-weight:800;color:var(--acc);background:rgba(255,209,102,.13);border:1px solid rgba(255,209,102,.4);padding:1px 5px;border-radius:0;flex-shrink:0;letter-spacing:.04em;position:relative;top:-1px}
 .rmitate .mt-txt{flex:1}
+/* 座組み整理（2026-12-13）：「見立て」は枠の札をやめ、文の頭の小さな見出しに。日目・企画名・分類は札を開いた中の1行目 */
+:root .race .rmitate span.lbl{background:none!important;border:0!important;padding:0!important;font-size:var(--t-xs)!important;font-weight:700!important;color:var(--mut,var(--c-text-2))!important}
+.rsub{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:2px 0 10px}
+.rsub .nichi,.rsub .kikaku{margin-left:0}
+body.dzRt header .lead1,body.dzRt header .eyebrow,body.dzRt details.howto{display:none!important}
 .rbody{padding:2px 13px 13px}
 .rbody[hidden]{display:none}
 /* 場内レースナビ（R番号チップ・場別タブのみ） */
@@ -826,6 +831,12 @@ function bunruiTag(r){
   if(b==='堅め') return `<span class="bunrui b-kata">堅め</span>`;
   return '';
 }
+/* 札の見出しに出す印は「①着外」と「展示」の2つまで（座組み整理 2026-12-13・強弱の決まり）。朝の分類は札を開いた中に出す */
+function lvBadge(r){
+  const lv=haranLv(r);
+  const cls=lv>=4?'b-hot':(lv>=2?'b-mid':'b-in');
+  return `<span class="badge ${cls}">①着外${esc(lv)}</span>`;
+}
 function badge(r){
   const lv=haranLv(r);
   const cls=lv>=4?'b-hot':(lv>=2?'b-mid':'b-in');
@@ -951,11 +962,12 @@ function renderCard(r, ctx){
   const resRow=res?`<div class="rresult-row"><span>結果 <b>${esc(res.finish)}</b></span>${res.payout!=null?`<span>3連単 <b class="${res.payout>=10000?'man':''}">${esc((res.payout).toLocaleString())}円</b></span>`:''}<span class="src">出典：results（確定成績）</span></div>`:'';
   return `<div class="race${open?' open':''}" data-uid="${esc(uid)}" data-dl="${esc(dl2min(r['締切時刻']))}">
     <div class="rhead" role="button" tabindex="0" aria-expanded="${open?'true':'false'}" aria-controls="rb-${esc(uid)}" data-uid="${esc(uid)}">
-      <div class="rtop"><span class="rname">${esc(title)}</span>${r['日目']?`<span class="nichi">${esc(r['日目'])}</span>`:''}${r['企画名']?`<span class="kikaku">${esc(r['企画名'])}</span>`:''}${badge(r)}<span class="oshi-slot">${oshiRaceBadge(r)}</span>${omRaceBadge(r)}<span class="soon-badge" aria-hidden="true">まもなく</span>${resHead}<span class="rt-end">${r['締切時刻']?`<span class="deadline">締切 ${esc(r['締切時刻'])}</span>`:''}<span class="rchev" aria-hidden="true">▼</span></span></div>
+      <div class="rtop"><span class="rname">${esc(title)}</span>${lvBadge(r)}<span class="oshi-slot">${oshiRaceBadge(r)}</span>${omRaceBadge(r)}${resHead}<span class="rt-end">${r['締切時刻']?`<span class="deadline">締切 ${esc(r['締切時刻'])}</span>`:''}<span class="rchev" aria-hidden="true">▼</span></span></div>
       <div class="rmitate"><span class="lbl">見立て</span><span class="mt-txt">${esc(r['見立て'])}</span></div>
     </div>
     <div class="rbody" id="rb-${esc(uid)}"${open?'':' hidden data-lazy="1"'}>${open?'':'</div>'}${(RBODY[uid]=()=>`
       <a class="go-racers" href="./next/racersS.html#v${esc(r['場コード'])}r${esc(String(r['レース']).replace('R',''))}">${esc(r['場名'])} ${esc(r['レース'])}の出走表へ</a>
+      ${(r['日目']||r['企画名']||bunruiTag(r))?`<div class="rsub">${bunruiTag(r)}${r['日目']?`<span class="nichi">${esc(r['日目'])}</span>`:''}${r['企画名']?`<span class="kikaku">${esc(r['企画名'])}</span>`:''}</div>`:''}
       ${dztHtml(r)}
       ${kzHtml(r)}
       ${resRow}
