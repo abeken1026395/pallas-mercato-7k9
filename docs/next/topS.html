@@ -658,7 +658,7 @@ window.dzFold=function(rows,key){
       if(!nx&&!seen) return;
       var left=nx?__mn(nx["締切時刻"])-__mn(hm):0;
       var res=seen?(function(){ var z=R[j+"-"+parseInt(seen.rno,10)]; return '<span class="res"><span>見た'+parseInt(seen.rno,10)+'R</span>'+rzOrd(z)+rzYen(z)+'</span>'; })():'';
-      rows.push('<a class="'+(nx?(left<=5?'h1':''):'end')+'" href="./racers/#v'+j+'" data-itm><span class="v">'+esc(VN[j]||j)+'</span>'
+      rows.push('<a class="'+(nx?(left<=5?'h1':''):'end')+'" href="./racers/#v'+j+(nx?'r'+parseInt(nx["レース"],10):'')+'" data-itm><span class="v">'+esc(VN[j]||j)+'</span>'
         +(nx?'<span class="r"><b>'+parseInt(nx["レース"],10)+'R</b>'+esc(nx["締切時刻"])+'</span><span class="m">'+(left<1?'まもなく':left<=60?'あと<b>'+left+'</b>分':'')+'</span>':'<span class="r">今日は終了</span><span class="m"></span>')
         +res+'</a>');
     });
