@@ -352,6 +352,28 @@ body .ugChk svg{stroke:var(--c-text)}
 .smap-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 .smap-g a{display:flex;align-items:center;min-height:var(--hit);padding:0 var(--s1);border-bottom:1px solid var(--c-rule);color:var(--c-text-2);font-size:var(--t-sm)}
 .site-ft{margin:var(--s6) 0 0;padding:var(--s4) 0 var(--s2);border-top:1px solid var(--c-rule);text-align:center;font-size:var(--t-xs);line-height:1.6;color:var(--c-text-3)}
+
+/* ===== いつもの場（使い勝手の研究 uxKenkyu 1・4、2026-12-13）=====
+   この端末の出走表の「最近見た」（br_viewed）から、直近7日に多く開いた場のうち今日開催の場を3つまで。
+   前日も来る人が半分近くいるので、毎回17場から探させない。見たレースが確定していれば結果を1行で返す。
+   まとまりなので札（角丸）にする。中の行は区切り線 */
+.itm{margin:var(--s3) 0 0;border:1px solid var(--c-rule);border-radius:8px;background:var(--c-panel);overflow:hidden}
+.itm-h{margin:0;padding:var(--s2) var(--s3) 0;font-size:var(--t-xs);font-weight:700;color:var(--c-text-3);letter-spacing:0}
+.itm-l a{display:grid;grid-template-columns:auto 1fr auto;align-items:baseline;column-gap:var(--s3);min-height:52px;padding:var(--s2) var(--s3);border-top:1px solid var(--c-rule);color:var(--c-text);text-decoration:none;transition:transform 120ms cubic-bezier(.23,1,.32,1)}
+.itm-l a:first-child{border-top:0}
+.itm-l a:active{transform:scale(.98)}
+.itm-l .v{font-weight:900;font-size:var(--t-lg);letter-spacing:-.045em}
+.itm-l .r{font-size:var(--t-sm);color:var(--c-text-2);white-space:nowrap}
+.itm-l .r b{font:400 26px/1 var(--f-num);color:var(--c-text);margin-right:4px}
+.itm-l .m{font-size:var(--t-xs);color:var(--c-text-3);white-space:nowrap;text-align:right}
+.itm-l .m b{font:400 26px/1 var(--f-num);color:var(--c-led);margin:0 2px}
+.itm-l a.h1 .m b{color:var(--c-led)}
+.itm-l a.end .m{color:var(--c-text-3)}
+.itm-l .res{grid-column:1/-1;display:flex;align-items:center;gap:6px;margin-top:6px;font-size:var(--t-xs);color:var(--c-text-2)}
+.itm-l .res .o{display:inline-flex;gap:2px}
+.itm-l .res .p{margin-left:auto;font:400 20px/1 var(--f-num);color:var(--c-text)}
+/* はじめての人と7日以上空いた人にだけ要る説明（研究 2）。続けて来る人には出さない */
+body.dzRt #gU,body.dzRt #lg{display:none!important}
 </style>
 <link rel="stylesheet" href="./assets/dz1ui.css?v=1">
 <script>window.__kyu=function(b){var k=b&&b["級別"];return /^(A1|A2|B1|B2)$/.test(k||"")?'<span class="kyu kyu-'+k+'" aria-label="級別 '+k+'">'+k+'</span>':"";};</script>
@@ -372,6 +394,7 @@ body .ugChk svg{stroke:var(--c-text)}
 <h1 class="vh">データ攻め　今日の開催と締切</h1>
 <a class="nx" id="nx" href="./racers/"><span class="nx-top">次の締切</span><span class="nx-v">&nbsp;</span><div class="nx-row"><span class="nx-r">&nbsp;</span></div></a>
 <div class="nx3 ugBoard" id="nx3" hidden></div>
+<section class="itm" id="itm" aria-labelledby="itmH" hidden><h2 class="itm-h" id="itmH">いつもの場</h2><div class="itm-l" id="itmL"></div></section>
 <div class="rz ugBoard" id="rz" role="region" aria-label="直近の結果" hidden></div>
 <p class="cxl" id="cxL" hidden></p>
 <section class="fol" id="kbTop" hidden aria-label="保存した買い目">
@@ -460,6 +483,7 @@ window.dzFold=function(rows,key){
   <div class="grid wait ugBoard" id="grid" role="tabpanel" aria-labelledby="sgA"></div>
   <script>/* 前回この幅で描いた開催一覧の高さを先に空けておく（同じ日の再訪ではほぼ同じ高さ・2026-11-10）。保存は描画のあと */(function(){try{var v=JSON.parse(localStorage.getItem("topGridH")||"null"),d=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);if(v&&v.d===d&&v.w===document.documentElement.clientWidth&&v.h>=100&&v.h<=1600)document.getElementById("grid").style.minHeight=v.h+"px";}catch(e){}})();</script>
   <p class="offl" id="offL" hidden></p>
+  <script>/* 続けて来る人（前回の来訪が6日以内で、はじめての日でもない）には、見方の説明を出さない（uxKenkyu 2・2026-12-13） */(function(){try{var t=new Date(Date.now()+9*3600e3).toISOString().slice(0,10),h=localStorage.getItem("dz_hajime");if(!h||h===t)return;var l=(JSON.parse(localStorage.getItem("dzRaihou")||"{}").d||[]).filter(function(x){return x<t;}).sort(),p=l[l.length-1];if(p&&(Date.parse(t)-Date.parse(p))/864e5<=6)document.body.classList.add("dzRt");}catch(e){}})();</script>
   <div class="list ugBoard" id="list" role="tabpanel" aria-labelledby="sgB" hidden></div>
   <div class="lg" id="lg">
     <span><i></i>締切15分以内</span>
@@ -616,6 +640,33 @@ window.dzFold=function(rows,key){
   window.addEventListener("load",function(){ setTimeout(__bkTidy,1500); });
   var __rendered=false;
   document.addEventListener("visibilitychange",function(){ if(!document.hidden&&D) render(); });
+  /* ===== いつもの場（uxKenkyu 1・4） ===== */
+  function itmRender(){
+    var box=document.getElementById("itm"), L=document.getElementById("itmL"); if(!box||!L||!D) return;
+    var day=String(D["開催日"]), isT=day===ymd(), hm=nowHM(), VW=[];
+    try{ VW=JSON.parse(localStorage.getItem("br_viewed")||"[]"); if(!Array.isArray(VW)) VW=[]; }catch(e){ VW=[]; }
+    if(!isT||!VW.length){ box.hidden=true; return; }
+    var now=Date.now(), sc={};
+    VW.forEach(function(x){ if(!x||!x.jcd||!(now-(+x.ts||0)<7*864e5)) return; var j=String(x.jcd), k=sc[j]||(sc[j]={d:{},t:0}); k.d[String(x.hd)]=1; k.t=Math.max(k.t,+x.ts||0); });
+    var by={}; (D["レース"]||[]).forEach(function(r){ (by[r["場コード"]]=by[r["場コード"]]||[]).push(r); });
+    var R=RZ, rows=[];
+    Object.keys(sc).filter(function(j){ return by[j]; }).sort(function(a,b){ return (Object.keys(sc[b].d).length-Object.keys(sc[a].d).length)||(sc[b].t-sc[a].t); }).slice(0,3).forEach(function(j){
+      var rs=by[j].slice().sort(function(a,b){ return parseInt(a["レース"],10)-parseInt(b["レース"],10); });
+      var nx=null; for(var i=0;i<rs.length;i++){ if((rs[i]["締切時刻"]||"")>hm){ nx=rs[i]; break; } }
+      /* 今日この場で最後に見た、結果の出ているレース */
+      var seen=VW.filter(function(x){ return x&&String(x.jcd)===j&&String(x.hd)===day&&R[j+"-"+parseInt(x.rno,10)]; })[0];
+      if(!nx&&!seen) return;
+      var left=nx?__mn(nx["締切時刻"])-__mn(hm):0;
+      var res=seen?(function(){ var z=R[j+"-"+parseInt(seen.rno,10)]; return '<span class="res"><span>見た'+parseInt(seen.rno,10)+'R</span>'+rzOrd(z)+rzYen(z)+'</span>'; })():'';
+      rows.push('<a class="'+(nx?(left<=5?'h1':''):'end')+'" href="./racers/#v'+j+'" data-itm><span class="v">'+esc(VN[j]||j)+'</span>'
+        +(nx?'<span class="r"><b>'+parseInt(nx["レース"],10)+'R</b>'+esc(nx["締切時刻"])+'</span><span class="m">'+(left<1?'まもなく':left<=60?'あと<b>'+left+'</b>分':'')+'</span>':'<span class="r">今日は終了</span><span class="m"></span>')
+        +res+'</a>');
+    });
+    if(!rows.length){ box.hidden=true; return; }
+    var h=rows.join(""); if(L.innerHTML!==h) L.innerHTML=h;
+    box.hidden=false;
+  }
+  document.addEventListener("click",function(e){ var a=e.target.closest&&e.target.closest("a[data-itm]"); if(a) try{ sessionStorage.setItem("dzIn","itsumo"); }catch(x){} },true);
   function render0(){
     var d=D, by={}, n=0, hm=nowHM(), isToday=String(d["開催日"])===ymd();
     var gs=(GS&&GS.days&&GS.days[String(d["開催日"])])||{}, kaku=d["格"]||{}, lady=d["レディース"]||[];
@@ -687,6 +738,7 @@ window.dzFold=function(rows,key){
     document.getElementById("lg").hidden=!live;
     heroRender();
     rzRender();
+    itmRender();
     lowerRender();
     __intro();
   }
