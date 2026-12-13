@@ -600,6 +600,19 @@ body.kb-has{padding-bottom:calc(144px + env(safe-area-inset-bottom))!important}
 .kb-shf .kb-save{width:100%}
 .kb-all{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin:8px 0 0;font-size:14px;color:#a3b4c6;text-decoration:none}
 @media (prefers-reduced-motion:reduce){.kb-pop,.kb-pop2,.kb-bari .kb-ok,.kb-sh[open]{animation:none}}
+/* 2026-12-13 座組みの整理：レースの画面は締切→展示→6艇の比較。リンクは1行の小さな文字 */
+.race-links.rl-row { display:flex; flex-wrap:nowrap; gap:0; margin-top:4px; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+.race-links.rl-row::-webkit-scrollbar { display:none; }
+.race-links.rl-row > .rl { flex:none; display:inline-flex; align-items:center; justify-content:center; min-height:44px; min-width:44px; padding:0 10px; font-size:13px; font-weight:normal; color:#7fb4ff; background:none; border:0; border-radius:0; text-decoration:none; white-space:nowrap; cursor:pointer; }
+.race-links.rl-row > .rl:first-child { padding-left:0; }
+.race-links.rl-row > .rl + .rl { border-left:1px solid #24344a; }
+.race-links.rl-row > .rl.rl-watch.on { color:#9fb0c3; }
+.race-links.rl-row > .rl:active { color:#e8bd50; }
+.race-head .fixtag { font-size:13px; color:#cdd6e0; border:1px solid #3a4d63; border-radius:4px; padding:0 6px; margin-left:6px; }
+.cmp6 td.cmp-2nd { color:#c8d2dc; font-weight:700; }
+.asobi { margin-top:22px; padding-top:12px; border-top:1px solid #24344a; }
+.asobi-h { font-size:13px; color:#9fb0c3; margin-bottom:6px; }
+.asobi .navtab.asobi-uranai { display:inline-flex; align-items:center; min-height:44px; margin-top:8px; }
 </style>
 <!-- kata6:head -->
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&amp;family=Dela+Gothic+One&amp;display=swap" rel="stylesheet">
@@ -636,10 +649,6 @@ body.kb-has{padding-bottom:calc(144px + env(safe-area-inset-bottom))!important}
   <div class="reader-line"><b>読む派</b>のための出走表。予想は載せない、数字だけ。</div>
   <div class="sub" id="updated"></div>
 </header>
-<nav class="navtabs">
-  <a class="navtab on">🏁 出走表</a>
-  <a class="navtab" href="../uranai/">🔮 選手占い</a>
-</nav>
 <div class="crumb" id="crumb"></div>
 <div id="app"><div class="empty">読み込み中…</div></div>
 </div>
@@ -1247,6 +1256,8 @@ function renderBody(){
   var keys=Object.keys(venues);
   if(keys.length===0){ app.innerHTML='<div class="empty">本日の出走表データがありません</div>'; crumb.innerHTML=""; return; }
 
+  /* レースの画面ではページの説明を出さない（レースの見出しが同じ役目。2026-12-13 けん裁定） */
+  var hdEl=document.querySelector(".wrap > header"); if(hdEl) hdEl.hidden=(view.page==="race");
   if(view.page==="venues"){ renderVenues(app,crumb,keys); return; }
   var v=venues[view.key];
   if(!v){ view={page:"venues",sort:view.sort}; render(); return; }
@@ -1268,7 +1279,7 @@ function renderVenues(app,crumb,keys){
   if(fut.length) dates=fut;
   if(dates.indexOf(VDATE)<0) VDATE=dates.indexOf(todayJST)>=0?todayJST:(fut.length?dates[0]:dates[dates.length-1]);
   var useTabs=dates.length>1;
-  var html=buildOshiToday()+buildMyPanel()+buildFortune();
+  var html=buildOshiToday()+buildMyPanel();
   if(useTabs){
     html+='<div class="date-tabs" role="tablist">'+dates.map(function(hd){
       var mm=hd.slice(4,6),dd=hd.slice(6,8);
@@ -1306,6 +1317,8 @@ function renderVenues(app,crumb,keys){
         +'<div class="venue-day">'+esc(v.day)+'</div></div>';
     }).join("");
   });
+  /* あそび（今日の運勢・選手占い）は場一覧の一番下（2026-12-13 けん裁定・締切前に見る物を上に） */
+  html+='<div class="asobi"><div class="asobi-h">あそび</div>'+buildFortune()+'<a class="navtab asobi-uranai" href="../uranai/">🔮 選手占い</a></div>';
   app.innerHTML=html;
   Array.prototype.forEach.call(app.querySelectorAll(".date-tab"),function(el){
     el.onclick=function(){ VDATE=el.getAttribute("data-hd"); render(); };
@@ -1489,9 +1502,12 @@ function cmp6Table(boats){
   if(!boats||!boats.length) return "";
   /* [列名, 見出し, 一番の向き(-1=小さいほど上), 小数桁] */
   var cols=[["平均ST","平均ST",-1,2],["全国勝率","全国勝率",1,2],["当地勝率","当地勝率",1,2],["モーター2連率","モーター",1,1]];
-  var best=cols.map(function(c){
+  /* 強調は各列の1位と2位だけ（2026-12-13 けん裁定・強弱の決まり）。同じ値は同じ順位 */
+  var best=[], second=[];
+  cols.forEach(function(c){
     var xs=boats.map(function(r){return parseFloat(g(r,c[0]));}).filter(function(x){return !isNaN(x);});
-    return xs.length?(c[2]<0?Math.min.apply(null,xs):Math.max.apply(null,xs)):null;
+    var u=xs.filter(function(x,i){return xs.indexOf(x)===i;}).sort(function(a,b){return c[2]<0?a-b:b-a;});
+    best.push(u.length?u[0]:null); second.push(u.length>1?u[1]:null);
   });
   var head='<tr><th>枠・選手</th><th>級</th>'+cols.map(function(c){return '<th>'+c[1]+'</th>';}).join("")+'</tr>';
   var rows=boats.map(function(row){
@@ -1501,11 +1517,11 @@ function cmp6Table(boats){
       +cols.map(function(c,j){
         var x=parseFloat(g(row,c[0]));
         if(isNaN(x)) return '<td>-</td>';
-        return '<td'+(x===best[j]?' class="cmp-top"':'')+'>'+x.toFixed(c[3])+'</td>';
+        return '<td'+(x===best[j]?' class="cmp-top"':(x===second[j]?' class="cmp-2nd"':''))+'>'+x.toFixed(c[3])+'</td>';
       }).join("")+'</tr>';
   }).join("");
   return '<div class="ns cmp6"><div class="ns-body"><div class="cmp-h">6艇の比較</div><table>'+head+rows+'</table>'
-    +'<div class="cmp-note">太字は6艇の中の一番（平均STは最も早い艇）。モーターは2連率%。並びは上の並び替えに合わせています。</div></div></div>';
+    +'<div class="cmp-note">白い太字は6艇の中の1位、太字は2位（平均STは早い順）。モーターは2連率%。並びは上の並び替えに合わせています。</div></div></div>';
 }
 
 /* ── 枠別成績 ───────────────────────────────────────────── */
@@ -1970,22 +1986,22 @@ function renderRace(app,crumb,v){
 
   /* 気になる（記憶）＋公式リンク（出走表・結果） */
   var wOn=isWatched(v.jcd,v.hd,view.rno);
-  var wbtn='<span class="watchbtn'+(wOn?' on':'')+'" id="watchbtn">'+(wOn?'✅ 追加済み':'🔖 気になる')+'</span>';
-  var off="";
+  /* リンクは1行の小さな文字（2026-12-13 けん裁定・強弱の決まり）。結果は自前の結果ページへ（公式は結果ページから） */
+  var lk=[];
+  if(MAE_DAYS.indexOf(v.hd)>=0) lk.push('<a class="rl" href="../ichimark/?d='+v.hd+'&j='+v.jcd+'&r='+view.rno+'">1マーク</a>');
   if(/^\d{8}$/.test(v.hd)){
-    var base="https://www.boatrace.jp/owpc/pc/race/", q="?rno="+view.rno+"&jcd="+v.jcd+"&hd="+v.hd;
-    var closed=isClosed(v.hd,rc.deadline);
-    off=(chR?'':'<a class="offlink '+(closed?"offlink-result":"offlink-pend")+'" href="'+base+'raceresult'+q+'" target="_blank" rel="noopener">🏁 '+(closed?"レース結果（公式）":"結果（締切後）")+' ↗</a>')
-      +'<a class="offlink offlink-card" href="'+base+'racelist'+q+'" target="_blank" rel="noopener">公式出走表 ↗</a>';
+    if(!chR) lk.push('<a class="rl" href="../results/?d='+v.hd+'&j='+v.jcd+'&r='+view.rno+'">結果</a>');
+    lk.push('<a class="rl" href="https://www.boatrace.jp/owpc/pc/race/racelist?rno='+view.rno+'&jcd='+v.jcd+'&hd='+v.hd+'" target="_blank" rel="noopener">公式出走表 ↗</a>');
   }
-  var uranai='<a class="offlink offlink-card" href="../uranai/?jcd='+v.jcd+'&hd='+v.hd+'&rno='+view.rno+'R&from=racers">🔮 この6艇を占う</a>';
-  var ichi=MAE_DAYS.indexOf(v.hd)>=0?'<a class="offlink offlink-card" href="../ichimark/?d='+v.hd+'&j='+v.jcd+'&r='+view.rno+'">1マークの見立て</a>':'';
-  var links='<div class="race-links">'+wbtn+off+ichi+uranai+'</div>';
-  /* レースごとの通知（10分前・結果）。ボタンは assets/tsuchi.js が入れる（2026-11-13 けん） */
-  if(!chR&&/^\d{8}$/.test(v.hd)&&/^\d{1,2}:\d{2}$/.test(rc.deadline||"")) links+='<div class="dzt" data-rid="'+esc(v.jcd)+'_'+esc(v.hd)+'_'+view.rno+'" data-t="'+esc(rc.deadline)+'" hidden></div>';
-  var html='<div class="race-head">'+raceHeadPager(v,view.rno)+'<div class="line1"><span class="rt">'+esc(v.name)+' '+view.rno+'R</span><span class="kikaku">'+esc(rc.kikaku)+'</span></div>'
+  lk.push('<span class="rl rl-watch'+(wOn?' on':'')+'" id="watchbtn" role="button" tabindex="0" aria-pressed="'+(wOn?'true':'false')+'">'+(wOn?'気になる済み':'気になる')+'</span>');
+  lk.push('<a class="rl" href="../uranai/?jcd='+v.jcd+'&hd='+v.hd+'&rno='+view.rno+'R&from=racers">占う</a>');
+  var links='<div class="race-links rl-row">'+lk.join("")+'</div>';
+  var fixHead=HL_META.fix.indexOf(v.name)>=0?'<span class="fixtag">進入固定</span>':'';
+  var html='<div class="race-head">'+raceHeadPager(v,view.rno)+'<div class="line1"><span class="rt">'+esc(v.name)+' '+view.rno+'R</span><span class="kikaku">'+esc(rc.kikaku)+'</span>'+fixHead+'</div>'
     +'<div class="dl">'+cdHtml+(chR?'':'<span>締切 '+esc(rc.deadline||"-")+'</span>')+'<span>'+esc(v.setsu)+' '+esc(v.day)+'</span></div>'
     +links+'</div>';
+  /* レースごとの通知（10分前・結果）。ボタンは assets/tsuchi.js が入れる（2026-11-13 けん）。場所はページの下（2026-12-13 けん裁定） */
+  var dztHtml=(!chR&&/^\d{8}$/.test(v.hd)&&/^\d{1,2}:\d{2}$/.test(rc.deadline||""))?'<div class="dzt" data-rid="'+esc(v.jcd)+'_'+esc(v.hd)+'_'+view.rno+'" data-t="'+esc(rc.deadline)+'" hidden></div>':'';
 
   /* サマリーチップ */
   var ar=chR?null:findArare(v.jcd,view.rno,v.hd), wd=chR?null:findWind(v.jcd,v.hd,rc.deadline);
@@ -1996,17 +2012,18 @@ function renderRace(app,crumb,v){
   var lvTxt=hl?haranLvOf(hl.hidx,hl.haran):null;
   if(lvTxt!=null) chips.push('<span class="chip">①着外 <b>'+esc(lvTxt)+'</b></span>');
   var venueIsFix=HL_META.fix.indexOf(v.name)>=0;
-  if(venueIsFix) chips.push('<span class="chip chip-fix">進入固定</span>');
   kikakuChips(rc.kikaku, venueIsFix).forEach(function(c){ chips.push(c); });
   if(wd) chips.push('<span class="chip">風 <b>'+esc(windArrow(wd.dir)+" "+wd.dir)+'</b> '+esc(wd.wind)+'m</span>');
   if(hl) chips.push('<a class="chip chip-link" href="../highlights/#v'+v.jcd+'r'+view.rno+'">📖 見立てを読む</a>');
-  if(chips.length) html+='<div class="chips">'+chips.join("")+'</div>';
+  /* 荒れの札・荒れサイン・見どころは「荒れの見方」1つにたたむ（場・気象寄りの材料。2026-12-13 けん裁定） */
+  var areHtml=chips.length?'<div class="chips">'+chips.join("")+'</div>':'';
+  var areSum=[]; if(ar) areSum.push('荒れ '+esc(ar.level)); if(lvTxt!=null) areSum.push('①着外 '+esc(lvTxt));
 
   /* 荒れサインは荒れの札の根拠なので表層に残す（点つき）。下振れ要因・展開・風・潮は1つの折りたたみへ */
   var mido='', midoParts=[];
   /* 荒れ要因 */
   if(ar&&ar.factors&&ar.factors.length){
-    html+='<div class="panel panel-arare"><div class="ttl">荒れサイン（'+esc((arare&&arare.max_score)||"-")+'点中'+esc(ar.score)+'点）</div><ul>'+ar.factors.map(function(f){return '<li>'+esc(f)+'（'+(/荒れ度高/.test(f)?2:1)+'点）</li>';}).join("")+'</ul><div class="arare-def">6点の内訳：水面の荒れ度（高2点・中1点）、1号艇の級別、1号艇の当地勝率、4号艇のスタート、1号艇の機力（各1点）</div></div>';
+    areHtml+='<div class="panel panel-arare"><div class="ttl">荒れサイン（'+esc((arare&&arare.max_score)||"-")+'点中'+esc(ar.score)+'点）</div><ul>'+ar.factors.map(function(f){return '<li>'+esc(f)+'（'+(/荒れ度高/.test(f)?2:1)+'点）</li>';}).join("")+'</ul><div class="arare-def">6点の内訳：水面の荒れ度（高2点・中1点）、1号艇の級別、1号艇の当地勝率、4号艇のスタート、1号艇の機力（各1点）</div></div>';
   }
   /* ①の下振れ要因（highlights.json の値をそのまま表示。新規集計はしない） */
   if(hl&&hl.df){ mido+=downFactorPanel(hl.df); midoParts.push('下振れ要因'+((hl.df.count)||0)+'つ'); }
@@ -2036,11 +2053,12 @@ function renderRace(app,crumb,v){
     }
   }
 
-  if(mido) html+='<details class="mido" data-dk="mido"><summary>見どころ：'+midoParts.join('・')+'</summary><div class="mido-body"><div class="mido-note">当ポータルが数字から作った材料で、勝敗の断定・買い目ではありません。</div>'+mido+'</div></details>';
+  if(mido) areHtml+='<div class="mido-note">当ポータルが数字から作った材料で、勝敗の断定・買い目ではありません。</div>'+mido;
+  var areBox=areHtml?'<details class="mido" data-dk="mido"><summary>荒れの見方'+(areSum.length?'：'+areSum.join('・'):'')+'</summary><div class="mido-body">'+areHtml+'</div></details>':'';
 
-  /* 並び替え */
+  /* 並び替え（6艇の比較の下に置く） */
   var sorts=[["枠","枠順"],["ST","平均ST"],["機力","機力"],["当地","当地勝率"]];
-  html+='<div class="sortbar">'+sorts.map(function(s){
+  var sortHtml='<div class="sortbar">'+sorts.map(function(s){
     return '<span class="sortbtn'+(view.sort===s[0]?" on":"")+'" data-s="'+s[0]+'">'+esc(s[1])+'順</span>';
   }).join("")+'</div>';
 
@@ -2064,6 +2082,8 @@ function renderRace(app,crumb,v){
   ensureTJ();
   ensureRS();
   html+=cmp6Table(boats);
+  html+=sortHtml;
+  html+=areBox;
   html+=wakuStatsTable(rc.boats);
   html+=nigeSecondTable(rc.boats);
   html+='<div class="card-legend">札：<span class="sw sw-j">点線</span>数字から出した判定<span class="sw sw-l">丸</span>地元<span class="sw sw-f">太線</span>F持ち</div>';
@@ -2071,6 +2091,7 @@ function renderRace(app,crumb,v){
 
   html+=yomiBox(v,view.rno);
   html+=kbBox(v,view.rno,rc,chR);
+  html+=dztHtml;
   html+=raceNavBar(v,view.rno);
   html+='<div class="legend-note">出典: BOATRACE公式出走表（勝率・2連率・3連率・モーター・ボート・今節成績。モーターとボートは勝率なし）｜決まり手構成は直近183日集計｜1号艇の決着は枠別成績と同じ期間｜機力評価・展開・荒れ指数は当ポータル生成｜風はOpen-Meteo。<br>本ページは水面傾向・展開の可視化に留め、勝敗の断定・買い目・確率は提示しません。</div>';
 
@@ -2093,6 +2114,7 @@ function renderRace(app,crumb,v){
   });
   var wb=document.getElementById("watchbtn");
   if(wb) wb.onclick=function(){ toggleWatch(v,view.rno); render(); };
+  if(wb) wb.onkeydown=function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); toggleWatch(v,view.rno); render(); } };
   Array.prototype.forEach.call(app.querySelectorAll(".oshibtn"),function(el){
     el.onclick=function(e){ e.stopPropagation(); toggleOshi(el.getAttribute("data-toban"),el.getAttribute("data-name")); render(); };
   });
