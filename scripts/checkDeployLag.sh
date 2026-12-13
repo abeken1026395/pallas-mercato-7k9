@@ -35,8 +35,15 @@ elif [ "$LAST" = "$HEAD" ]; then
   LAG=0
   OLDEST="（未配信なし）"
 else
-  OLDEST=$(gh api "${API}/compare/${LAST}...${HEAD}" --jq '.commits[0].commit.committer.date') \
-    || { echo "::error::未配信コミットの一覧が取れない"; exit 2; }
+  # GitHub の API が一時的に 503 を返すことがある（12/12 12:40 の失敗）。30秒あけて3回まで取り直す。
+  OLDEST=""
+  for i in 1 2 3; do
+    if OLDEST=$(gh api "${API}/compare/${LAST}...${HEAD}" --jq '.commits[0].commit.committer.date'); then break; fi
+    OLDEST=""
+    echo "未配信コミットの一覧が取れない（${i}回目）。30秒後に取り直す"
+    [ "$i" -lt 3 ] && sleep 30
+  done
+  [ -n "$OLDEST" ] || { echo "::error::未配信コミットの一覧が3回とも取れない（GitHub の API の不調）"; exit 2; }
   LAG=$(( (NOW - $(date -u -d "$OLDEST" +%s)) / 60 ))
 fi
 

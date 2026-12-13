@@ -21,11 +21,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # 展示前の時間帯（JST 01:00〜07:30）に動いた定時起動は見送る（2026-12-13）。12/12・12/13 は 07:47 の定時が
+      # 約21時間遅れて翌日 04〜05時に動き、0場で FAIL していた。昼〜夜に遅れて動いた回は取れるので止めない。
+      - name: 定時の遅れを確かめる
+        id: late
+        run: python3 scripts/lib/lateCheck.py --slots 07:47,13:17,18:17 --skip-window 01:00-07:30 --window-reason "展示前の時間帯"
       - uses: actions/setup-python@v5
+        if: steps.late.outputs.skip != '1'
         with:
           python-version: '3.12'
       - run: python scripts/scrapeLiveWeather.py   # 実況(予報でない)水面気象。boatrace.jp beforeinfo
+        if: steps.late.outputs.skip != '1'
       - name: commit and push
+        if: steps.late.outputs.skip != '1'
         env:
           BR: ${{ github.ref_name }}
         run: |
