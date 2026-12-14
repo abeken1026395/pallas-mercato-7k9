@@ -360,7 +360,7 @@ try {
         $ct = Invoke-Native { & $Py scripts\senshuCommentIndex.py $Pubdate --out $commentsRel }
         Log ("選手コメント: {0}" -f $ct.Trim())
         if ($LASTEXITCODE -eq 0 -and (Test-Path (Join-Path $Repo ($commentsRel -replace '/', '\')))) {
-            $commentsNote = "選手コメント: $($commentsRel)（場コードごとの出走表の原文。kansenkiRules §5.10 に従い、選手コメント欄だけを使う。その場が無ければ使わない）。"
+            $commentsNote = "選手コメント: $($commentsRel)（場コードごとの出走表の原文。kansenkiRules §5.10 に従い、選手コメント欄だけを使う。その場が無ければ使わない。venues にある場の記事には引用を1つ以上入れる。prevVenues は前日の分の談話で、その選手が対象日のレースに出ていれば「前回の談話→その後の結果」を並べる段落を1つ入れる（§5.10）。結果の数字は素材にあるものだけを使う）。"
         }
     } catch { Log ("選手コメントの書き出しに失敗（コメントなしで書く）: {0}" -f $_.Exception.Message) }
     $maxAttempts = 3
@@ -394,6 +394,18 @@ try {
             try { $head = ((Get-Content $claudeOut -Raw -Encoding utf8) -replace '\s+', ' ').Trim() } catch { $head = '（出力ファイルを読めない）' }
             if ($head.Length -gt 400) { $head = $head.Substring(0, 400) }
             Log ("claude 完了 rc={0}（JSON解析不可・出力先 {1}）出力の先頭: {2}" -f $claudeRc, $claudeOut, $head)
+        }
+        # lint FAIL の新規記事は、最後の試行でなければ消して書き直し対象に戻す（コメント引用なしの FAIL もここで書き直す。2026-12-14）。
+        # 既存記事（$preExisting）は触らない。最後の試行の FAIL は、下の f) が従来どおり除外する。
+        if ($attempt -lt $maxAttempts) {
+            foreach ($nf in @(Get-ChildItem -Path (Join-Path $ArticlesDir ("{0}-*.json" -f $Pubdate)) |
+                    Where-Object { -not $preExisting.ContainsKey($_.Name) })) {
+                $nfLint = Invoke-Native { & $Py scripts\lintKansenki.py ('docs/data/kansenki/articles/' + $nf.Name) }
+                if ($LASTEXITCODE -ne 0) {
+                    Log ("lint FAIL → 消して書き直し（試行 {0}/{1}）: {2}`n{3}" -f $attempt, $maxAttempts, $nf.Name, $nfLint.TrimEnd())
+                    Remove-Item $nf.FullName -Force
+                }
+            }
         }
         $doneAfter = @(Get-DoneJcds)
         $after = @($toWrite | Where-Object { $_ -notin $doneAfter })
