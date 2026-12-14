@@ -186,6 +186,7 @@ function dzTjHtml(v,rc,t){
     rows.push({h:"展示ST",v:[1,2,3,4,5,6].map(function(l){ var s=stB[l]; if(!s||s==="L") return null; var n=parseFloat(s.replace(/^F/,"")); return /^F/.test(s)?-n:n; }),low:true,
       fmt:function(x){ return x<0?'<u>F'+(-x).toFixed(2).replace(/^0/,"")+'</u>':x.toFixed(2).replace(/^0/,""); }}); }
   if(t.ex) rows.push({h:"展示",v:t.ex,low:true,f:2});
+  if(t.wt&&t.wt.some(function(x){ return x!=null; })) rows.push({h:"体重",v:t.wt,raw:true,f:1});  /* 軽いほど展示が速く出やすい。順位の色は付けない（12/14） */
   if(t.ori) t.ori.h.forEach(function(h,j){ rows.push({h:h,v:t.ori.v[j],low:true,f:2}); });
   if(t.tl) rows.push({h:"チルト",v:t.tl,raw:true,f:1});
   var tm=new Date(t.t+9*3600e3).toISOString().slice(11,16);

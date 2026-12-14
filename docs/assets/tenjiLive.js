@@ -9,7 +9,7 @@
   +".dztj-h small{margin-left:auto;font-size:12px;font-weight:400;opacity:.7}"
   +".dztj table{width:100%;table-layout:fixed;border-collapse:collapse}"
   +".dztj th,.dztj td{padding:0;text-align:center;vertical-align:middle;border-bottom:1px solid rgba(255,255,255,.12);white-space:nowrap;line-height:1}"
-  +".dztj table th.gl{width:4.9em;padding:0 0 0 2px!important;text-align:left;font-size:11px;font-weight:700;opacity:.75;white-space:normal;line-height:1.2;background:none!important;color:inherit!important;border-left:0!important;border-right:0!important;border-top:0!important}"
+  +".dztj table th.gl{width:4.9em;padding:0 0 0 2px!important;text-align:left;font-size:11px;font-weight:700;opacity:.75;white-space:normal;line-height:1.2;word-break:keep-all;background:none!important;color:inherit!important;border-left:0!important;border-right:0!important;border-top:0!important}"
   +".dztj table td{height:38px;padding:0!important;font-size:16px;font-variant-numeric:tabular-nums;font-weight:500;letter-spacing:0;background:none;border-left:0!important;border-right:0!important}"
   +".dztj td.n5{font-size:14px}"
   +".dztj table td.g1{background:#dcfa77!important;color:#171e0b!important;font-weight:800}"
@@ -20,6 +20,7 @@
   +".dztj-n{display:flex;flex-wrap:wrap;gap:4px 10px;margin:8px 0 0;font-size:12px;line-height:1.6;opacity:.8}"
   +".dztj-n i{display:inline-block;width:12px;height:12px;margin-right:4px;border-radius:3px;background:#dcfa77;vertical-align:-1px}.dztj-n .k2{font-weight:800;color:#dcfa77;margin-right:4px}"
   +".dztj-w{margin:0;font-size:13px;line-height:1.6;opacity:.8}"
+  +".dztj .gh i.ky{display:block;margin-top:2px;font-size:10px;font-style:normal;font-weight:700;opacity:.8}.dztj table th.gh{height:auto;padding:4px 1px!important}"
   +".dztj-b{display:inline-flex;align-items:center;margin-left:6px;padding:1px 6px;border-radius:4px;background:#dcfa77;color:#171e0b;font-size:11px;font-weight:800;vertical-align:middle}";
   var st=document.createElement("style"); st.textContent=css; (document.head||document.documentElement).appendChild(st);
   var C={};
@@ -36,17 +37,18 @@
     var xs=a.map(function(x,i){ return {x:x,i:i}; }).filter(function(o){ return o.x!=null&&!(low&&o.x<0); }).sort(function(p,q){ return low?p.x-q.x:q.x-p.x; });
     var r=a.map(function(){ return null; }); xs.forEach(function(o,j){ r[o.i]=(j>0&&o.x===xs[j-1].x)?r[xs[j-1].i]:j+1; }); return r;
   }
-  function html(t,names){
+  function html(t,names,kyu){  /* kyu：見出しに小さく出す級別（見どころだけ。6艇の比較が無いので） */
     names=(names||[]).map(function(n){ n=String(n||""); return n.length>=4?n.slice(0,2):n; });  /* 姓と名の間に空白が無い名前は先頭2字 */
     var rows=[], sB={}, sC={};
     if(t.st){ t.st.forEach(function(o,i){ sB[o.b]=o.s; sC[o.b]=i+1; });
       if(t.st.some(function(o,i){ return o.b!==i+1; })) rows.push({h:"進入",v:[1,2,3,4,5,6].map(function(l){ return sC[l]||null; }),raw:1});
       rows.push({h:"展示ST",v:[1,2,3,4,5,6].map(function(l){ var s=sB[l]; if(!s||s==="L") return null; var n=parseFloat(s.replace(/^F/,"")); return /^F/.test(s)?-n:n; }),low:1,
         fmt:function(x){ return x<0?"<u>F"+(-x).toFixed(2).replace(/^0/,"")+"</u>":x.toFixed(2).replace(/^0/,""); }}); }
-    if(t.ex) rows.push({h:"展示タイム",v:t.ex,low:1,f:2});
+    if(t.ex) rows.push({h:"展示<wbr>タイム",v:t.ex,low:1,f:2});
+    if(t.wt&&t.wt.some(function(x){ return x!=null; })) rows.push({h:"体重",v:t.wt,raw:1,f:1});  /* 軽いほど展示が速く出やすい。順位の色は付けない（12/14） */
     if(t.ori) t.ori.h.forEach(function(h,j){ rows.push({h:h,v:t.ori.v[j],low:1,f:2}); });
     if(t.tl) rows.push({h:"チルト",v:t.tl,raw:1,f:1});
-    var head='<tr><th class="gl"></th>'+[1,2,3,4,5,6].map(function(l){ return '<th class="gh gh'+l+'"><b>'+l+'</b><span>'+esc(names[l-1]||"")+'</span></th>'; }).join("")+"</tr>";
+    var head='<tr><th class="gl"></th>'+[1,2,3,4,5,6].map(function(l){ return '<th class="gh gh'+l+'"><b>'+l+'</b><span>'+esc(names[l-1]||"")+'</span>'+(kyu&&kyu[l-1]?'<i class="ky">'+esc(kyu[l-1])+'</i>':'')+'</th>'; }).join("")+"</tr>";
     var body=rows.map(function(rw){ var rk=rw.raw?null:rank(rw.v,rw.low);
       return '<tr><th class="gl">'+rw.h+"</th>"+rw.v.map(function(x,i){
         var tx=x==null?"-":rw.fmt?rw.fmt(x):(typeof x==="number"?x.toFixed(rw.f||0):esc(String(x)));

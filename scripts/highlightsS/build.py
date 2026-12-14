@@ -44,7 +44,7 @@ css=re.sub(r'font-family:[^;}]+','font-family:var(--f-body)',css)
 css=re.sub(r'font-size:\s*([\d.]+)px',lambda m:'font-size:'+FS.get(m.group(1),m.group(0).split(':')[1]),css)
 
 # 本体（.wrap の中）
-b0=t.index('<div class="wrap">'); b1=t.index('<script',b0)
+b0=t.index('<div class="wrap">'); b1=t.index('<script',t.index('</header>',b0))  # 見出しの中の小さな台本（説明の出し分け）は本体に含める
 body=t[b0:b1]
 body=re.sub(r'\s*<div class="eyebrow">[^<]*</div>','',body)
 body=body.replace('<header>','<div class="pg-h">',1).replace('</header>','</div>',1)
@@ -66,6 +66,9 @@ tail=open(os.path.join(HERE,'tail.js'),encoding='utf-8').read()
 page_css=open(os.path.join(HERE,'page.css'),encoding='utf-8').read()
 pre=[s.replace('"../','"./') for s in re.findall(r'<script src="\.\./assets/(?:haranLv|oshiMotor)[^"]*"></script>',t)]
 post=[s.replace('"../','"./') for s in re.findall(r'<script src="\.\./assets/(?:tsuchi|kaimeSheet)[^"]*"[^>]*></script>',t)]
+# 当日の展示（本番の見どころと同じ部品と台本・12/14）
+_tj=re.search(r'<script src="\.\./assets/tenjiLive\.js[^"]*"></script>\s*<script>.*?</script>',t,re.S)
+if _tj: post.append(_tj.group(0).replace('../assets/','./assets/'))
 html=f'''<!-- データ攻め by 阿部 https://abeken1026395.github.io/pallas-mercato-7k9/ -->
 <!DOCTYPE html>
 <html lang="ja">
