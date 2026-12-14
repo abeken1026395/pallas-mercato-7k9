@@ -360,7 +360,7 @@ try {
         $ct = Invoke-Native { & $Py scripts\senshuCommentIndex.py $Pubdate --out $commentsRel }
         Log ("選手コメント: {0}" -f $ct.Trim())
         if ($LASTEXITCODE -eq 0 -and (Test-Path (Join-Path $Repo ($commentsRel -replace '/', '\')))) {
-            $commentsNote = "選手コメント: $($commentsRel)（場コードごとの出走表の原文。kansenkiRules §5.10 に従い、選手コメント欄だけを使う。その場が無ければ使わない。venues にある場の記事には引用を1つ以上入れる。prevVenues は前日の分の談話で、その選手が対象日のレースに出ていれば「前回の談話→その後の結果」を並べる段落を1つ入れる（§5.10）。結果の数字は素材にあるものだけを使う）。"
+            $commentsNote = "選手コメント: $($commentsRel)（場コードごとの出走表の原文。kansenkiRules §5.10 に従い、選手コメント欄だけを使う。その場が無ければ使わない。venues にある場の記事には引用を1つ以上入れる。prevVenues は前日の分の談話。結果の数字は素材にあるものだけを使う）。"
         }
     } catch { Log ("選手コメントの書き出しに失敗（コメントなしで書く）: {0}" -f $_.Exception.Message) }
     $maxAttempts = 3
@@ -371,7 +371,7 @@ try {
         $remaining = @($toWrite | Where-Object { $_ -notin $done })
         if ($remaining.Count -eq 0) { Log "全対象が生成済み → claude実行不要"; break }
         $targetStr = ($remaining -join ' ')
-        $header = "掲載日=$Pubdate。執筆対象の場コード(jcd)は次のみ: $targetStr。この対象場だけを執筆し、既存記事のある場は絶対に上書きしない。PR作成・push・mergeは行わない（公開はスクリプトが行う）。配当は3桁ごとに「,」で区切って書く（例：11,850円）。$($commentsNote)以下のランブックに厳密に従うこと。"
+        $header = "掲載日=$Pubdate。執筆対象の場コード(jcd)は次のみ: $targetStr。この対象場だけを執筆し、既存記事のある場は絶対に上書きしない。PR作成・push・mergeは行わない（公開はスクリプトが行う）。配当は3桁ごとに「,」で区切って書く（例：11,850円）。$($commentsNote)prevVenues にその場があれば、前回の談話を残した選手のうち記事に出す選手について、『<日>日のレース後に「<談話>」と話した<選手>は、<日>日の<R>Rで<着順>』の形の答え合わせを本文に必ず1つ入れる。結果は素材にあるものだけを使い、からかう書き方と内心の推測はしない（kansenkiRules 5.10）。以下のランブックに厳密に従うこと。"
         $prompt = $header + "`r`n`r`n" + $runbook   # runbook はデータとして連結（再解釈させない）
         # 出力は試行ごとに別ファイルで残す（旧: 掲載日ごとに1つで、次の回に上書きされ原因を追えなかった。2026-10-03）
         $claudeOut = Join-Path $LogDir ("claudeOut_{0}_{1}_{2}.json" -f $Pubdate, (Get-Date -Format 'yyyyMMdd-HHmmss'), $attempt)
@@ -456,6 +456,10 @@ try {
         }
     }
     Log ("lint 結果: PASS {0}場 / 生成 {1}場" -f $keep.Count, $written.Count)
+    # 答え合わせなしの WARN（FAIL ではない）の場コードを1行で残す（夜の守られ方を見る。2026-12-14）
+    $warnOut = Invoke-Native { & $Py scripts\lintKansenki.py @keep }
+    $warnJcds = @([regex]::Matches($warnOut, '(?m)^WARN \d{8}-(\d{2})\.json \[答え合わせなし\]') | ForEach-Object { $_.Groups[1].Value })
+    Log ("答え合わせなし(WARN): [{0}]" -f ($warnJcds -join ' '))
     if ($keep.Count -eq 0) { Log "全対象 lint FAIL → 公開なし。不合格として失敗終了。"; exit 1 }
 
     # --- g) 公開: lint PASS 記事は途中終了でも必ず add → commit → pull --rebase → push ---
