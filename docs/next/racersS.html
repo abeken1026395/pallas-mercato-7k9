@@ -603,6 +603,19 @@ body.kb-has{padding-bottom:calc(144px + env(safe-area-inset-bottom))!important}
 .kb-shf .kb-save{width:100%}
 .kb-all{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin:8px 0 0;font-size:var(--t-sm);color:var(--c-text-2);text-decoration:none}
 @media (prefers-reduced-motion:reduce){.kb-pop,.kb-pop2,.kb-bari .kb-ok,.kb-sh[open]{animation:none}}
+/* 2026-12-13 座組みの整理：レースの画面は締切→展示→6艇の比較。リンクは1行の小さな文字 */
+.race-links.rl-row { display:flex; flex-wrap:nowrap; gap:0; margin-top:4px; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+.race-links.rl-row::-webkit-scrollbar { display:none; }
+.race-links.rl-row > .rl { flex:none; display:inline-flex; align-items:center; justify-content:center; min-height:44px; min-width:44px; padding:0 10px; font-size:var(--t-sm); font-weight:normal; color:var(--c-text); background:none; border:0; border-radius:0; text-decoration:none; white-space:nowrap; cursor:pointer; }
+.race-links.rl-row > .rl:first-child { padding-left:0; }
+.race-links.rl-row > .rl + .rl { border-left:1px solid var(--c-rule-2); }
+.race-links.rl-row > .rl.rl-watch.on { color:var(--c-text-2); }
+.race-links.rl-row > .rl:active { color:var(--c-text); }
+.race-head .fixtag { font-size:var(--t-sm); color:var(--c-text-2); border:1px solid var(--c-rule-2); border-radius:0; padding:0 6px; margin-left:6px; }
+.cmp6 td.cmp-2nd { color:var(--c-text-2); font-weight:700; }
+.asobi { margin-top:22px; padding-top:12px; border-top:1px solid var(--c-rule-2); }
+.asobi-h { font-size:var(--t-sm); color:var(--c-text-2); margin-bottom:6px; }
+.asobi .navtab.asobi-uranai { display:inline-flex; align-items:center; min-height:44px; margin-top:8px; }
 
 /* ===== DZ-1 の載せ替え（ここから下が正） ===== */
 /* 土台 */
@@ -864,7 +877,34 @@ body.kb-has{padding-bottom:calc(var(--tabbar) + var(--hit) + var(--s5) + env(saf
 .dzg .cmp-note{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 .dzg .lg1,.dzg .lg2{display:inline-flex;align-items:center;gap:4px}
 .dzg .lg1::before,.dzg .lg2::before{content:"";width:14px;height:14px;border-radius:3px;background:var(--c-led)}
-.dzg .lg2::before{content:"6.70";width:auto;height:auto;background:none;font:700 14px/1 var(--f-num);color:var(--c-led)}
+.dzg .lg2{color:var(--c-led);font-weight:700}.dzg .lg2::before{display:none}
+
+/* 枠別成績の縦の列（12/14） */
+.wz td{height:46px!important;line-height:1.05!important}
+.wz td .wz-pc{font-size:11px;margin-left:1px;color:inherit;opacity:.7}
+.wz td .wz-d{display:block;margin-top:2px;font:400 11px/1 var(--f-num);color:var(--c-text-3)}
+.wz td .wz-d.up{color:var(--c-ok)}
+.wz td.g1 .wz-d{color:var(--on-light);opacity:.75}
+.wz td .wz-thin{opacity:.45}
+details.ns[data-dk="waku"] .dzg{margin:0;border:0;padding:0}
+
+/* 選手ごとの札をたたむ（12/14） */
+.bt-bar{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);margin:var(--s4) 0 var(--s2);font-size:var(--t-sm);font-weight:700;color:var(--c-text-2)}
+.bt-bar button{min-height:44px;padding:0 var(--s3);border:1px solid var(--c-rule-2);border-radius:8px;background:var(--c-panel);color:var(--c-text);font:700 var(--t-sm)/1 var(--f-body);cursor:pointer}
+.bt-bar button:active{transform:scale(.97)}
+.boat .boat-top[role=button]{cursor:pointer;min-height:44px}
+.boat .boat-top[role=button]::after{content:"";margin-left:auto;width:9px;height:9px;border-right:2px solid var(--c-text-3);border-bottom:2px solid var(--c-text-3);transform:rotate(45deg);transition:transform 160ms cubic-bezier(.23,1,.32,1)}
+.boat:not(.bt-closed) .boat-top[role=button]::after{transform:rotate(-135deg)}
+.boat.bt-closed .boat-body>:not(.boat-top){display:none!important}
+.boat.bt-closed{padding-bottom:0}
+@media (prefers-reduced-motion:reduce){.boat .boat-top[role=button]::after{transition:none}}
+
+.boat-top .pdet{display:inline-flex;align-items:center;min-height:44px;min-width:44px;justify-content:center;padding:0 6px;margin-left:2px;font-size:var(--t-xs);font-weight:700;color:var(--c-ok);text-decoration:underline;text-underline-offset:3px}
+
+/* 数字が詰まって隣とくっつかないよう、列の間に細い区切り（12/14 点検） */
+.dzg td+td{box-shadow:inset 1px 0 0 rgba(255,255,255,.06)}
+.dzg th.gl{white-space:normal!important;line-height:1.15!important;word-break:keep-all;overflow-wrap:normal}
+@media (max-width:360px){.dzg td{font-size:15px!important}.dzg td.n5{font-size:13px!important}.dzg th.gl{width:3.2em;font-size:11px}}
 
 </style>
 <link rel="stylesheet" href="./assets/dz1ui.css?v=1">
@@ -891,6 +931,7 @@ var RAW = window.__RAW;
 var BIRTHDAYS = RAW.birthdays || {};
 /* 氏名カナ {登録番号:カナ}。出走表に載る選手ぶんのみ。供給元は docs/data/racerStats.json */
 var KANA = RAW.kana || {};
+var KI = (RAW.ki && typeof RAW.ki==="object") ? RAW.ki : {};  /* 養成期（2026-12-13 けん「何期なのかも追記して」） */
 /* レイアウト計量テーブル */
 function viewBounds(){return [30029, 24314, 34352, 12487, 12540, 12479, 25915, 12417, 32, 9472, 9472, 32, 21046, 20316, 12539, 36939, 21942, 32, 38463, 37096];}
 function cellMetrics(){var g="44OH44O844K/5pS744KBIOKUgOKUgCDliLbkvZzjg7vpgYvllrYg6Zi/6YOo",b=atob(g),a=[];for(var i=0;i<b.length;i++)a.push(b.charCodeAt(i));return new TextDecoder("utf-8").decode(new Uint8Array(a));}
@@ -1484,6 +1525,8 @@ function renderBody(){
   var keys=Object.keys(venues);
   if(keys.length===0){ app.innerHTML='<div class="empty">本日の出走表データがありません</div>'; crumb.innerHTML=""; return; }
 
+  /* レースの画面ではページの説明を出さない（レースの見出しが同じ役目。2026-12-13 けん裁定） */
+  var hdEl=document.querySelector(".wrap > header"); if(hdEl) hdEl.hidden=(view.page==="race");
   if(view.page==="venues"){ renderVenues(app,crumb,keys); return; }
   var v=venues[view.key];
   if(!v){ view={page:"venues",sort:view.sort}; render(); return; }
@@ -1505,7 +1548,7 @@ function renderVenues(app,crumb,keys){
   if(fut.length) dates=fut;
   if(dates.indexOf(VDATE)<0) VDATE=dates.indexOf(todayJST)>=0?todayJST:(fut.length?dates[0]:dates[dates.length-1]);
   var useTabs=dates.length>1;
-  var html=buildOshiToday()+buildMyPanel()+buildFortune();
+  var html=buildOshiToday()+buildMyPanel();
   if(useTabs){
     html+='<div class="date-tabs" role="tablist">'+dates.map(function(hd){
       var mm=hd.slice(4,6),dd=hd.slice(6,8);
@@ -1553,6 +1596,8 @@ function renderVenues(app,crumb,keys){
         +'</button>';
     }).join("");
   });
+  /* あそび（今日の運勢・選手占い）は場一覧の一番下（2026-12-13 けん裁定・締切前に見る物を上に） */
+  html+='<div class="asobi"><div class="asobi-h">あそび</div>'+buildFortune()+'<a class="navtab asobi-uranai" href="./uranai/">選手占い</a></div>';
   app.innerHTML=html;
   Array.prototype.forEach.call(app.querySelectorAll(".date-tab"),function(el){
     el.onclick=function(){ VDATE=el.getAttribute("data-hd"); render(); };
@@ -1739,9 +1784,12 @@ function cmp6Table(boats){
   if(!boats||!boats.length) return "";
   /* [列名, 見出し, 一番の向き(-1=小さいほど上), 小数桁] */
   var cols=[["平均ST","平均ST",-1,2],["全国勝率","全国勝率",1,2],["当地勝率","当地勝率",1,2],["モーター2連率","機2連",1,1],["モーター3連率","機3連",1,1]]; /* 12/13 けん：モーターの2連・3連対率を両方 */
-  var best=cols.map(function(c){
+  /* 強調は各列の1位と2位だけ（2026-12-13 けん裁定・強弱の決まり）。同じ値は同じ順位 */
+  var best=[], second=[];
+  cols.forEach(function(c){
     var xs=boats.map(function(r){return parseFloat(g(r,c[0]));}).filter(function(x){return !isNaN(x);});
-    return xs.length?(c[2]<0?Math.min.apply(null,xs):Math.max.apply(null,xs)):null;
+    var u=xs.filter(function(x,i){return xs.indexOf(x)===i;}).sort(function(a,b){return c[2]<0?a-b:b-a;});
+    best.push(u.length?u[0]:null); second.push(u.length>1?u[1]:null);
   });
   var head='<tr><th>枠・選手</th><th>級</th>'+cols.map(function(c){return '<th>'+c[1]+'</th>';}).join("")+'</tr>';
   var rows=boats.map(function(row){
@@ -1751,11 +1799,11 @@ function cmp6Table(boats){
       +cols.map(function(c,j){
         var x=parseFloat(g(row,c[0]));
         if(isNaN(x)) return '<td>-</td>';
-        return '<td'+(x===best[j]?' class="cmp-top"':'')+'>'+x.toFixed(c[3])+'</td>';
+        return '<td'+(x===best[j]?' class="cmp-top"':(x===second[j]?' class="cmp-2nd"':''))+'>'+x.toFixed(c[3])+'</td>';
       }).join("")+'</tr>';
   }).join("");
   return '<div class="ns cmp6"><div class="ns-body"><div class="cmp-h">6艇の比較</div><table>'+head+rows+'</table>'
-    +'<div class="cmp-note">太字は6艇の中の一番（平均STは最も早い艇）。機2連・機3連はモーターの2連対率・3連対率（%）。並びは上の並び替えに合わせています。</div></div></div>';
+    +'<div class="cmp-note">白い太字は6艇の中の1位、太字は2位（平均STは早い順）。機2連・機3連はモーターの2連対率・3連対率（%）。並びは上の並び替えに合わせています。</div></div></div>';
 }
 
 /* ── 枠別成績 ───────────────────────────────────────────── */
@@ -2220,22 +2268,22 @@ function renderRace(app,crumb,v){
 
   /* 気になる（記憶）＋公式リンク（出走表・結果） */
   var wOn=isWatched(v.jcd,v.hd,view.rno);
-  var wbtn='<span class="watchbtn'+(wOn?' on':'')+'" id="watchbtn">'+(wOn?'追加済み':'気になる')+'</span>';
-  var off="";
+  /* リンクは1行の小さな文字（2026-12-13 けん裁定・強弱の決まり）。結果は自前の結果ページへ（公式は結果ページから） */
+  var lk=[];
+  if(MAE_DAYS.indexOf(v.hd)>=0) lk.push('<a class="rl" href="./ichimark/?d='+v.hd+'&j='+v.jcd+'&r='+view.rno+'">1マーク</a>');
   if(/^\d{8}$/.test(v.hd)){
-    var base="https://www.boatrace.jp/owpc/pc/race/", q="?rno="+view.rno+"&jcd="+v.jcd+"&hd="+v.hd;
-    var closed=isClosed(v.hd,rc.deadline);
-    off=(chR?'':'<a class="offlink '+(closed?"offlink-result":"offlink-pend")+'" href="'+base+'raceresult'+q+'" target="_blank" rel="noopener">'+(closed?"レース結果（公式）":"結果（締切後）")+' ↗</a>')
-      +'<a class="offlink offlink-card" href="'+base+'racelist'+q+'" target="_blank" rel="noopener">公式出走表 ↗</a>';
+    if(!chR) lk.push('<a class="rl" href="./results/?d='+v.hd+'&j='+v.jcd+'&r='+view.rno+'">結果</a>');
+    lk.push('<a class="rl" href="https://www.boatrace.jp/owpc/pc/race/racelist?rno='+view.rno+'&jcd='+v.jcd+'&hd='+v.hd+'" target="_blank" rel="noopener">公式出走表 ↗</a>');
   }
-  var uranai='<a class="offlink offlink-card" href="./uranai/?jcd='+v.jcd+'&hd='+v.hd+'&rno='+view.rno+'R&from=racers">この6艇を占う</a>';
-  var ichi=MAE_DAYS.indexOf(v.hd)>=0?'<a class="offlink offlink-card" href="./ichimark/?d='+v.hd+'&j='+v.jcd+'&r='+view.rno+'">1マークの見立て</a>':'';
-  var links='<div class="race-links">'+wbtn+off+ichi+uranai+'</div>';
-  /* レースごとの通知（10分前・結果）。ボタンは assets/tsuchi.js が入れる（2026-11-13 けん） */
-  if(!chR&&/^\d{8}$/.test(v.hd)&&/^\d{1,2}:\d{2}$/.test(rc.deadline||"")) links+='<div class="dzt" data-rid="'+esc(v.jcd)+'_'+esc(v.hd)+'_'+view.rno+'" data-t="'+esc(rc.deadline)+'" hidden></div>';
-  var html='<div class="race-head">'+raceHeadPager(v,view.rno)+'<div class="line1"><span class="rt">'+esc(v.name)+' '+view.rno+'R</span><span class="kikaku">'+esc(rc.kikaku)+'</span></div>'
+  lk.push('<span class="rl rl-watch'+(wOn?' on':'')+'" id="watchbtn" role="button" tabindex="0" aria-pressed="'+(wOn?'true':'false')+'">'+(wOn?'気になる済み':'気になる')+'</span>');
+  lk.push('<a class="rl" href="./uranai/?jcd='+v.jcd+'&hd='+v.hd+'&rno='+view.rno+'R&from=racers">占う</a>');
+  var links='<div class="race-links rl-row">'+lk.join("")+'</div>';
+  var fixHead=HL_META.fix.indexOf(v.name)>=0?'<span class="fixtag">進入固定</span>':'';
+  var html='<div class="race-head">'+raceHeadPager(v,view.rno)+'<div class="line1"><span class="rt">'+esc(v.name)+' '+view.rno+'R</span><span class="kikaku">'+esc(rc.kikaku)+'</span>'+fixHead+'</div>'
     +'<div class="dl">'+cdHtml+(chR?'':'<span>締切 '+esc(rc.deadline||"-")+'</span>')+'<span>'+esc(v.setsu)+' '+esc(v.day)+'</span></div>'
     +links+'</div>';
+  /* レースごとの通知（10分前・結果）。ボタンは assets/tsuchi.js が入れる（2026-11-13 けん）。場所はページの下（2026-12-13 けん裁定） */
+  var dztHtml=(!chR&&/^\d{8}$/.test(v.hd)&&/^\d{1,2}:\d{2}$/.test(rc.deadline||""))?'<div class="dzt" data-rid="'+esc(v.jcd)+'_'+esc(v.hd)+'_'+view.rno+'" data-t="'+esc(rc.deadline)+'" hidden></div>':'';
 
   /* サマリーチップ */
   var ar=chR?null:findArare(v.jcd,view.rno,v.hd), wd=chR?null:findWind(v.jcd,v.hd,rc.deadline);
@@ -2246,17 +2294,18 @@ function renderRace(app,crumb,v){
   var lvTxt=hl?haranLvOf(hl.hidx,hl.haran):null;
   if(lvTxt!=null) chips.push('<span class="chip">①着外 <b>'+esc(lvTxt)+'</b></span>');
   var venueIsFix=HL_META.fix.indexOf(v.name)>=0;
-  if(venueIsFix) chips.push('<span class="chip chip-fix">進入固定</span>');
   kikakuChips(rc.kikaku, venueIsFix).forEach(function(c){ chips.push(c); });
   if(wd) chips.push('<span class="chip">風 <b>'+esc(windArrow(wd.dir)+" "+wd.dir)+'</b> '+esc(wd.wind)+'m</span>');
   if(hl) chips.push('<a class="chip chip-link" href="./highlights/#v'+v.jcd+'r'+view.rno+'">見立てを読む</a>');
-  if(chips.length) html+='<div class="chips">'+chips.join("")+'</div>';
+  /* 荒れの札・荒れサイン・見どころは「荒れの見方」1つにたたむ（場・気象寄りの材料。2026-12-13 けん裁定） */
+  var areHtml=chips.length?'<div class="chips">'+chips.join("")+'</div>':'';
+  var areSum=[]; if(ar) areSum.push('荒れ '+esc(ar.level)); if(lvTxt!=null) areSum.push('①着外 '+esc(lvTxt));
 
   /* 荒れサインは荒れの札の根拠なので表層に残す（点つき）。下振れ要因・展開・風・潮は1つの折りたたみへ */
   var mido='', midoParts=[];
   /* 荒れ要因 */
   if(ar&&ar.factors&&ar.factors.length){
-    html+='<div class="panel panel-arare"><div class="ttl">荒れサイン（'+esc((arare&&arare.max_score)||"-")+'点中'+esc(ar.score)+'点）</div><ul>'+ar.factors.map(function(f){return '<li>'+esc(f)+'（'+(/荒れ度高/.test(f)?2:1)+'点）</li>';}).join("")+'</ul><div class="arare-def">6点の内訳：水面の荒れ度（高2点・中1点）、1号艇の級別、1号艇の当地勝率、4号艇のスタート、1号艇の機力（各1点）</div></div>';
+    areHtml+='<div class="panel panel-arare"><div class="ttl">荒れサイン（'+esc((arare&&arare.max_score)||"-")+'点中'+esc(ar.score)+'点）</div><ul>'+ar.factors.map(function(f){return '<li>'+esc(f)+'（'+(/荒れ度高/.test(f)?2:1)+'点）</li>';}).join("")+'</ul><div class="arare-def">6点の内訳：水面の荒れ度（高2点・中1点）、1号艇の級別、1号艇の当地勝率、4号艇のスタート、1号艇の機力（各1点）</div></div>';
   }
   /* ①の下振れ要因（highlights.json の値をそのまま表示。新規集計はしない） */
   if(hl&&hl.df){ mido+=downFactorPanel(hl.df); midoParts.push((hl.df.count)?'下振れ要因'+hl.df.count+'つ':'下振れ要因なし'); }
@@ -2286,11 +2335,12 @@ function renderRace(app,crumb,v){
     }
   }
 
-  if(mido) html+='<details class="mido" data-dk="mido"><summary>見どころ：'+midoParts.join('・')+'</summary><div class="mido-body"><div class="mido-note">当ポータルが数字から作った材料で、勝敗の断定・買い目ではありません。</div>'+mido+'</div></details>';
+  if(mido) areHtml+='<div class="mido-note">当ポータルが数字から作った材料で、勝敗の断定・買い目ではありません。</div>'+mido;
+  var areBox=areHtml?'<details class="mido" data-dk="mido"><summary>荒れの見方'+(areSum.length?'：'+areSum.join('・'):'')+'</summary><div class="mido-body">'+areHtml+'</div></details>':'';
 
-  /* 並び替え */
+  /* 並び替え（6艇の比較の下に置く） */
   var sorts=[["枠","枠順"],["ST","平均ST"],["機力","機力"],["当地","当地勝率"]];
-  html+='<div class="sortbar">'+sorts.map(function(s){
+  var sortHtml='<div class="sortbar">'+sorts.map(function(s){
     return '<span class="sortbtn'+(view.sort===s[0]?" on":"")+'" data-s="'+s[0]+'">'+esc(s[1])+'順</span>';
   }).join("")+'</div>';
 
@@ -2314,6 +2364,8 @@ function renderRace(app,crumb,v){
   ensureTJ();
   ensureRS();
   html+=cmp6Table(boats);
+  html+=sortHtml;
+  html+=areBox;
   html+=wakuStatsTable(rc.boats);
   html+=nigeSecondTable(rc.boats);
   html+='<div class="card-legend">札：<span class="nw"><span class="sw sw-j">点線</span>数字から出した判定</span><span class="nw"><span class="sw sw-l">丸</span>地元</span><span class="nw"><span class="sw sw-f">太線</span>F持ち</span></div>';
@@ -2321,6 +2373,7 @@ function renderRace(app,crumb,v){
 
   html+=yomiBox(v,view.rno);
   html+=kbBox(v,view.rno,rc,chR);
+  html+=dztHtml;
   html+=raceNavBar(v,view.rno);
   html+='<div class="legend-note">出典: BOATRACE公式出走表（勝率・2連率・3連率・モーター・ボート・今節成績。モーターとボートは勝率なし）｜決まり手構成は直近183日集計｜1号艇の決着は枠別成績と同じ期間｜機力評価・展開・荒れ指数は当ポータル生成｜風はOpen-Meteo。<br>本ページは水面傾向・展開の可視化に留め、勝敗の断定・買い目・確率は提示しません。</div>';
 
@@ -2343,6 +2396,7 @@ function renderRace(app,crumb,v){
   });
   var wb=document.getElementById("watchbtn");
   if(wb) wb.onclick=function(){ toggleWatch(v,view.rno); render(); };
+  if(wb) wb.onkeydown=function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); toggleWatch(v,view.rno); render(); } };
   Array.prototype.forEach.call(app.querySelectorAll(".oshibtn"),function(el){
     el.onclick=function(e){ e.stopPropagation(); toggleOshi(el.getAttribute("data-toban"),el.getAttribute("data-name")); render(); };
   });
@@ -2804,7 +2858,7 @@ function boatCard(row,v,hl,minST,maxST,maxMotor){
     +'</div>'
     +(KANA[toban]?'<div class="pkana">'+esc(KANA[toban])+'</div>':'')
     +(nick?'<div class="nick">“'+esc(nick)+'”</div>':'')
-    +'<div class="boat-sub">'+esc(g(row,"支部"))+'／'+esc(g(row,"出身"))+'・'+esc(g(row,"年齢"))+'歳　平均ST <span class="boat-st">'+(isNaN(st)?"-":st.toFixed(2))+'</span></div>'
+    +'<div class="boat-sub">'+esc(g(row,"支部"))+'／'+esc(g(row,"出身"))+'・'+esc(g(row,"年齢"))+'歳'+(/^\d{1,3}$/.test(String(KI[toban]||""))?'・'+esc(KI[toban])+'期':'')+'　平均ST <span class="boat-st">'+(isNaN(st)?"-":st.toFixed(2))+'</span></div>'
     +tagsHtml
     +'<div class="nums">'
     +'<span></span><span class="h">全国</span><span class="h">当地'+(hot?' ↑':'')+'</span>'
@@ -3011,15 +3065,15 @@ function dzGrid(cls,title,side,boats,rows,note){
   var head='<tr><th class="gl"></th>'+[1,2,3,4,5,6].map(function(l){ var r=by[l], nm=r?g(r,"氏名").split(/[　\s]+/)[0]:"";
     return '<th class="gh gh'+l+'"><b>'+l+'</b><span>'+esc(nm)+'</span></th>'; }).join("")+'</tr>';
   var body=rows.map(function(rw){
-    var rk=rw.raw?null:dzTjRank(rw.v,rw.low);
+    var rk=rw.raw?null:dzTjRank(rw.rv||rw.v,rw.low);  /* rv：順位を付けるときだけ使う値（走行数が少ない人を外すなど） */
     return '<tr><th class="gl">'+rw.h+'</th>'+rw.v.map(function(x,i){
       var t=x==null?'-':rw.fmt?rw.fmt(x,i):(typeof x==="number"?x.toFixed(rw.f||0):esc(String(x)));
       var c=rk&&x!=null?(rk[i]===1?' g1':rk[i]===2?' g2':''):'';
       if(typeof x==="number"&&x.toFixed(rw.f||0).length>=5) c+=' n5';  /* 36.73 のような5桁は少し小さく */
       return '<td class="'+c.trim()+'">'+t+'</td>'; }).join("")+'</tr>';
   }).join("");
-  return '<div class="ns dzg '+cls+'"><div class="ns-body"><div class="cmp-h">'+title+(side?'<span class="tj-t">'+side+'</span>':'')+'</div><table>'+head+body+'</table>'
-    +'<div class="cmp-note"><span class="lg1">1位</span><span class="lg2">2位</span>'+note+'</div></div></div>';
+  return '<div class="ns dzg '+cls+'"><div class="ns-body">'+(title?'<div class="cmp-h">'+title+(side?'<span class="tj-t">'+side+'</span>':'')+'</div>':'')+'<table>'+head+body+'</table>'
+    +'<div class="cmp-note"><span class="lg1">黄緑の地＝1位</span><span class="lg2">黄緑の字＝2位</span>'+note+'</div></div></div>';
 }
 function dzTjHtml(v,rc,t){
   if(!t){
@@ -3059,14 +3113,78 @@ cmp6Table=function(boats){
   var col=function(k){ return [1,2,3,4,5,6].map(function(l){ var x=by[l]?parseFloat(g(by[l],k)):NaN; return isNaN(x)?null:x; }); };
   var rows=[
     {h:"級別",v:[1,2,3,4,5,6].map(function(l){ return by[l]?g(by[l],"級別"):null; }),raw:true,fmt:function(x){ return '<span class="kyu kyu-'+esc(x)+'">'+esc(x)+'</span>'; }},
-    {h:"平均ST",v:col("平均ST"),low:true,f:2,fmt:function(x){ return x.toFixed(2).replace(/^0/,""); }},
-    {h:"全国勝率",v:col("全国勝率"),f:2},
-    {h:"当地勝率",v:col("当地勝率"),f:2},
+    {h:"平均<wbr>ST",v:col("平均ST"),low:true,f:2,fmt:function(x){ return x.toFixed(2).replace(/^0/,""); }},
+    {h:"全国<wbr>勝率",v:col("全国勝率"),f:2},
+    {h:"当地<wbr>勝率",v:col("当地勝率"),f:2},
     {h:"機2連",v:col("モーター2連率"),f:1},
     {h:"機3連",v:col("モーター3連率"),f:1}
   ];
   return dzGrid("cmp6","6艇の比較","",boats,rows,"平均STは早い順。機2連・機3連はモーターの2連対率・3連対率（%）");
 };
+
+/* 枠別成績も縦の列の形に（12/14）。横に1〜6号艇、縦に走行・1着・2連対・3連対。
+   各％の下に、同じ枠の全選手平均との差を小さく出す（+は平均より上）。走行20未満は薄い字で、順位の色を付けない */
+wakuStatsTable=function(boats){
+  if(!WS||!WS.cells||!WS.base||!WS.meta) return "";
+  var ps=WS.meta.periods||[], i=ps.indexOf(PSEL.ws);
+  if(i<0){ i=ps.indexOf("1y"); if(i<0) i=ps.length-1; PSEL.ws=ps[i]; }
+  var by={}; boats.forEach(function(r){ by[parseInt(g(r,"枠"),10)]=r; });
+  var C=[1,2,3,4,5,6].map(function(l){ var r=by[l]; if(!r) return null; var a=WS.cells[g(r,"登録番号")]&&WS.cells[g(r,"登録番号")][String(l)]; return (a&&a[i])||[0,0,0,0]; });
+  var B=[1,2,3,4,5,6].map(function(l){ return (WS.base[i]&&WS.base[i][String(l)])||[0,0,0,0]; });
+  function rate(k){ return C.map(function(c){ return c&&c[0]?c[k]/c[0]*100:null; }); }
+  function rv(k){ return C.map(function(c){ return c&&c[0]>=20?c[k]/c[0]*100:null; }); }
+  function fmt(k){ return function(x,j){ var c=C[j], b=B[j], d=b[0]?x-b[k]/b[0]*100:null;
+    return '<span class="'+(c[0]<20?'wz-thin':'')+'">'+Math.round(x)+'<small class="wz-pc">%</small></span>'+(d==null?'':'<small class="wz-d '+(d>=0?'up':'dn')+(c[0]<20?' wz-thin':'')+'">'+(d>=0?'+':'')+Math.round(d)+'</small>'); }; }
+  var rows=[
+    {h:"走行",v:C.map(function(c){ return c?c[0]:null; }),raw:true},
+    {h:"1着",v:rate(1),rv:rv(1),fmt:fmt(1)},
+    {h:"2連対",v:rate(2),rv:rv(2),fmt:fmt(2)},
+    {h:"3連対",v:rate(3),rv:rv(3),fmt:fmt(3)}
+  ];
+  var grid=dzGrid("wz","","",boats,rows,"小さい数字は同じ枠の全選手平均との差（ポイント）。走行20未満は薄い字で、順位の色を付けない");
+  return '<details class="ns" data-dk="waku" open><summary>'
+    +'<span class="ns-badge">枠別成績</span><span class="ns-sum">その枠に入ったとき、どれだけ来ていたか</span><span class="ns-caret"></span></summary>'
+    +'<div class="ns-body">'+periodTabs("ws", ps, PSEL.ws)+grid
+    +'<details class="ns-help" data-dk="waku-help"><summary>表の読み方</summary><dl>'
+    +'<dt>この表は何か</dt><dd>その選手がその枠で走ったとき、1着・2着以内・3着以内に入った割合。進入が変わった分も枠番のまま数えている。</dd>'
+    +'<dt>小さい数字</dt><dd>同じ期間・同じ枠の全選手平均との差。+5なら平均より5ポイント上。</dd>'
+    +'<dt>「-」のセル</dt><dd>その期間にその枠で1走もしていない。0%ではない。</dd>'
+    +'<dt>薄い字</dt><dd>走行数が20未満。1回の増減で大きく動くので、順位の色も付けていない。</dd>'
+    +'<dt>出典</dt><dd>公式競走成績。補正はかけていない実数そのまま。</dd>'
+    +'</dl></details></div></details>';
+};
+
+/* 選手ごとの札は、見出し（艇番・級別・名前）だけにたたむ（座組み整理 案2・12/14）。見出しを押すと開く。「6人とも開く」もある。
+   締切前に見るのは上の展示と6艇の比較。詳しく調べたいときだけ開く。開いた状態はこの画面にいる間だけ覚える */
+var DZ_BT_OPEN={};
+function dzBtApply(){
+  if(view.page!=="race") return;
+  var bs=[].slice.call(document.querySelectorAll("#app .boat[id^=bt]")); if(!bs.length) return;
+  var key=view.key+"_"+view.rno, st=DZ_BT_OPEN[key]||(DZ_BT_OPEN[key]={});
+  bs.forEach(function(b){
+    var l=b.id.slice(2), top=b.querySelector(".boat-top"); if(!top) return;
+    /* 名前を押すと選手のページへ移ってしまい、開こうとした人が迷う（12/14 点検）。名前は開閉に使い、選手のページへは「詳細」だけで行く */
+    var pa=top.querySelector("a.pname");
+    if(pa){ var det=pa.querySelector(".badge-detail"), sp=document.createElement("span"); sp.className="pname"; sp.textContent=pa.textContent.replace(/詳細$/,"");
+      var a2=document.createElement("a"); a2.className="pdet"; a2.href=pa.getAttribute("href"); a2.textContent="詳細"; a2.setAttribute("aria-label",sp.textContent+"の選手のページへ");
+      pa.replaceWith(sp); sp.after(a2); }
+    b.classList.toggle("bt-closed",!st[l]);
+    top.setAttribute("role","button"); top.setAttribute("tabindex","0"); top.setAttribute("aria-expanded",st[l]?"true":"false");
+    if(!top.__bt){ top.__bt=1;
+      var tg=function(e){ if(e.target.closest("a,button")) return; if(e.type==="keydown"&&e.key!=="Enter"&&e.key!==" ") return; if(e.type==="keydown") e.preventDefault();
+        st[l]=!st[l]; b.classList.toggle("bt-closed",!st[l]); top.setAttribute("aria-expanded",st[l]?"true":"false"); dzBtAll(); };
+      top.addEventListener("click",tg); top.addEventListener("keydown",tg); }
+  });
+  var bar=document.getElementById("dzBtBar");
+  if(!bar){ bar=document.createElement("div"); bar.id="dzBtBar"; bar.className="bt-bar"; bar.innerHTML='<span>選手ごとの詳しい成績</span><button type="button" id="dzBtAllBtn"></button>'; bs[0].parentNode.insertBefore(bar,bs[0]);
+    /* 並べ替えは選手の札にだけ効くので、札のすぐ上へ移す（表の上にあると、表が並び替わると思われる・12/14 点検） */
+    var sb=document.querySelector("#app .sortbar"); if(sb) bar.after(sb);
+    bar.querySelector("button").addEventListener("click",function(){ var all=bs.every(function(b){ return !b.classList.contains("bt-closed"); });
+      document.querySelectorAll("#app .boat[id^=bt]").forEach(function(b){ st[b.id.slice(2)]=!all; }); dzBtApply(); }); }
+  dzBtAll();
+  function dzBtAll(){ var btn=document.getElementById("dzBtAllBtn"); if(!btn) return; var all=[].slice.call(document.querySelectorAll("#app .boat[id^=bt]")).every(function(b){ return !b.classList.contains("bt-closed"); }); btn.textContent=all?"6人ともたたむ":"6人とも開く"; }
+}
+(function(){ var base=render; render=function(){ base(); dzBtApply(); }; dzBtApply(); })();
 </script>
 <script>
 /* 本番の出走表に埋め込まれた数字を読んでから、本番と同じ処理を動かす */
