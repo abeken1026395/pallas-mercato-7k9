@@ -394,6 +394,25 @@ def check_dup(art, ymd, jcd):
     return fails
 
 
+def check_comment_use(art, ymd, jcd):
+    """検査8: 選手コメントを渡した場の記事に、引用（「（<場名>の出走表より）」）が1つも無ければ FAIL（2026-12-14）。
+    渡した記録は scripts/logs/commentsFor_<掲載日>.json（PC の外には無い）。無い環境（Actions 等）では何もしない。"""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logs", "commentsFor_%s.json" % ymd)
+    if not os.path.isfile(path):
+        return []
+    try:
+        venues = load(path).get("venues") or {}
+    except ValueError:
+        return []
+    if jcd not in venues:
+        return []
+    name = art.get("venue") or ""
+    body = art.get("body", "")
+    if name and re.search(r"[（(]" + re.escape(name) + r"の出走表より[）)]", body):
+        return []
+    return [("コメント引用なし", "選手コメントを渡した場（%s）なのに「（%sの出走表より）」の引用が1つも無い（kansenkiRules §5.10）" % (jcd, name))]
+
+
 def lint_article(art_path):
     fn = os.path.basename(art_path)
     m = re.match(r"(\d{8})-(\d{2})\.json$", fn)
@@ -417,6 +436,7 @@ def lint_article(art_path):
     fails += check_watchpoint(art, venue, ymd)
     fails += check_rules2(art, venue, ymd, jcd)
     fails += check_dup(art, ymd, jcd)
+    fails += check_comment_use(art, ymd, jcd)
     return (fn, fails)
 
 
