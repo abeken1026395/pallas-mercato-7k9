@@ -1686,7 +1686,7 @@ fetch(SRC+'?_='+Date.now())
 }
 loadHL();
 </script>
-<script src="../assets/tenjiLive.js?v=2"></script>
+<script src="../assets/tenjiLive.js?v=3"></script>
 <script>
 /* 当日の展示（2026-12-13 けん「展示タイムは今の見どころ、出走表にも実装しといて」「新UIの前に興味引かせたい」）。
    ・展示が出たレースは、札の見出しに「展示」の印を付ける（今日のタブだけ・2分ごとに見直す）
@@ -1716,9 +1716,12 @@ loadHL();
     Object.keys(js).forEach(function(j){ DZTJ.get(KAISAI,j,force).then(function(d){
       els.forEach(function(el){ var x=rid(el.dataset.uid); if(x.j!==j) return; var top=el.querySelector('.rtop'); if(!top) return;
         var has=!!d.races[String(x.r)], b=top.querySelector('.dztj-b');
-        if(has&&!b){ b=document.createElement('span'); b.className='dztj-b'; b.textContent='展示'; var nm=top.querySelector('.rname'); if(nm) nm.after(b); else top.appendChild(b); }
+        if(has&&!b){ b=document.createElement('span'); b.className='dztj-b'; var nm=top.querySelector('.rname'); if(nm) nm.after(b); else top.appendChild(b); }
         else if(!has&&b) b.remove();
-        var t=d.races[String(x.r)], s4=t&&Array.isArray(t.st)&&t.st[3]&&parseInt(t.st[3].b,10), r=find(el.dataset.uid);
+        var t=d.races[String(x.r)];
+        /* 展示で前付けがあれば「展示 前付」（2026-12-14 けん 案1。印の数は増やさない） */
+        if(has&&b){ var mz=DZTJ.maezuke?DZTJ.maezuke(t):[], tx=mz.length?'展示 前付':'展示'; if(b.textContent!==tx) b.textContent=tx; b.title=mz.length?'展示の進入で '+mz.join('・')+'号艇が枠より内に入った':''; }
+        var s4=t&&Array.isArray(t.st)&&t.st[3]&&parseInt(t.st[3].b,10), r=find(el.dataset.uid);
         if(r&&s4>=1&&s4<=6&&s4!==4){
           var mb=top.querySelector('.m4-b'), nb=m4Badge(r,s4), ln=el.querySelector(':scope > .rbody > .m4line');
           if(mb) mb.remove();
