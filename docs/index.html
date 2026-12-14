@@ -152,7 +152,9 @@ a[href]:active,button:not(:disabled):active,summary:active,[role=button]:active,
 .mk i{font-style:normal;font-size:12px;font-weight:800;line-height:18px;padding:0 4px;border-radius:3px;white-space:nowrap}
 .mk .m4{background:#f0a93b;color:#1a1206}
 .mk .tj{background:#dcfa77;color:#171e0b}
-.c .mk{margin-top:3px}
+.c .mk{margin-left:auto;gap:2px}
+.c .mk i{padding:0 2px;font-size:11px;line-height:16px}
+@media (min-width:360px){.c .md{position:relative}.c .md .mk{position:absolute;right:0;top:50%;transform:translateY(-50%)}.c .md:has(.gr) .mk{position:static;transform:none}} /* 日目の行の右端に重ねる。320px幅は折り返しても、マスの高さは変わらない（実測） */ /* 格子は1字（展・前・捲）で日目の行に入れ、マスを縦に伸ばさない（2026-12-14 けん「縦長になるな」） */
 .row .vv .mk{margin-left:6px}
 .more{display:block;width:100%;margin:10px 0 0;height:44px;background:none;border:1px solid var(--line);color:var(--dim);font-size:16px;cursor:pointer}
 
@@ -692,10 +694,10 @@ window.dzFold=function(rows,key){
       ok.forEach(function(r){all.push({t:r["締切時刻"]||"",j:v[0],r:parseInt(r["レース"]),k:r["企画名"]||""});});
       var fin=rs.filter(function(r){return /優勝戦/.test(r["企画名"]||"");})[0];
       if((g!=="一般"&&ok.length)||fin) hlc.push({j:v[0],g:g,dy:han(rs[0]["日目"]),fin:fin,fc:!!fin&&cx(v[0],fin["レース"]),last:ok.length?ok[ok.length-1]:rs[rs.length-1],lady:isLady});
-      var foot=nx?'<div class="ft num"><b>'+parseInt(nx["レース"])+'R</b>'+esc(nx["締切時刻"])+'<span class="mk" data-j="'+v[0]+'" data-r="'+parseInt(nx["レース"])+'"></span></div>':chF?'<div class="ft cx">'+(ok.length?chF+'R以降中止':'中止')+'</div>':'<div class="ft end">発売終了</div>';
+      var foot=nx?'<div class="ft num"><b>'+parseInt(nx["レース"])+'R</b>'+esc(nx["締切時刻"])+'</div>':chF?'<div class="ft cx">'+(ok.length?chF+'R以降中止':'中止')+'</div>':'<div class="ft end">発売終了</div>';
       return '<a class="c'+(nx&&isToday?' live':'')+(nx||chF?'':' done')+'" href="./racers/#v'+v[0]+'">'
         +'<span class="vn">'+v[1]+'<span class="ics">'+ics+'</span></span>'
-        +'<span class="md">'+(g==="一般"?'':'<span class="gr '+grCls(g)+'">'+esc(g)+'</span>')+(isLady?'<span class="gr lf">女子</span>':'')+'<span class="dy">'+esc(han(rs[0]["日目"]))+'</span></span>'+foot+'</a>';
+        +'<span class="md">'+(g==="一般"?'':'<span class="gr '+grCls(g)+'">'+esc(g)+'</span>')+(isLady?'<span class="gr lf">女子</span>':'')+'<span class="dy">'+esc(han(rs[0]["日目"]))+'</span>'+(nx?'<span class="mk gk" data-j="'+v[0]+'" data-r="'+parseInt(nx["レース"])+'"></span>':'')+'</span>'+foot+'</a>';
     }).join("");
     var ol=document.getElementById("offL"); if(ol){ ol.textContent=offs.length?("休み："+offs.join("・")):""; ol.hidden=!offs.length; }
     var hd=String(d["開催日"]||"");
@@ -742,8 +744,9 @@ window.dzFold=function(rows,key){
       var j=el.getAttribute("data-j"), r=parseInt(el.getAttribute("data-r"),10), x=raceOf(j,r), t=TJ[j]&&TJ[j].races&&TJ[j].races[String(r)];
       var mk=(x&&Array.isArray(x["捲り屋"]))?x["捲り屋"]:[], s4=t&&Array.isArray(t.st)&&t.st[3]&&parseInt(t.st[3].b,10), c4=(s4>=1&&s4<=6)?s4:4;
       var mz=(t&&window.DZTJ&&DZTJ.maezuke)?DZTJ.maezuke(t):[], h="";
-      if(t) h+=mz.length?'<i class="tj">前付</i>':'<i class="tj">展示</i>';
-      if(mk.indexOf(c4)>=0) h+='<i class="m4">4捲</i>';
+      var sh=el.classList.contains("gk");
+      if(t) h+=mz.length?'<i class="tj">'+(sh?'前':'前付')+'</i>':'<i class="tj">'+(sh?'展':'展示')+'</i>';
+      if(mk.indexOf(c4)>=0) h+='<i class="m4">'+(sh?'捲':'4捲')+'</i>';
       if(el.innerHTML!==h) el.innerHTML=h;
       el.setAttribute("aria-label",(t?(mz.length?"展示で前付けあり":"展示あり"):"")+(mk.indexOf(c4)>=0?" 4コースに捲り屋":""));
     });
