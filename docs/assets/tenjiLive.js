@@ -60,5 +60,23 @@
       +'<div class="dztj-n"><span><i></i>黄緑の地＝1位</span><span class=\"k2\">黄緑の字＝2位</span><span>タイムは速い順。下線はフライング。出典：公式の直前情報</span></div></div>';
   }
   function wait(){ return '<div class="dztj"><div class="dztj-h">展示</div><p class="dztj-w">まだ出ていません。展示が終わると、締切のおよそ15分前からここに入ります。</p></div>'; }
-  window.DZTJ={get:get,html:html,wait:wait};
+  /* 展示の前付け（2026-12-14 けん「前付」の印・案1）：展示の進入で、順番を崩して枠より内のコースに入った艇の番号を返す。
+     scripts/buildMaezuke.py と同じ決め方：進入の順に並べた艇番から順番を崩さずに残せる一番長い並びを取り、
+     そこに入らない艇のうち、コースが枠より内のもの。長さが同じ並びが複数あるときは、内へ動いた艇が多くなる並びを選ぶ */
+  function maezuke(t){
+    var st=t&&Array.isArray(t.st)?t.st:[], bs=[];
+    st.forEach(function(o){ var b=parseInt(o&&o.b,10); if(b>=1&&b<=6&&bs.indexOf(b)<0) bs.push(b); });
+    if(bs.length<2||bs.length!==st.length) return [];
+    var n=bs.length, srt=bs.slice().sort(function(a,b){ return a-b; }), wr={}, cr={}, best=null, bestIn=-1;
+    srt.forEach(function(b,i){ wr[b]=i; }); bs.forEach(function(b,i){ cr[b]=i; });
+    for(var m=1;m<(1<<n);m++){
+      var keep=[], ok=true;
+      for(var i=0;i<n;i++) if(m&(1<<i)){ if(keep.length&&keep[keep.length-1]>bs[i]){ ok=false; break; } keep.push(bs[i]); }
+      if(!ok) continue;
+      var inw=bs.filter(function(b,i){ return !(m&(1<<i))&&cr[b]<wr[b]; }).length;
+      if(!best||keep.length>best.length||(keep.length===best.length&&inw>bestIn)){ best=keep; bestIn=inw; }
+    }
+    return bs.filter(function(b){ return best.indexOf(b)<0&&cr[b]<wr[b]; });
+  }
+  window.DZTJ={get:get,html:html,wait:wait,maezuke:maezuke};
 })();

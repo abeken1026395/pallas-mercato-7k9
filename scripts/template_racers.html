@@ -176,6 +176,8 @@ header .sub { font-size:13px; color:#8a94a3; margin-top:4px; }
 .m4n { margin:5px 0 0; font-size:13px; line-height:1.6; color:#c3ccd6; }
 .m4n b { color:#f0a93b; }
 .badge-m4[hidden], .m4n[hidden] { display:none !important; }
+/* 展示の前付け（tenjiLive.js の DZTJ.maezuke）。展示の進入で枠より内に入った艇 */
+.badge-mz { font-size:13px; color:#1a1206; background:#dcfa77; border-radius:3px; padding:1px 6px; font-weight:800; flex:none; }
 .kf p { margin:0 0 6px; font-size:13px; line-height:1.6; color:#c3ccd6; }
 .kf .kf-src { color:#9fb0c3; }
 .badge-st { font-size:13px; color:#e0e6ed; background:transparent; border-radius:3px; padding:1px 5px; font-weight:bold; flex:none; border:1.5px dashed #c3ccd6; }
@@ -2685,7 +2687,7 @@ setInterval(function(){
   }
 })();
 </script>
-<script src="../assets/tenjiLive.js?v=2"></script>
+<script src="../assets/tenjiLive.js?v=3"></script>
 <script>
 /* 当日の展示（2026-12-13 けん「展示タイムは今の見どころ、出走表にも実装しといて」「新UIの前に興味引かせたい」）。
    レースを開いたら、6艇の比較の上に展示の表を出す。展示前は案内だけ。締切前は1分ごとに見直す。中身は assets/tenjiLive.js */
@@ -2701,6 +2703,15 @@ setInterval(function(){
       if(view.page!=="race"||view.key!==key||view.rno!==rno) return;
       var t=d.races[String(rno)], pre=raceStatus(v.hd,rc.deadline)==="pre";
       var s4=t&&Array.isArray(t.st)&&t.st[3]&&parseInt(t.st[3].b,10); m4Apply(s4>=1&&s4<=6?s4:4);
+      /* 展示で前付けした艇の札に「展示 前付」（2026-12-14 けん 案1） */
+      var mz=(t&&DZTJ.maezuke)?DZTJ.maezuke(t):[];
+      [].forEach.call(document.querySelectorAll("#app .boat"),function(el){
+        var lane=parseInt(String(el.id).replace("bt",""),10), on=mz.indexOf(lane)>=0, bx=el.querySelector(".badges"), b=el.querySelector(".badge-mz");
+        if(on&&!b){ b=document.createElement("span"); b.className="badge-mz"; b.textContent="展示 前付";
+          if(!bx){ bx=document.createElement("div"); bx.className="badges"; var sub=el.querySelector(".boat-sub"); if(sub) sub.after(bx); else return; }
+          bx.insertBefore(b,bx.firstChild); }
+        else if(!on&&b) b.remove();
+      });
       var h=t?DZTJ.html(t,names):(pre?DZTJ.wait():""), old=document.getElementById("dztjBox");
       if(old){ if(old.innerHTML!==h) old.innerHTML=h; }
       else if(h){ var at=document.querySelector("#app .cmp6"); if(at){ var box=document.createElement("div"); box.id="dztjBox"; box.innerHTML=h; at.parentNode.insertBefore(box,at); } }
