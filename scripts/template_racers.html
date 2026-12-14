@@ -313,6 +313,25 @@ header .sub { font-size:13px; color:#8a94a3; margin-top:4px; }
 /* 6艇の比較（並び替えに合わせて並ぶ。太字＝6艇の中の一番。色は付けない） */
 .cmp6 .ns-body { padding:8px 10px 9px; }
 .cmp-h { font-size:13px; font-weight:bold; color:#e0e6ed; margin-bottom:2px; }
+/* 6艇の表の切り替え（2026-12-14 けん「出走表もテレボートのような表記に」）：比較／勝率／今節成績。1行が1艇。選んだタブは dz_cmpTab で残す */
+.cmp-tabs { display:flex; gap:4px; margin:2px 0 6px; }
+.cmp-tabs button { flex:1; min-height:44px; border:1px solid #2a3a4d; border-radius:6px; background:none; color:#9fb0c3; font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
+.cmp-tabs button[aria-selected="true"] { background:#1f3550; color:#fff; border-color:#7fb4ff; }
+.cmp-p[hidden] { display:none !important; }
+.cmp6 .cmp-w { overflow-x:auto; max-width:100%; }
+.cmp6 td.stk { line-height:1.45; white-space:nowrap; }
+.cmp6 td.stk span { display:block; }
+.cmp6 .cmp-k { font-size:11px; color:#96a8bb; }
+.cmp6 .mno { color:#9fb0c3; }
+.cmp6 span.cmp-top { color:#fff; font-weight:800; } .cmp6 span.cmp-2nd { color:#c8d2dc; font-weight:700; }
+.shu6 td { text-align:center !important; padding:3px 1px !important; white-space:nowrap; }
+.shu6 td:first-child { white-space:normal; min-width:4.2em; }
+.shu6 .d { display:inline-block; vertical-align:top; width:27px; margin:0 1px; line-height:1.35; }
+.shu6 .d i { display:block; font-style:normal; font-weight:800; font-size:12px; border-radius:3px; padding:0 2px; }
+.shu6 .d .st { display:block; font-size:12px; color:#c8d2dc; }
+.shu6 .d .ch { display:block; font-size:13px; font-weight:700; color:#cdd6e0; }
+.shu6 .d .ch.c1 { color:#0b1a33; background:#bfd3ee; border-radius:3px; }
+.shu6 th { text-align:center !important; }
 .cmp6 td { font-size:13px; color:#c8d2dc; padding:6px 0; vertical-align:middle; }
 .cmp6 td.cmp-top { color:#fff; font-weight:800; }
 .cmp-note { font-size:13px; color:#96a8bb; margin-top:6px; line-height:1.5; }
@@ -1507,7 +1526,7 @@ function laneChip(lane){
 }
 
 /* ── 6艇の比較 ─────────────────────────────────────────── */
-function cmp6Table(boats){
+function cmp6Basic(boats){
   if(!boats||!boats.length) return "";
   /* [列名, 見出し, 一番の向き(-1=小さいほど上), 小数桁] */
   var cols=[["平均ST","平均ST",-1,2],["全国勝率","全国勝率",1,2],["当地勝率","当地勝率",1,2],["モーター2連率","モーター",1,1]];
@@ -1529,8 +1548,8 @@ function cmp6Table(boats){
         return '<td'+(x===best[j]?' class="cmp-top"':(x===second[j]?' class="cmp-2nd"':''))+'>'+x.toFixed(c[3])+'</td>';
       }).join("")+'</tr>';
   }).join("");
-  return '<div class="ns cmp6"><div class="ns-body"><div class="cmp-h">6艇の比較</div><table>'+head+rows+'</table>'
-    +'<div class="cmp-note">白い太字は6艇の中の1位、太字は2位（平均STは早い順）。モーターは2連率%。並びは上の並び替えに合わせています。</div></div></div>';
+  return '<table>'+head+rows+'</table>'
+    +'<div class="cmp-note">白い太字は6艇の中の1位、太字は2位（平均STは早い順）。モーターは2連率%。並びは上の並び替えに合わせています。</div>';
 }
 
 /* ── 枠別成績 ───────────────────────────────────────────── */
@@ -1888,6 +1907,85 @@ function e30Block(toban,jcd){
     +(per?fmtP(per["開始"])+'〜'+fmtP(per["終了"]):'')+'。1着の決まり手内訳を併記。平均STはF/欠場等を除外。N数の小さいコースは参考値。出典：'+esc(E30META.出典||"BoatraceOpenAPI/resultsミラー（mbrace由来）")+'。</div>'
     +'</div></details>';
 }
+
+/* 1位・2位の印（強弱の決まり：各列の1位と2位だけ） */
+function cmpRank(vals,lowBest){
+  var u=vals.filter(function(x,i){ return !isNaN(x)&&vals.indexOf(x)===i; }).sort(function(p,q){ return lowBest?p-q:q-p; });
+  return function(x){ return isNaN(x)?"":x===u[0]?' class="cmp-top"':x===u[1]?' class="cmp-2nd"':""; };
+}
+/* 勝率：テレボートの「勝率」と同じ並び（全国・当地は勝率/2連率/3連率、モーター・ボートは番号/2連率/3連率） */
+function cmp6Rate(boats){
+  var keys=["全国勝率","全国2連率","全国3連率","当地勝率","当地2連率","当地3連率","モーター2連率","モーター3連率","ボート2連率","ボート3連率"], R={};
+  keys.forEach(function(k){ R[k]=cmpRank(boats.map(function(r){ return parseFloat(g(r,k)); }),false); });
+  function v(r,k,f){ var x=parseFloat(g(r,k)); return '<span'+R[k](x)+'>'+(isNaN(x)?"-":x.toFixed(f))+'</span>'; }
+  function no(r,k){ var x=String(g(r,k)||"").trim(); return '<span class="mno">'+(x?esc(x):"-")+'</span>'; }
+  var head='<tr><th>枠・選手</th><th>全国</th><th>当地</th><th>モーター</th><th>ボート</th></tr>'
+    +'<tr><th></th><th class="cmp-k">勝率<br>2連率<br>3連率</th><th class="cmp-k">勝率<br>2連率<br>3連率</th><th class="cmp-k">No.<br>2連率<br>3連率</th><th class="cmp-k">No.<br>2連率<br>3連率</th></tr>';
+  var rows=boats.map(function(r){
+    var lane=parseInt(g(r,"枠")), nm=g(r,"氏名").replace(/　+/g,"").slice(0,4);
+    return '<tr><td>'+laneChip(lane)+'<span class="ns-nm">'+esc(nm)+'</span><br><span class="cmp-k">'+esc(g(r,"級別"))+'</span></td>'
+      +'<td class="stk">'+v(r,"全国勝率",2)+v(r,"全国2連率",1)+v(r,"全国3連率",1)+'</td>'
+      +'<td class="stk">'+v(r,"当地勝率",2)+v(r,"当地2連率",1)+v(r,"当地3連率",1)+'</td>'
+      +'<td class="stk">'+no(r,"モーターNo")+v(r,"モーター2連率",1)+v(r,"モーター3連率",1)+'</td>'
+      +'<td class="stk">'+no(r,"ボートNo")+v(r,"ボート2連率",1)+v(r,"ボート3連率",1)+'</td></tr>';
+  }).join("");
+  return '<div class="cmp-w"><table>'+head+rows+'</table></div><div class="cmp-note">白い太字は6艇の中の1位、太字は2位。2連率・3連率は%。出典：公式の出走表</div>';
+}
+/* 今節成績：テレボートの「今節成績」と同じ（1行が1艇・日ごとに 進入コース（枠の色）・ST・着順） */
+function cmp6Shu(boats){
+  var used=SHU_COLS.map(function(c){ return boats.some(function(r){ return String(g(r,c)||"").trim(); }); }), last=-1;
+  used.forEach(function(u,i){ if(u) last=i; }); if(last<0) return '<div class="cmp-note">今節の成績はまだありません。</div>';
+  var cols=SHU_COLS.slice(0,last+1), labs=SHU_LABELS.slice(0,last+1);
+  var head='<tr><th>枠・選手</th>'+labs.map(function(l){ return '<th>'+l+'</th>'; }).join("")+'</tr>';
+  var rows=boats.map(function(r){
+    var lane=parseInt(g(r,"枠")), nm=g(r,"氏名").replace(/　+/g,"").slice(0,4);
+    return '<tr><td>'+laneChip(lane)+'<span class="ns-nm">'+esc(nm)+'</span></td>'+cols.map(function(c){
+      var vv=String(g(r,c)||"").trim(); if(!vv) return '<td></td>';
+      return '<td>'+vv.split(" ").map(function(rr){
+        var p=rr.split("/"); if(p.length<4) return '';
+        var co=parseInt(p[1],10), lc=LANE_COLOR[co]||["#333","#fff"], ch=parseInt(p[3],10);
+        return '<span class="d"><i style="background:'+lc[0]+';color:'+lc[1]+'">'+(co>=1&&co<=6?co:'-')+'</i><span class="st">'+esc(p[2])+'</span><span class="ch'+(ch===1?' c1':'')+'">'+(isNaN(ch)?esc(p[3]):ch)+'</span></span>';
+      }).join("")+'</td>';
+    }).join("")+'</tr>';
+  }).join("");
+  return '<div class="cmp-w"><table class="shu6">'+head+rows+'</table></div><div class="cmp-note">上から 進入コース（色は艇番の色）・ST・着順。1着は地の色つき。出典：公式の出走表</div>';
+}
+function cmpTab(){ try{ var t=localStorage.getItem("dz_cmpTab"); return (t==="rate"||t==="shu")?t:"basic"; }catch(e){ return "basic"; } }
+function cmp6Table(boats){
+  if(!boats||!boats.length) return "";
+  var t=cmpTab(), tabs=[["basic","比較"],["rate","勝率"],["shu","今節成績"]];
+  return '<div class="ns cmp6"><div class="ns-body"><div class="cmp-h">6艇の比較</div>'
+    +'<div class="cmp-tabs" role="tablist">'+tabs.map(function(x){ return '<button type="button" role="tab" data-cmptab="'+x[0]+'" aria-selected="'+(t===x[0])+'">'+x[1]+'</button>'; }).join("")+'</div>'
+    +'<div class="cmp-p" data-cmpp="basic"'+(t==="basic"?'':' hidden')+'>'+cmp6Basic(boats)+'</div>'
+    +'<div class="cmp-p" data-cmpp="rate"'+(t==="rate"?'':' hidden')+'>'+cmp6Rate(boats)+'</div>'
+    +'<div class="cmp-p" data-cmpp="shu"'+(t==="shu"?'':' hidden')+'>'+cmp6Shu(boats)+'</div></div></div>';
+}
+/* 横に払って切り替え（2026-12-14 けん「テレボートの様に右スライドで切り替えれたら」）。
+   表の中が横に動かせるとき（今節成績の幅が足りないとき）は、端まで動かしてからでないと切り替えない */
+(function(){
+  var sx=0, sy=0, sc=null, sl=0, on=false;
+  document.addEventListener("touchstart",function(e){
+    var w=e.target&&e.target.closest&&e.target.closest(".cmp6 .cmp-p"); on=!!w; if(!on||e.touches.length!==1) { on=false; return; }
+    sx=e.touches[0].clientX; sy=e.touches[0].clientY; sc=e.target.closest(".cmp-w"); sl=sc?sc.scrollLeft:0;
+  },{passive:true});
+  document.addEventListener("touchend",function(e){
+    if(!on) return; on=false;
+    var t=e.changedTouches&&e.changedTouches[0]; if(!t) return;
+    var dx=t.clientX-sx, dy=t.clientY-sy; if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*2) return;
+    if(sc&&sc.scrollWidth>sc.clientWidth+2){ var max=sc.scrollWidth-sc.clientWidth; if(dx<0&&sl<max-2) return; if(dx>0&&sl>2) return; }
+    var w=e.target.closest(".cmp6"); if(!w) return;
+    var bs=[].slice.call(w.querySelectorAll("[data-cmptab]")), i=bs.findIndex(function(x){ return x.getAttribute("aria-selected")==="true"; });
+    var j=dx<0?i+1:i-1; if(j<0||j>=bs.length) return; bs[j].click();
+  },{passive:true});
+})();
+document.addEventListener("click",function(e){
+  var b=e.target&&e.target.closest&&e.target.closest("[data-cmptab]"); if(!b) return;
+  e.preventDefault(); e.stopPropagation();
+  var t=b.getAttribute("data-cmptab"); try{ localStorage.setItem("dz_cmpTab",t); }catch(x){}
+  var w=b.closest(".cmp6"); if(!w) return;
+  [].forEach.call(w.querySelectorAll("[data-cmptab]"),function(x){ x.setAttribute("aria-selected",String(x===b)); });
+  [].forEach.call(w.querySelectorAll("[data-cmpp]"),function(x){ x.hidden=x.getAttribute("data-cmpp")!==t; });
+},true);
 
 /* 今節成績ミニテーブル（進入/着、着色） */
 var SHU_COLS=["1日目成績","2日目成績","3日目成績","4日目成績","5日目成績","6日目成績"];
