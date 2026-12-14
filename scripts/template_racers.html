@@ -314,10 +314,17 @@ header .sub { font-size:13px; color:#8a94a3; margin-top:4px; }
 .cmp6 .ns-body { padding:8px 10px 9px; }
 .cmp-h { font-size:13px; font-weight:bold; color:#e0e6ed; margin-bottom:2px; }
 /* 6艇の表の切り替え（2026-12-14 けん「出走表もテレボートのような表記に」）：比較／勝率／今節成績。1行が1艇。選んだタブは dz_cmpTab で残す */
-.cmp-tabs { display:flex; gap:4px; margin:2px 0 6px; }
-.cmp-tabs button { flex:1; min-height:44px; border:1px solid #2a3a4d; border-radius:6px; background:none; color:#9fb0c3; font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
-.cmp-tabs button[aria-selected="true"] { background:#1f3550; color:#fff; border-color:#7fb4ff; }
-.cmp-p[hidden] { display:none !important; }
+.cmp-tabs { position:relative; display:flex; gap:4px; margin:2px 0 6px; }
+.cmp-tabs button { position:relative; z-index:1; flex:1; min-height:44px; border:1px solid #2a3a4d; border-radius:6px; background:none; color:#9fb0c3; font:inherit; font-size:13px; font-weight:700; cursor:pointer; transition:color .2s cubic-bezier(.2,.7,.2,1); -webkit-tap-highlight-color:transparent; }
+.cmp-tabs button[aria-selected="true"] { color:#fff; }
+/* 選択の札は1枚を滑らせる（2026-12-14 けん「パッと切り替わるだけで安い」）。曲線はサイトの共通（ugoki と同じ .2,.7,.2,1） */
+.cmp-ind { position:absolute; left:0; top:0; bottom:0; width:calc((100% - 8px) / 3); border:1px solid #7fb4ff; border-radius:6px; background:#1f3550; pointer-events:none; transition:transform .28s cubic-bezier(.2,.7,.2,1); }
+.cmp-vp { overflow:hidden; transition:height .28s cubic-bezier(.2,.7,.2,1); }
+.cmp-tr { display:flex; gap:16px; align-items:flex-start; transition:transform .28s cubic-bezier(.2,.7,.2,1); }
+.cmp-tr.drag, .cmp-tabs.drag .cmp-ind { transition:none; }
+.cmp-p { flex:0 0 100%; min-width:0; }
+.cmp-p:not(.on) { height:0; overflow:hidden; visibility:hidden; }
+@media (prefers-reduced-motion: reduce) { .cmp-ind, .cmp-vp, .cmp-tr { transition:none; } }
 .cmp6 .cmp-w { overflow-x:auto; max-width:100%; }
 .cmp6 td.stk { line-height:1.45; white-space:nowrap; }
 .cmp6 td.stk span { display:block; }
@@ -1954,38 +1961,85 @@ function cmpTab(){ try{ var t=localStorage.getItem("dz_cmpTab"); return (t==="ra
 function cmp6Table(boats){
   if(!boats||!boats.length) return "";
   var t=cmpTab(), tabs=[["basic","比較"],["rate","勝率"],["shu","今節成績"]];
+  var i=t==="rate"?1:t==="shu"?2:0;
   return '<div class="ns cmp6"><div class="ns-body"><div class="cmp-h">6艇の比較</div>'
-    +'<div class="cmp-tabs" role="tablist">'+tabs.map(function(x){ return '<button type="button" role="tab" data-cmptab="'+x[0]+'" aria-selected="'+(t===x[0])+'">'+x[1]+'</button>'; }).join("")+'</div>'
-    +'<div class="cmp-p" data-cmpp="basic"'+(t==="basic"?'':' hidden')+'>'+cmp6Basic(boats)+'</div>'
-    +'<div class="cmp-p" data-cmpp="rate"'+(t==="rate"?'':' hidden')+'>'+cmp6Rate(boats)+'</div>'
-    +'<div class="cmp-p" data-cmpp="shu"'+(t==="shu"?'':' hidden')+'>'+cmp6Shu(boats)+'</div></div></div>';
+    +'<div class="cmp-tabs" role="tablist"><span class="cmp-ind" aria-hidden="true" style="transform:translateX(calc('+i+' * (100% + 4px)))"></span>'+tabs.map(function(x){ return '<button type="button" role="tab" data-cmptab="'+x[0]+'" aria-selected="'+(t===x[0])+'">'+x[1]+'</button>'; }).join("")+'</div>'
+    +'<div class="cmp-vp"><div class="cmp-tr" style="transform:translateX(calc('+(-i)+' * (100% + 16px)))">'
+    +'<div class="cmp-p'+(i===0?' on':'')+'" data-cmpp="basic"'+(i===0?'':' inert')+'>'+cmp6Basic(boats)+'</div>'
+    +'<div class="cmp-p'+(i===1?' on':'')+'" data-cmpp="rate"'+(i===1?'':' inert')+'>'+cmp6Rate(boats)+'</div>'
+    +'<div class="cmp-p'+(i===2?' on':'')+'" data-cmpp="shu"'+(i===2?'':' inert')+'>'+cmp6Shu(boats)+'</div></div></div></div></div>';
 }
-/* 横に払って切り替え（2026-12-14 けん「テレボートの様に右スライドで切り替えれたら」）。
-   表の中が横に動かせるとき（今節成績の幅が足りないとき）は、端まで動かしてからでないと切り替えない */
+/* 切り替え（2026-12-14 けん「右スライドで切り替え」「パッと切り替わるだけで安い」）。
+   タップでも払っても、表が横に滑り、選択の札も一緒に動く。払っている間は指について動く。
+   表の中が横に動かせるとき（今節成績）は、その向きの端まで動かしてからでないと切り替えない。
+   動きを減らす設定の端末は、滑らせずにすぐ切り替える */
 (function(){
-  var sx=0, sy=0, sc=null, sl=0, on=false;
+  var TABS=["basic","rate","shu"], MS=300;
+  function rm(){ try{ return matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){ return false; } }
+  function parts(w){ return {tabs:w.querySelector(".cmp-tabs"), ind:w.querySelector(".cmp-ind"), vp:w.querySelector(".cmp-vp"), tr:w.querySelector(".cmp-tr"),
+    ps:[].slice.call(w.querySelectorAll(".cmp-p")), bs:[].slice.call(w.querySelectorAll("[data-cmptab]"))}; }
+  function cur(P){ var i=P.bs.findIndex(function(x){ return x.getAttribute("aria-selected")==="true"; }); return i<0?0:i; }
+  function trX(i,px){ return "translateX(calc("+(-i)+" * (100% + 16px) + "+px+"px))"; }
+  function indAt(P,f){ P.ind.style.transform="translateX(calc("+f+" * (100% + 4px)))"; }
+  /* 動かす前に3枚とも見える状態にし、外枠の高さを今の高さで止める */
+  function open(P){ if(P.vp.style.height==="") P.vp.style.height=P.vp.offsetHeight+"px"; P.ps.forEach(function(p){ p.classList.add("on"); }); }
+  function settle(w,i,fromPx){
+    var P=parts(w), n=P.bs.length; i=Math.max(0,Math.min(n-1,i));
+    try{ localStorage.setItem("dz_cmpTab",TABS[i]); }catch(x){}
+    P.bs.forEach(function(x,j){ x.setAttribute("aria-selected",String(j===i)); });
+    P.ps.forEach(function(p,j){ if(j===i) p.removeAttribute("inert"); else p.setAttribute("inert",""); });
+    if(rm()){ P.tr.style.transform=trX(i,0); indAt(P,i); P.ps.forEach(function(p,j){ p.classList.toggle("on",j===i); }); P.vp.style.height=""; return; }
+    open(P);
+    P.tr.classList.remove("drag"); P.tabs.classList.remove("drag");
+    void P.tr.offsetWidth;
+    P.tr.style.transform=trX(i,0); indAt(P,i);
+    P.vp.style.height=P.ps[i].offsetHeight+"px";
+    clearTimeout(w.__cmpT);
+    w.__cmpT=setTimeout(function(){ P.ps.forEach(function(p,j){ p.classList.toggle("on",j===i); }); P.vp.style.height=""; },MS);
+  }
+  document.addEventListener("click",function(e){
+    var b=e.target&&e.target.closest&&e.target.closest("[data-cmptab]"); if(!b) return;
+    e.preventDefault(); e.stopPropagation();
+    var w=b.closest(".cmp6"); if(!w) return;
+    settle(w,parts(w).bs.indexOf(b));
+  },true);
+  var g=null; /* 払いの途中の状態 */
   document.addEventListener("touchstart",function(e){
-    var w=e.target&&e.target.closest&&e.target.closest(".cmp6 .cmp-p"); on=!!w; if(!on||e.touches.length!==1) { on=false; return; }
-    sx=e.touches[0].clientX; sy=e.touches[0].clientY; sc=e.target.closest(".cmp-w"); sl=sc?sc.scrollLeft:0;
+    if(g||e.touches.length!==1) return;
+    var vp=e.target&&e.target.closest&&e.target.closest(".cmp6 .cmp-vp"); if(!vp) return;
+    var w=vp.closest(".cmp6"), sc=e.target.closest(".cmp-w");
+    g={w:w,P:parts(w),x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now(),sc:sc,sl:sc?sc.scrollLeft:0,mode:0,dx:0};
   },{passive:true});
+  document.addEventListener("touchmove",function(e){
+    if(!g) return;
+    if(e.touches.length!==1){ if(g.mode===1) settle(g.w,cur(g.P)); g=null; return; }
+    var dx=e.touches[0].clientX-g.x, dy=e.touches[0].clientY-g.y;
+    if(g.mode===0){
+      if(Math.abs(dx)<8&&Math.abs(dy)<8) return;
+      if(Math.abs(dy)>=Math.abs(dx)){ g=null; return; }
+      var sc=g.sc; if(sc&&sc.scrollWidth>sc.clientWidth+2){ var max=sc.scrollWidth-sc.clientWidth; if((dx<0&&g.sl<max-2)||(dx>0&&g.sl>2)){ g=null; return; } }
+      if(rm()){ g.mode=2; return; }
+      g.mode=1; g.i=cur(g.P); g.W=g.P.vp.clientWidth; g.x=e.touches[0].clientX; g.t=Date.now(); dx=0;
+      open(g.P); g.P.tr.classList.add("drag"); g.P.tabs.classList.add("drag");
+    }
+    if(g.mode!==1) return;
+    e.preventDefault();
+    var n=g.P.bs.length, off=dx;
+    if((g.i===0&&dx>0)||(g.i===n-1&&dx<0)) off=dx*0.3; /* 端は抵抗を付けて少しだけ動く */
+    g.dx=dx; g.off=off;
+    g.P.tr.style.transform=trX(g.i,off);
+    indAt(g.P,g.i-off/(g.W+16));
+  },{passive:false});
   document.addEventListener("touchend",function(e){
-    if(!on) return; on=false;
-    var t=e.changedTouches&&e.changedTouches[0]; if(!t) return;
-    var dx=t.clientX-sx, dy=t.clientY-sy; if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*2) return;
-    if(sc&&sc.scrollWidth>sc.clientWidth+2){ var max=sc.scrollWidth-sc.clientWidth; if(dx<0&&sl<max-2) return; if(dx>0&&sl>2) return; }
-    var w=e.target.closest(".cmp6"); if(!w) return;
-    var bs=[].slice.call(w.querySelectorAll("[data-cmptab]")), i=bs.findIndex(function(x){ return x.getAttribute("aria-selected")==="true"; });
-    var j=dx<0?i+1:i-1; if(j<0||j>=bs.length) return; bs[j].click();
+    if(!g) return; var G=g; g=null;
+    if(G.mode===2){ var t=e.changedTouches[0], d=t?t.clientX-G.x:0; if(Math.abs(d)>40) settle(G.w,cur(G.P)+(d<0?1:-1)); return; }
+    if(G.mode!==1) return;
+    var v=G.dx/Math.max(1,Date.now()-G.t), j=G.i;
+    if(G.dx<-G.W*0.2||v<-0.11) j=G.i+1; else if(G.dx>G.W*0.2||v>0.11) j=G.i-1;
+    settle(G.w,j);
   },{passive:true});
+  document.addEventListener("touchcancel",function(){ if(g&&g.mode===1) settle(g.w,cur(g.P)); g=null; },{passive:true});
 })();
-document.addEventListener("click",function(e){
-  var b=e.target&&e.target.closest&&e.target.closest("[data-cmptab]"); if(!b) return;
-  e.preventDefault(); e.stopPropagation();
-  var t=b.getAttribute("data-cmptab"); try{ localStorage.setItem("dz_cmpTab",t); }catch(x){}
-  var w=b.closest(".cmp6"); if(!w) return;
-  [].forEach.call(w.querySelectorAll("[data-cmptab]"),function(x){ x.setAttribute("aria-selected",String(x===b)); });
-  [].forEach.call(w.querySelectorAll("[data-cmpp]"),function(x){ x.hidden=x.getAttribute("data-cmpp")!==t; });
-},true);
 
 /* 今節成績ミニテーブル（進入/着、着色） */
 var SHU_COLS=["1日目成績","2日目成績","3日目成績","4日目成績","5日目成績","6日目成績"];
