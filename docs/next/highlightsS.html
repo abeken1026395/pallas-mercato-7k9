@@ -394,6 +394,14 @@ html[data-vr] body::after{content:none;margin:0}
 .ksk-chip{font-size:var(--t-sm);padding:5px 12px;margin:6px 6px 0 0}
 .kskall-bar{border-left:1px solid var(--c-rule-2)}
 .bnote{font-size:var(--t-sm);color:var(--sub);margin:0 2px 10px;line-height:1.6}
+/* 強弱の決まり（2026-12-13 けん裁定）：札の見出しは「場R・締切・印2つまで（展示／①着外）」。日目・企画名は札を開いた中、「まもなく」は締切の文字に入れる */
+.rmeta{font-size:var(--t-sm);color:var(--sub);margin:2px 0 8px}
+.race.soon .rtop .deadline::before{content:"まもなく ";font-weight:800}
+.race.soon .rtop .deadline{color:var(--acc)}
+.race.urgent .rtop .deadline{color:var(--hot)}
+:root body .race .rmitate .lbl{background:none!important;border:0!important;padding:0!important;color:var(--sub)!important;font-weight:700}
+.race.soon .rtop .deadline,.race.soon .rtop .deadline::before{color:var(--acc)!important}
+.race.urgent .rtop .deadline,.race.urgent .rtop .deadline::before{color:var(--hot)!important}
 
 /* ===== DZ-1 の載せ替え（ここから下が正） ===== */
 /* 色の名前を DZ-1 に読み替える（本番の :root の代わり） */
@@ -604,6 +612,7 @@ html{scroll-snap-type:none!important}
 <div class="pg-h">
   <h1>本日の見どころ</h1>
   <div class="lead1">出走表とモーターのデータから、機械的に拾える条件だけを並べています。買い目・確率・勝者予想は出しません。</div>
+  <script>/* 説明の1行は、はじめての人と7日以上空いた人だけに出す（2026-12-13 けん裁定・強弱の決まり）。前に見どころを開いた日は dz_seen.hl */(function(){try{var S=JSON.parse(localStorage.getItem("dz_seen")||"{}")||{},h=String(S.hl||"");if(!/^\d{8}$/.test(h))return;var t=Date.UTC(+h.slice(0,4),+h.slice(4,6)-1,+h.slice(6,8)),j=new Date(Date.now()+9*3600e3),n=Date.UTC(j.getUTCFullYear(),j.getUTCMonth(),j.getUTCDate()),d=(n-t)/864e5;if(d>=0&&d<=6)document.currentScript.previousElementSibling.hidden=true;}catch(e){}})();</script>
   <div class="date" id="date"></div>
 </div>
 
@@ -951,11 +960,12 @@ function renderCard(r, ctx){
   const resRow=res?`<div class="rresult-row"><span>結果 <b>${esc(res.finish)}</b></span>${res.payout!=null?`<span>3連単 <b class="${res.payout>=10000?'man':''}">${esc((res.payout).toLocaleString())}円</b></span>`:''}<span class="src">出典：results（確定成績）</span></div>`:'';
   return `<div class="race${open?' open':''}" data-uid="${esc(uid)}" data-dl="${esc(dl2min(r['締切時刻']))}">
     <div class="rhead" role="button" tabindex="0" aria-expanded="${open?'true':'false'}" aria-controls="rb-${esc(uid)}" data-uid="${esc(uid)}">
-      <div class="rtop"><span class="rname">${esc(title)}</span>${r['日目']?`<span class="nichi">${esc(r['日目'])}</span>`:''}${r['企画名']?`<span class="kikaku">${esc(r['企画名'])}</span>`:''}${badge(r)}<span class="oshi-slot">${oshiRaceBadge(r)}</span>${omRaceBadge(r)}<span class="soon-badge" aria-hidden="true">まもなく</span>${resHead}<span class="rt-end">${r['締切時刻']?`<span class="deadline">締切 ${esc(r['締切時刻'])}</span>`:''}<span class="rchev" aria-hidden="true">▼</span></span></div>
+      <div class="rtop"><span class="rname">${esc(title)}</span>${badge(r)}<span class="oshi-slot">${oshiRaceBadge(r)}</span>${omRaceBadge(r)}${resHead}<span class="rt-end">${r['締切時刻']?`<span class="deadline">締切 ${esc(r['締切時刻'])}</span>`:''}<span class="rchev" aria-hidden="true">▼</span></span></div>
       <div class="rmitate"><span class="lbl">見立て</span><span class="mt-txt">${esc(r['見立て'])}</span></div>
     </div>
     <div class="rbody" id="rb-${esc(uid)}"${open?'':' hidden data-lazy="1"'}>${open?'':'</div>'}${(RBODY[uid]=()=>`
       <a class="go-racers" href="./next/racersS.html#v${esc(r['場コード'])}r${esc(String(r['レース']).replace('R',''))}">${esc(r['場名'])} ${esc(r['レース'])}の出走表へ</a>
+      ${(r['日目']||r['企画名'])?`<div class="rmeta">${[r['日目'],r['企画名']].filter(Boolean).map(esc).join('・')}</div>`:''}
       ${dztHtml(r)}
       ${kzHtml(r)}
       ${resRow}
@@ -1992,6 +2002,46 @@ function dzJump(){
 </script>
 <script src="./assets/tsuchi.js?v=5" defer></script>
 <script src="./assets/kaimeSheet.js?v=3" defer></script>
+<script src="./assets/tenjiLive.js?v=2"></script>
+<script>
+/* 当日の展示（2026-12-13 けん「展示タイムは今の見どころ、出走表にも実装しといて」「新UIの前に興味引かせたい」）。
+   ・展示が出たレースは、札の見出しに「展示」の印を付ける（今日のタブだけ・2分ごとに見直す）
+   ・札を開くと、中身のいちばん上に展示の表を出す。中身は assets/tenjiLive.js */
+(function(){
+  if(!window.DZTJ) return;
+  function isToday(){ return SRC==='highlights.json'&&!ISNEXT; }
+  function find(uid){ for(var i=0;i<RACES.length;i++){ var r=RACES[i]; if(r['場コード']+'_'+r['レース']===uid) return r; } return null; }
+  function rid(uid){ var p=uid.split('_'); return {j:p[0],r:parseInt(p[1],10)}; }
+  function fill(el,force){
+    var uid=el.dataset.uid, r=find(uid), body=el.querySelector(':scope > .rbody'); if(!r||!body||!KAISAI) return;
+    var x=rid(uid), names=[1,2,3,4,5,6].map(function(l){ var b=(r['艇']||[]).filter(function(b){ return +b['枠']===l; })[0]; return b?String(b['氏名']||'').split(/[　\s]+/)[0]:''; });
+    DZTJ.get(KAISAI,x.j,force).then(function(d){
+      if(!el.classList.contains('open')) return;
+      var kyu=[1,2,3,4,5,6].map(function(l){ var b=(r['艇']||[]).filter(function(b){ return +b['枠']===l; })[0]; return b?String(b['級別']||''):''; });
+      var t=d.races[String(x.r)], h=t?DZTJ.html(t,names,kyu):(isToday()?DZTJ.wait():''), slot=body.querySelector(':scope > .dztj-slot');
+      if(!slot){ slot=document.createElement('div'); slot.className='dztj-slot'; body.insertBefore(slot,body.firstChild); }
+      if(slot.innerHTML!==h) slot.innerHTML=h;
+      clearTimeout(el.__tj); if(!t&&isToday()) el.__tj=setTimeout(function(){ fill(el,true); },60000);
+    });
+  }
+  var base=setRaceOpen; setRaceOpen=function(el,open){ base(el,open); if(open) fill(el,false); };
+  function marks(force){
+    if(!isToday()||!KAISAI) return;
+    var els=[].slice.call(document.querySelectorAll('#list .race[data-uid]')), js={};
+    els.forEach(function(el){ js[rid(el.dataset.uid).j]=1; });
+    Object.keys(js).forEach(function(j){ DZTJ.get(KAISAI,j,force).then(function(d){
+      els.forEach(function(el){ var x=rid(el.dataset.uid); if(x.j!==j) return; var top=el.querySelector('.rtop'); if(!top) return;
+        var has=!!d.races[String(x.r)], b=top.querySelector('.dztj-b');
+        if(has&&!b){ b=document.createElement('span'); b.className='dztj-b'; b.textContent='展示'; var nm=top.querySelector('.rname'); if(nm) nm.after(b); else top.appendChild(b); }
+        else if(!has&&b) b.remove();
+        if(has&&el.classList.contains('open')) fill(el,false); });
+    }); });
+  }
+  var r0=render; render=function(){ r0(); marks(false); };
+  setInterval(function(){ marks(true); },120000);
+  setTimeout(function(){ marks(false); },1500);
+})();
+</script>
 <script>DZF.foot("highlights")</script>
 </body>
 </html>
