@@ -266,6 +266,15 @@ def _prev_venues(pub8):
         return {}
 
 
+def _first_day_no_comment(parts):
+    """1日1ファイルのPDFで、見出しが「…初日」＝節の初日の出走表なら True（前日のレースが無く、談話欄が「－」だけ。
+    記者の予想文しか無い場を venues に入れると、書き手が引用を作れず lint FAIL で書けない。2026-12-14 鳴門）。"""
+    if len(parts) != 1:
+        return False
+    head = re.sub(r"\s+", "", parts[0][:400]).split("データ抽出期間")[0]
+    return bool(re.search(r"初日$", head))
+
+
 def main():
     args = sys.argv[1:]
     if not args or not re.fullmatch(r"\d{8}", args[0]):
@@ -286,6 +295,9 @@ def main():
                 with io.open(tp, "r", encoding="utf-8", errors="replace") as f:
                     t = f.read()
                 parts.append(("【%dR】\n" % c["races"][i] + _trim_race_page(t)) if "races" in c else t)
+            if _first_day_no_comment(parts):
+                print("初日の出走表は談話欄が空のため渡さない: 場コード%s（掲載日%s）" % (jcd, pub8), file=sys.stderr)
+                continue
             doc["venues"][jcd] = {"source": c["url"], "fetchedAt": c["fetchedAt"], "text": "\n\n".join(parts)}
     body = json.dumps(doc, ensure_ascii=False, indent=1)
     if out_path:

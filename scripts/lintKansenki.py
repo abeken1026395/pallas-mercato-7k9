@@ -28,6 +28,7 @@ import sys
 import json
 import glob
 import datetime
+import unicodedata
 
 ART_DIR = "docs/data/kansenki/articles"
 SRC_DIR = "docs/data/kansenki/source"
@@ -394,6 +395,73 @@ def check_dup(art, ymd, jcd):
     return fails
 
 
+def _comments_for(ymd):
+    """scripts/logs/commentsFor_<掲載日>.json を読む。無い・壊れていれば None（その環境では談話の検査をしない）。"""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logs", "commentsFor_%s.json" % ymd)
+    if not os.path.isfile(path):
+        return None
+    try:
+        d = load(path)
+    except ValueError:
+        return None
+    return d if isinstance(d, dict) else None
+
+
+def _norm_quote(s):
+    """空白と全角半角の差（NFKC）を除いた比較用の文字列。"""
+    return re.sub(r"\s+", "", unicodedata.normalize("NFKC", s or ""))
+
+
+def check_quote_source(art, ymd, jcd):
+    """検査8b: 「談話の引用」が、渡した原文（venues / prevVenues の text）に無ければ FAIL（2026-12-14）。
+    談話の引用＝同じ文の中に「（<場名>の出走表より）」が付いた「」『』の中身。commentsFor が無い環境では何もしない。"""
+    cf = _comments_for(ymd)
+    if cf is None:
+        return []
+    name = art.get("venue") or ""
+    if not name:
+        return []
+    texts = []
+    for key in ("venues", "prevVenues"):
+        v = (cf.get(key) or {}).get(jcd)
+        if isinstance(v, dict):
+            texts.append(_norm_quote(v.get("text")))
+    mark = re.compile(r"[（(]" + re.escape(name) + r"の出走表より[）)]")
+    fails = []
+    for sent in re.split(r"[。\n]", art.get("body", "")):
+        if not mark.search(sent):
+            continue
+        for q in re.findall(r"「([^「」]*)」|『([^『』]*)』", sent):
+            quote = q[0] or q[1]
+            nq = _norm_quote(quote)
+            if nq and not any(nq in t for t in texts):
+                fails.append(("原文に無い引用", "「%s」は渡した談話（%s）の原文に無い（記者の文・書き手の言葉の可能性。kansenkiRules §5.10）" % (quote, jcd)))
+    return fails
+
+
+def warn_kaiawase(art, ymd, jcd):
+    """WARN: prevVenues にその場があり、記事に出る選手の名前が前回の談話に含まれるのに、答え合わせの段落（「<数字>日のレース後」）が無い。
+    FAIL にはしない。commentsFor が無い環境では何も出さない。"""
+    cf = _comments_for(ymd)
+    if cf is None:
+        return []
+    pv = (cf.get("prevVenues") or {}).get(jcd)
+    if not isinstance(pv, dict):
+        return []
+    text = _norm_quote(pv.get("text"))
+    hit = False
+    for rm in art.get("racersMentioned", []) or []:
+        n = _norm_quote(rm.get("name"))
+        if n and n in text:
+            hit = True
+            break
+    if not hit:
+        return []
+    if re.search(r"[0-9０-９]+日のレース後", art.get("body", "")):
+        return []
+    return [("答え合わせなし", "前回の談話（prevVenues）に名前が出る選手を記事に出しているのに、「<日>日のレース後に…」の答え合わせの段落が無い（kansenkiRules §5.10）")]
+
+
 def check_comment_use(art, ymd, jcd):
     """検査8: 選手コメントを渡した場の記事に、引用（「（<場名>の出走表より）」）が1つも無ければ FAIL（2026-12-14）。
     渡した記録は scripts/logs/commentsFor_<掲載日>.json（PC の外には無い）。無い環境（Actions 等）では何もしない。"""
@@ -437,6 +505,7 @@ def lint_article(art_path):
     fails += check_rules2(art, venue, ymd, jcd)
     fails += check_dup(art, ymd, jcd)
     fails += check_comment_use(art, ymd, jcd)
+    fails += check_quote_source(art, ymd, jcd)
     return (fn, fails)
 
 
@@ -608,6 +677,10 @@ def main():
                 print("   [%s] %s" % (cat, tok))
         else:
             print("PASS %s" % fn)
+        mm = re.match(r"(\d{8})-(\d{2})\.json$", fn)
+        if mm:
+            for cat, tok in warn_kaiawase(load(p), mm.group(1), mm.group(2)):
+                print("WARN %s [%s] %s" % (fn, cat, tok))
     print("---")
     print("結果: %d/%d PASS / FAIL %d" % (len(paths) - total_fail, len(paths), total_fail))
     sys.exit(1 if total_fail else 0)
