@@ -257,4 +257,24 @@ body.kb-has{padding-bottom:calc(var(--tabbar) + var(--hit) + var(--s5) + env(saf
 .dzg .cmp-note{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 .dzg .lg1,.dzg .lg2{display:inline-flex;align-items:center;gap:4px}
 .dzg .lg1::before,.dzg .lg2::before{content:"";width:14px;height:14px;border-radius:3px;background:var(--c-led)}
-.dzg .lg2::before{content:"6.70";width:auto;height:auto;background:none;font:700 14px/1 var(--f-num);color:var(--c-led)}
+.dzg .lg2{color:var(--c-led);font-weight:700}.dzg .lg2::before{display:none}
+
+/* 枠別成績の縦の列（12/14） */
+.wz td{height:46px!important;line-height:1.05!important}
+.wz td .wz-pc{font-size:11px;margin-left:1px;color:inherit;opacity:.7}
+.wz td .wz-d{display:block;margin-top:2px;font:400 11px/1 var(--f-num);color:var(--c-text-3)}
+.wz td .wz-d.up{color:var(--c-ok)}
+.wz td.g1 .wz-d{color:var(--on-light);opacity:.75}
+.wz td .wz-thin{opacity:.45}
+details.ns[data-dk="waku"] .dzg{margin:0;border:0;padding:0}
+
+/* 選手ごとの札をたたむ（12/14） */
+.bt-bar{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);margin:var(--s4) 0 var(--s2);font-size:var(--t-sm);font-weight:700;color:var(--c-text-2)}
+.bt-bar button{min-height:44px;padding:0 var(--s3);border:1px solid var(--c-rule-2);border-radius:8px;background:var(--c-panel);color:var(--c-text);font:700 var(--t-sm)/1 var(--f-body);cursor:pointer}
+.bt-bar button:active{transform:scale(.97)}
+.boat .boat-top[role=button]{cursor:pointer;min-height:44px}
+.boat .boat-top[role=button]::after{content:"";margin-left:auto;width:9px;height:9px;border-right:2px solid var(--c-text-3);border-bottom:2px solid var(--c-text-3);transform:rotate(45deg);transition:transform 160ms cubic-bezier(.23,1,.32,1)}
+.boat:not(.bt-closed) .boat-top[role=button]::after{transform:rotate(-135deg)}
+.boat.bt-closed .boat-body>:not(.boat-top){display:none!important}
+.boat.bt-closed{padding-bottom:0}
+@media (prefers-reduced-motion:reduce){.boat .boat-top[role=button]::after{transition:none}}
