@@ -278,3 +278,10 @@ details.ns[data-dk="waku"] .dzg{margin:0;border:0;padding:0}
 .boat.bt-closed .boat-body>:not(.boat-top){display:none!important}
 .boat.bt-closed{padding-bottom:0}
 @media (prefers-reduced-motion:reduce){.boat .boat-top[role=button]::after{transition:none}}
+
+.boat-top .pdet{display:inline-flex;align-items:center;min-height:44px;min-width:44px;justify-content:center;padding:0 6px;margin-left:2px;font-size:var(--t-xs);font-weight:700;color:var(--c-ok);text-decoration:underline;text-underline-offset:3px}
+
+/* 数字が詰まって隣とくっつかないよう、列の間に細い区切り（12/14 点検） */
+.dzg td+td{box-shadow:inset 1px 0 0 rgba(255,255,255,.06)}
+.dzg th.gl{white-space:normal!important;line-height:1.15!important;word-break:keep-all;overflow-wrap:normal}
+@media (max-width:360px){.dzg td{font-size:15px!important}.dzg td.n5{font-size:13px!important}.dzg th.gl{width:3.2em;font-size:11px}}

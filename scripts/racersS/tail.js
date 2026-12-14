@@ -213,9 +213,9 @@ cmp6Table=function(boats){
   var col=function(k){ return [1,2,3,4,5,6].map(function(l){ var x=by[l]?parseFloat(g(by[l],k)):NaN; return isNaN(x)?null:x; }); };
   var rows=[
     {h:"級別",v:[1,2,3,4,5,6].map(function(l){ return by[l]?g(by[l],"級別"):null; }),raw:true,fmt:function(x){ return '<span class="kyu kyu-'+esc(x)+'">'+esc(x)+'</span>'; }},
-    {h:"平均ST",v:col("平均ST"),low:true,f:2,fmt:function(x){ return x.toFixed(2).replace(/^0/,""); }},
-    {h:"全国勝率",v:col("全国勝率"),f:2},
-    {h:"当地勝率",v:col("当地勝率"),f:2},
+    {h:"平均<wbr>ST",v:col("平均ST"),low:true,f:2,fmt:function(x){ return x.toFixed(2).replace(/^0/,""); }},
+    {h:"全国<wbr>勝率",v:col("全国勝率"),f:2},
+    {h:"当地<wbr>勝率",v:col("当地勝率"),f:2},
     {h:"機2連",v:col("モーター2連率"),f:1},
     {h:"機3連",v:col("モーター3連率"),f:1}
   ];
@@ -263,6 +263,11 @@ function dzBtApply(){
   var key=view.key+"_"+view.rno, st=DZ_BT_OPEN[key]||(DZ_BT_OPEN[key]={});
   bs.forEach(function(b){
     var l=b.id.slice(2), top=b.querySelector(".boat-top"); if(!top) return;
+    /* 名前を押すと選手のページへ移ってしまい、開こうとした人が迷う（12/14 点検）。名前は開閉に使い、選手のページへは「詳細」だけで行く */
+    var pa=top.querySelector("a.pname");
+    if(pa){ var det=pa.querySelector(".badge-detail"), sp=document.createElement("span"); sp.className="pname"; sp.textContent=pa.textContent.replace(/詳細$/,"");
+      var a2=document.createElement("a"); a2.className="pdet"; a2.href=pa.getAttribute("href"); a2.textContent="詳細"; a2.setAttribute("aria-label",sp.textContent+"の選手のページへ");
+      pa.replaceWith(sp); sp.after(a2); }
     b.classList.toggle("bt-closed",!st[l]);
     top.setAttribute("role","button"); top.setAttribute("tabindex","0"); top.setAttribute("aria-expanded",st[l]?"true":"false");
     if(!top.__bt){ top.__bt=1;
@@ -272,6 +277,8 @@ function dzBtApply(){
   });
   var bar=document.getElementById("dzBtBar");
   if(!bar){ bar=document.createElement("div"); bar.id="dzBtBar"; bar.className="bt-bar"; bar.innerHTML='<span>選手ごとの詳しい成績</span><button type="button" id="dzBtAllBtn"></button>'; bs[0].parentNode.insertBefore(bar,bs[0]);
+    /* 並べ替えは選手の札にだけ効くので、札のすぐ上へ移す（表の上にあると、表が並び替わると思われる・12/14 点検） */
+    var sb=document.querySelector("#app .sortbar"); if(sb) bar.after(sb);
     bar.querySelector("button").addEventListener("click",function(){ var all=bs.every(function(b){ return !b.classList.contains("bt-closed"); });
       document.querySelectorAll("#app .boat[id^=bt]").forEach(function(b){ st[b.id.slice(2)]=!all; }); dzBtApply(); }); }
   dzBtAll();
