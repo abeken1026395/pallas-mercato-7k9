@@ -79,6 +79,11 @@ jobs:
       - name: build maezuke
         run: python scripts/buildMaezuke.py
 
+      # 4コースの捲り屋（出走表・見どころの「4捲」の印）。results/ の直近365日を全走査で約3秒。
+      # 2026-12-14 けん「案①で4捲みたいな分かりやすい印つけよう」。毎回全再計算で冪等。
+      - name: build makuri4
+        run: python scripts/buildMakuri4.py
+
       # 隠れF（前期のFでF休みがまだと見られる選手・推定）。results/ 全走査で約2秒。
       # 不成立で results/ に入らないレースだけ公式の結果ページを読み、data/kakureFextra.json に残す（読み直さない・1回40件まで）。
       # 2026-11-18 けん「これ進めよう」（A案：出走表に札「隠れF」と根拠）。毎回全再計算で冪等。失敗してもジョブは落とさない。
@@ -111,6 +116,7 @@ jobs:
           git add docs/data/racerStartOrder.json 2>/dev/null || true
           git add docs/data/courseLast10.json 2>/dev/null || true
           git add docs/data/maezuke.json 2>/dev/null || true
+          git add docs/data/makuri4.json
           git add docs/data/kakureF.json 2>/dev/null || true
           git add data/kakureFextra.json 2>/dev/null || true
           git add docs/data/kansenki/source/ 2>/dev/null || true

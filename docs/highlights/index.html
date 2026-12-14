@@ -90,6 +90,11 @@ h1{font-size:22px;font-weight:800;margin-top:4px;display:flex;align-items:baseli
 .e30fact .few{color:#e0a56a}
 .e30fact .cav{opacity:1}
 .badge{font-size:12px;font-weight:700;padding:3px 8px;border-radius:20px;background:transparent}
+.m4-b{font-size:12px;font-weight:800;padding:3px 8px;border-radius:4px;background:#f0a93b;color:#1a1206}
+.m4line{font-size:13px;line-height:1.6;color:var(--sub);margin:2px 0 8px}
+.m4line b{color:#f0a93b}
+.inout-body{font-size:13px;color:var(--sub);margin:2px 0 8px}
+.inout-body[hidden],.m4line[hidden]{display:none!important}
 .b-hot{background:transparent;color:#c9a86a;border:1px solid rgba(201,168,106,.45)}
 .b-firm{background:transparent;color:#6f9fca;border:1px solid rgba(74,168,255,.4)}
 .b-mid{background:transparent;color:#a99a80;border:1px solid rgba(169,154,128,.35)}
@@ -645,7 +650,35 @@ function bunruiTag(r){
 function badge(r){
   const lv=haranLv(r);
   const cls=lv>=4?'b-hot':(lv>=2?'b-mid':'b-in');
-  return bunruiTag(r)+`<span class="badge ${cls}">①着外${esc(lv)}</span>`;
+  return bunruiTag(r)+m4Badge(r,4)+`<span class="badge inout ${cls}">①着外${esc(lv)}</span>`;
+}
+// 4捲（2026-12-14 けん・オプチャからの依頼）：4コースに捲り屋がいることを知らせる目印。当てるための印ではない。
+// 展示の前は4号艇、展示で進入が分かれば4コースに入った艇で判定し直す（下の marks）。
+// 札の見出しの印は2つまで（展示／4捲／①着外）。3つになるときは①着外を札の中へ回す（m4Limit）。
+var M4=null;
+fetch('../data/makuri4.json?_='+Date.now())
+.then(r=>r.ok?r.json():null)
+.then(doc=>{ if(doc&&doc['選手']&&typeof doc['選手']==='object'){M4=doc; if(typeof render==='function') render();} })
+.catch(()=>{});
+function m4Of(r,c4){
+  if(!M4) return null;
+  const b=(r['艇']||[]).filter(x=>+x['枠']===c4)[0]; if(!b) return null;
+  const tb=String(b['登録番号']||''), p=Object.prototype.hasOwnProperty.call(M4['選手'],tb)?M4['選手'][tb]:null;
+  if(!Array.isArray(p)||p[2]!==1) return null;
+  const n=parseInt(p[0],10), k=parseInt(p[1],10);
+  return (n>0&&k>=0&&k<=n)?{b,n,k}:null;
+}
+function m4Badge(r,c4){ return m4Of(r,c4)?'<span class="m4-b">4捲</span>':''; }
+function m4Line(r,c4){
+  const m=m4Of(r,c4); if(!m) return '<div class="m4line" hidden></div>';
+  const av=parseFloat(M4['平均']);
+  return `<div class="m4line"><b>4捲</b>　${esc(m.b['枠'])}号艇 ${esc(m.b['氏名'])}（4コース）：まくり・まくり差しで1着 ${m.k}回／${m.n}走（${(m.k/m.n*100).toFixed(1)}%・直近1年）${isNaN(av)?'':`。全選手の平均は${(av*100).toFixed(1)}%`}</div>`;
+}
+function m4Limit(el){
+  const top=el.querySelector('.rtop'), body=el.querySelector(':scope > .rbody'); if(!top) return;
+  const io=top.querySelector('.badge.inout'), ib=body&&body.querySelector('.inout-body'); if(!io) return;
+  const over=!!top.querySelector('.dztj-b')&&!!top.querySelector('.m4-b');
+  io.hidden=over; if(ib) ib.hidden=!over;
 }
 // その日のデータに「分類」があるか（9/30より前の前日・前々日や、明日の前夜プレビューには無い）。
 function hasBunrui(arr){ return arr.some(r=>r['分類']==='波乱'||r['分類']==='堅め'); }
@@ -772,6 +805,8 @@ function renderCard(r, ctx){
     </div>
     <div class="rbody" id="rb-${esc(uid)}"${open?'':' hidden'}>
       ${(r['日目']||r['企画名'])?`<div class="rmeta">${[r['日目'],r['企画名']].filter(Boolean).map(esc).join('・')}</div>`:''}
+      ${m4Line(r,4)}
+      <div class="inout-body" hidden>①着外${esc(haranLv(r))}（①号艇の着外しやすさ・6段階）</div>
       ${dztHtml(r)}
       ${kzHtml(r)}
       ${resRow}
@@ -1683,6 +1718,14 @@ loadHL();
         var has=!!d.races[String(x.r)], b=top.querySelector('.dztj-b');
         if(has&&!b){ b=document.createElement('span'); b.className='dztj-b'; b.textContent='展示'; var nm=top.querySelector('.rname'); if(nm) nm.after(b); else top.appendChild(b); }
         else if(!has&&b) b.remove();
+        var t=d.races[String(x.r)], s4=t&&Array.isArray(t.st)&&t.st[3]&&parseInt(t.st[3].b,10), r=find(el.dataset.uid);
+        if(r&&s4>=1&&s4<=6&&s4!==4){
+          var mb=top.querySelector('.m4-b'), nb=m4Badge(r,s4), ln=el.querySelector(':scope > .rbody > .m4line');
+          if(mb) mb.remove();
+          if(nb){ var io=top.querySelector('.badge.inout'); if(io) io.insertAdjacentHTML('beforebegin',nb); else top.insertAdjacentHTML('beforeend',nb); }
+          if(ln) ln.outerHTML=m4Line(r,s4);
+        }
+        m4Limit(el);
         if(has&&el.classList.contains('open')) fill(el,false); });
     }); });
   }

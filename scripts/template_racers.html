@@ -172,6 +172,10 @@ header .sub { font-size:13px; color:#8a94a3; margin-top:4px; }
 .badge-f { font-size:13px; color:#e0e6ed; background:transparent; border-radius:3px; padding:1px 5px; font-weight:800; flex:none; border:2px solid #e0e6ed; }
 /* 隠れF（前期のFでF休みがまだの選手・buildKakureF.py の推定）。点線＝数字から出した判定 */
 .badge-kf { font-size:13px; color:#e0e6ed; background:transparent; border-radius:3px; padding:1px 5px; font-weight:800; flex:none; border:2px dashed #e0e6ed; }
+.badge-m4 { font-size:13px; color:#1a1206; background:#f0a93b; border-radius:3px; padding:1px 6px; font-weight:800; flex:none; }
+.m4n { margin:5px 0 0; font-size:13px; line-height:1.6; color:#c3ccd6; }
+.m4n b { color:#f0a93b; }
+.badge-m4[hidden], .m4n[hidden] { display:none !important; }
 .kf p { margin:0 0 6px; font-size:13px; line-height:1.6; color:#c3ccd6; }
 .kf .kf-src { color:#9fb0c3; }
 .badge-st { font-size:13px; color:#e0e6ed; background:transparent; border-radius:3px; padding:1px 5px; font-weight:bold; flex:none; border:1.5px dashed #c3ccd6; }
@@ -755,6 +759,7 @@ var GRADE=null;              /* 開催グレード（gradeSchedule.json・公式
 var MZ=null, MZMETA=null;   /* 前づけ実績（maezuke.json・選手別・回数のみ。率は20走以上だけ出す） */
 var MAE_DAYS=[];             /* 1マークの見立てがある開催日（../ichimark/maeIndex.json）。ある日だけリンクを出す */
 var CL10=null, CL10_STATE="idle";
+var M4=null;                 /* 4コースの捲り屋（../data/makuri4.json・直近365日の4コースのまくり勝ち・回数だけ） */
 var KF=null;                 /* 隠れF（../data/kakureF.json・前期のFでF休みがまだと見られる選手・推定） */  /* コース別直近10走。レース画面を開いたときだけ取得する */
 
 function loadJSON(u){ return fetch(u).then(function(r){return r.json();}); }
@@ -766,6 +771,7 @@ loadJSON("../players/profile.json").then(function(j){PROF=j||{};rerender();}).ca
 loadText("../players/racerKimarite.csv").then(function(t){ parseKimarite(t); rerender(); }).catch(function(){});
 loadJSON("../highlights/highlights.json").then(function(j){ parseHL(j); rerender(); }).catch(function(){});
 loadJSON("../data/tideToday.json").then(function(j){ tide=j||null; rerender(); }).catch(function(){});
+loadJSON("../data/makuri4.json").then(function(j){ M4=(j&&j["選手"]&&typeof j["選手"]==="object")?j:null; rerender(); }).catch(function(){});
 loadJSON("../data/kakureF.json").then(function(j){ KF=(j&&j["選手"]&&typeof j["選手"]==="object")?j:null; rerender(); }).catch(function(){});
 loadJSON("../data/maezuke.json").then(function(j){ if(j&&j["選手"]){MZ=j["選手"];MZMETA={期間:j["期間"]||[]};} rerender(); }).catch(function(){});
 loadJSON("../data/gradeSchedule.json").then(function(j){ GRADE=j||null; rerender(); }).catch(function(){});
@@ -2527,6 +2533,28 @@ function kfBlock(toban,f){
     +'<p class="kf-src">データ攻めの集計による推定です。30日以上の欠場をF休みとみなすため、けがなどの欠場も休み済みに数えます。出典：公式のレース結果'+(at?'（'+esc(at)+' 集計）':'')+'</p>'
     +'</details>';
 }
+/* 4捲（2026-12-14 けん・オプチャからの依頼）：4コースに捲り屋がいることを知らせる目印。当てるための印ではない。
+   展示の前は4号艇、展示で進入が分かれば4コースに入った艇に付ける（m4Apply）。根拠の回数を必ず添える */
+function m4Of(toban){
+  var p=M4&&Object.prototype.hasOwnProperty.call(M4["選手"],toban)?M4["選手"][toban]:null;
+  if(!Array.isArray(p)||p[2]!==1) return null;
+  var n=parseInt(p[0],10), k=parseInt(p[1],10);
+  return (n>0&&k>=0&&k<=n)?[n,k]:null;
+}
+function m4Html(toban){
+  var m=toban?m4Of(toban):null; if(!m) return "";
+  var av=parseFloat(M4["平均"]), pc=(m[1]/m[0]*100).toFixed(1);
+  return '<div class="m4n" data-m4="'+esc(toban)+'" hidden><b>4捲</b>　4コースからまくり・まくり差しで1着 '+m[1]+'回／'+m[0]+'走（'+pc+'%・直近1年）'
+    +(isNaN(av)?'':'。全選手の平均は'+(av*100).toFixed(1)+'%')+'</div>';
+}
+/* 4コースの艇（1〜6）に印を付け、ほかの艇からは外す */
+function m4Apply(c4){
+  [].forEach.call(document.querySelectorAll("#app .boat"),function(el){
+    var lane=parseInt(String(el.id).replace("bt",""),10), on=(lane===c4);
+    var n=el.querySelector(".m4n"), b=el.querySelector(".badge-m4"); if(!n) return;
+    n.hidden=!on; if(b) b.hidden=!on;
+  });
+}
 function boatCard(row,v,hl,minST,maxST,maxMotor){
   var lane=parseInt(g(row,"枠"));
   var lc=LANE_COLOR[lane]||["#333","#fff"];
@@ -2554,6 +2582,7 @@ function boatCard(row,v,hl,minST,maxST,maxMotor){
     +(local?'<span class="badge-local">地元</span>':'')
     +(fn>0?'<span class="badge-f">F'+fn+'</span>':'')
     +(kf?'<span class="badge-kf">隠れF'+(kfN>1?kfN:'')+'</span>':'')
+    +(toban&&m4Of(toban)?'<span class="badge-m4"'+(lane===4?'':' hidden')+'>4捲</span>':'')
     +(bdMark?'<span class="badge-bd">誕</span>':'');
 
   /* タグ */
@@ -2562,7 +2591,8 @@ function boatCard(row,v,hl,minST,maxST,maxMotor){
   if(localAdv||hot) tags.push('<span class="tag tag-local">当地得意</span>');
   if(machEval==="high") tags.push('<span class="tag tag-mach-high">機力◎</span>');
   else if(machEval==="low") tags.push('<span class="tag tag-mach-low">機力△</span>');
-  var tagsHtml=((badges||tags.length)?'<div class="badges">'+badges+tags.join("")+'</div>':'')+(kf?kfBlock(toban,kf):'');
+  var tagsHtml=((badges||tags.length)?'<div class="badges">'+badges+tags.join("")+'</div>':'')+(kf?kfBlock(toban,kf):'')
+    +m4Html(toban).replace(' hidden>',lane===4?'>':' hidden>');
 
   var nameHtml=toban
     ?'<a class="pname" href="../players/?toban='+esc(toban)+'" style="color:inherit;text-decoration:none;">'+esc(name)+'<span class="badge-detail">詳細</span></a>'
@@ -2670,6 +2700,7 @@ setInterval(function(){
     DZTJ.get(v.hd,v.jcd,force).then(function(d){
       if(view.page!=="race"||view.key!==key||view.rno!==rno) return;
       var t=d.races[String(rno)], pre=raceStatus(v.hd,rc.deadline)==="pre";
+      var s4=t&&Array.isArray(t.st)&&t.st[3]&&parseInt(t.st[3].b,10); m4Apply(s4>=1&&s4<=6?s4:4);
       var h=t?DZTJ.html(t,names):(pre?DZTJ.wait():""), old=document.getElementById("dztjBox");
       if(old){ if(old.innerHTML!==h) old.innerHTML=h; }
       else if(h){ var at=document.querySelector("#app .cmp6"); if(at){ var box=document.createElement("div"); box.id="dztjBox"; box.innerHTML=h; at.parentNode.insertBefore(box,at); } }
