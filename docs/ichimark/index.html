@@ -214,10 +214,20 @@ var q=new URLSearchParams(location.search),Q_R=/^([1-9]|1[0-2])$/.test(q.get("r"
 /* 組み合わせ（例 "3まくり差し"）→ コースと決まり手。「その他」と「6〜」は形を描けないのでまとめる */
 function split(k){var m=/^(\d)(.*)$/.exec(k);return m?{c:+m[1],t:m[2].replace('その他','そのほか')}:{c:0,t:k}}
 function drawable(k){var s=split(k);return s.c>=2&&/^(まくり|まくり差し|差し)$/.test(s.t)}
+/* その日が今日なら、締切がまだ来ていない一番早いレース（締切は "HH:MM"）。今日でなければ null */
+function nextRace(rs){
+  var j=new Date(Date.now()+9*3600e3),td=j.toISOString().slice(0,10).replace(/-/g,"");
+  if(day!==td)return null;
+  var hm=("0"+j.getUTCHours()).slice(-2)+":"+("0"+j.getUTCMinutes()).slice(-2),best=null;
+  rs.forEach(function(x){var d=String(x.deadline||"");if(!/^\d{2}:\d{2}$/.test(d)||d<=hm)return;if(!best||d<best.deadline||(d===best.deadline&&x.jcd<best.jcd))best=x;});
+  return best;
+}
 function init(){
   $("d").textContent=(+day.slice(4,6))+"月"+(+day.slice(6,8))+"日";
   var vs=[];D.races.forEach(function(r){if(vs.indexOf(r.jcd)<0)vs.push(r.jcd)});vs.sort();
-  J=q.get("j")&&vs.indexOf(q.get("j"))>=0?q.get("j"):vs[0];
+  /* 場の指定が無いときは、次に締切が来るレースの場から始める（2026-12-13 けん裁定・座組みの整理） */
+  var nx0=nextRace(D.races);
+  J=q.get("j")&&vs.indexOf(q.get("j"))>=0?q.get("j"):(nx0?nx0.jcd:vs[0]);
   $("pick").innerHTML=vs.map(function(j){var r=D.races.filter(function(x){return x.jcd===j})[0];return '<button type="button" data-j="'+j+'">'+esc(r.venue)+"</button>"}).join("");
   $("pick").onclick=function(e){var b=e.target.closest("button");if(!b)return;J=b.dataset.j;R=null;draw()};
   $("rs").onclick=function(e){var b=e.target.closest("button");if(!b||b.disabled)return;R=+b.dataset.r;draw()};
@@ -255,7 +265,7 @@ function draw(){
   [].forEach.call($("pick").children,function(b){b.setAttribute("aria-pressed",b.dataset.j===J)});
   var rr=D.races.filter(function(x){return x.jcd===J}),have={};rr.forEach(function(x){have[x.rno]=x});
   if(R==null&&Q_R&&have[Q_R])R=Q_R;Q_R=null;
-  if(R==null||!have[R])R=rr[0].rno;
+  if(R==null||!have[R]){var nx=nextRace(rr);R=nx?nx.rno:rr[0].rno;}
   var h="";for(var i=1;i<=12;i++)h+='<button type="button" data-r="'+i+'" aria-pressed="'+(i===R)+'"'+(have[i]?"":" disabled")+">"+i+(have[i]?"":"<small>未</small>")+"</button>";
   $("rs").innerHTML=h;
   race(have[R]);
