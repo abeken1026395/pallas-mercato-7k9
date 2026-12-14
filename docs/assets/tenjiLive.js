@@ -22,6 +22,23 @@
   +".dztj-w{margin:0;font-size:13px;line-height:1.6;opacity:.8}"
   +".dztj .gh i.ky{display:block;margin-top:2px;font-size:10px;font-style:normal;font-weight:700;opacity:.8}.dztj table th.gh{height:auto;padding:4px 1px!important}"
   +".dztj-b{display:inline-flex;align-items:center;margin-left:6px;padding:1px 6px;border-radius:4px;background:#dcfa77;color:#171e0b;font-size:11px;font-weight:800;vertical-align:middle}";
+  /* 向き（2026-12-14 オープンチャットの声「テレボートと向きが違って見にくい」→ けん：テレボートと同じ向きに）。
+     既定は1行が1艇（テレボートの直前情報と同じ）。「縦横入替」で項目が行の向きに戻せる。選んだ向きはこの端末に dz_tjDir で残す */
+  css+=".dztj{max-width:100%;min-width:0;box-sizing:border-box}"
+  +".dztj-h{align-items:center}.dztj-h button{min-height:44px;padding:0 10px;border:1px solid rgba(255,255,255,.3);border-radius:6px;background:none;color:inherit;font:inherit;font-size:12px;font-weight:700;cursor:pointer}"
+  +".dztj .dzw{max-width:100%;overflow-x:auto}"
+  +".dztj table.dzv{table-layout:auto}"
+  +".dztj table.dzv th.gl{width:auto;padding:4px 2px!important;text-align:center;font-size:11px;line-height:1.2}"
+  +".dztj table.dzv td{height:40px;padding:0 3px!important;font-size:15px}.dztj table.dzv td.n5{font-size:14px}"
+  +".dztj table.dzv th.gh{width:4.2em;height:40px;text-align:left;padding:2px 5px!important}.dztj table.dzv .gh b{display:inline;margin-right:4px;font-size:16px}.dztj table.dzv .gh span{display:inline;font-size:12px}.dztj table.dzv .gh i.ky{display:block;margin:1px 0 0}";
+  function dirV(){ try{ return localStorage.getItem("dz_tjDir")!=="h"; }catch(e){ return true; } }
+  var REG={};
+  document.addEventListener("click",function(e){
+    var b=e.target&&e.target.closest&&e.target.closest("[data-dztj-flip]"); if(!b) return;
+    e.preventDefault(); e.stopPropagation();
+    var v=!dirV(); try{ localStorage.setItem("dz_tjDir",v?"v":"h"); }catch(x){}
+    [].forEach.call(document.querySelectorAll(".dztj[data-dzk]"),function(el){ var a=REG[el.getAttribute("data-dzk")]; if(a) el.outerHTML=html(a[0],a[1],a[2]); });
+  },true);
   var st=document.createElement("style"); st.textContent=css; (document.head||document.documentElement).appendChild(st);
   var C={};
   function esc(s){ return String(s).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
@@ -48,15 +65,21 @@
     if(t.wt&&t.wt.some(function(x){ return x!=null; })) rows.push({h:"体重",v:t.wt,raw:1,f:1});  /* 軽いほど展示が速く出やすい。順位の色は付けない（12/14） */
     if(t.ori) t.ori.h.forEach(function(h,j){ rows.push({h:h,v:t.ori.v[j],low:1,f:2}); });
     if(t.tl) rows.push({h:"チルト",v:t.tl,raw:1,f:1});
-    var head='<tr><th class="gl"></th>'+[1,2,3,4,5,6].map(function(l){ return '<th class="gh gh'+l+'"><b>'+l+'</b><span>'+esc(names[l-1]||"")+'</span>'+(kyu&&kyu[l-1]?'<i class="ky">'+esc(kyu[l-1])+'</i>':'')+'</th>'; }).join("")+"</tr>";
-    var body=rows.map(function(rw){ var rk=rw.raw?null:rank(rw.v,rw.low);
-      return '<tr><th class="gl">'+rw.h+"</th>"+rw.v.map(function(x,i){
-        var tx=x==null?"-":rw.fmt?rw.fmt(x):(typeof x==="number"?x.toFixed(rw.f||0):esc(String(x)));
-        var c=rk&&x!=null?(rk[i]===1?"g1":rk[i]===2?"g2":""):"";
-        if(typeof x==="number"&&x.toFixed(rw.f||0).length>=5) c+=" n5";
-        return '<td class="'+c.trim()+'">'+tx+"</td>"; }).join("")+"</tr>"; }).join("");
+    var ths=[1,2,3,4,5,6].map(function(l){ return '<th class="gh gh'+l+'"><b>'+l+'</b><span>'+esc(names[l-1]||"")+'</span>'+(kyu&&kyu[l-1]?'<i class="ky">'+esc(kyu[l-1])+'</i>':'')+'</th>'; });
+    function cell(rw,rk,x,i){
+      var tx=x==null?"-":rw.fmt?rw.fmt(x):(typeof x==="number"?x.toFixed(rw.f||0):esc(String(x)));
+      var c=rk&&x!=null?(rk[i]===1?"g1":rk[i]===2?"g2":""):"";
+      if(typeof x==="number"&&x.toFixed(rw.f||0).length>=5) c+=" n5";
+      return '<td class="'+c.trim()+'">'+tx+"</td>"; }
+    var rks=rows.map(function(rw){ return rw.raw?null:rank(rw.v,rw.low); }), v=dirV(), tb;
+    if(v) tb='<table class="dzv"><tr><th class="gl"></th>'+rows.map(function(rw){ return '<th class="gl">'+rw.h+'</th>'; }).join("")+'</tr>'
+      +[1,2,3,4,5,6].map(function(l,i){ return '<tr>'+ths[i]+rows.map(function(rw,k){ return cell(rw,rks[k],rw.v[i],i); }).join("")+'</tr>'; }).join("")+'</table>';
+    else tb='<table class="dzh"><tr><th class="gl"></th>'+ths.join("")+'</tr>'
+      +rows.map(function(rw,k){ return '<tr><th class="gl">'+rw.h+"</th>"+rw.v.map(function(x,i){ return cell(rw,rks[k],x,i); }).join("")+"</tr>"; }).join("")+'</table>';
+    var key=String(t.t||"")+"|"+names.join(",")+"|"+(kyu||[]).join(","), hk=0; for(var q=0;q<key.length;q++) hk=(hk*31+key.charCodeAt(q))|0;
+    hk="k"+(hk>>>0).toString(36); REG[hk]=[t,names,kyu];
     var tm=new Date(t.t+9*3600e3).toISOString().slice(11,16);
-    return '<div class="dztj"><div class="dztj-h">展示<small>'+tm+" 取得</small></div><table>"+head+body+"</table>"
+    return '<div class="dztj" data-dzk="'+hk+'"><div class="dztj-h">展示<small>'+tm+' 取得</small><button type="button" data-dztj-flip aria-label="表の縦と横を入れ替える">縦横入替</button></div><div class="dzw">'+tb+'</div>'
       +'<div class="dztj-n"><span><i></i>黄緑の地＝1位</span><span class=\"k2\">黄緑の字＝2位</span><span>タイムは速い順。下線はフライング。出典：公式の直前情報</span></div></div>';
   }
   function wait(){ return '<div class="dztj"><div class="dztj-h">展示</div><p class="dztj-w">まだ出ていません。展示が終わると、締切のおよそ15分前からここに入ります。</p></div>'; }
