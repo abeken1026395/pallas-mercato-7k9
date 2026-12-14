@@ -15,6 +15,7 @@ buildTodayTop.py
 予想・確率・判定は入れない。事実（開催・格・企画名・女子の人数・1号艇のイン1着率と走数）だけを入れる。
 1号艇のイン1着率と走数は highlights.json の艇の inWinRate・inN をそのまま写す（どちらかが無いレースは入れない）。
 1号艇の級別（A1/A2/B1/B2）も highlights.json の艇の 級別 をそのまま写す（それ以外の値は入れない・2026-12-10）。
+捲り屋は docs/data/makuri4.json で捲り屋（4コースのまくり勝ちが平均より多い選手）の艇番のリスト（2026-12-14 けん「4捲」）。トップは4コースに入る艇（展示前は4号艇）がこの中にあれば「4捲」を出す。
 機番は1号艇から6号艇の順の6つ（無い枠は null・6つとも無いレースは入れない）。トップの「フォロー中の今日」で推しモーターの出るレースを探すのに使う（2026-11-10）。
 入力が欠けても落とさない。highlights.json が無いときだけ何も書かずに終わる。
 """
@@ -26,6 +27,7 @@ import sys
 HL = "docs/highlights/highlights.json"
 GS = "docs/data/gradeSchedule.json"
 RS = "docs/data/racerStatsCore.json"
+M4 = "docs/data/makuri4.json"
 OUT = "docs/data/todayTop.json"
 GRADES = ("SG", "PG1", "G1", "G2", "G3")
 
@@ -66,6 +68,10 @@ def main():
     rs = load(RS) or {}
     female = {str(p.get("no")) for p in (rs.get("players") or []) if p.get("female")}
 
+    m4 = load(M4) or {}
+    m4s = m4.get("選手") if isinstance(m4.get("選手"), dict) else {}
+    makuri = {tb for tb, v in m4s.items() if isinstance(v, list) and len(v) >= 3 and v[2] == 1}
+
     races = []
     for r in hl["レース"]:
         boats = r.get("艇") or []
@@ -83,6 +89,9 @@ def main():
             races[-1]["1号艇"] = {"氏名": b1.get("氏名") or "", "inWinRate": b1.get("inWinRate"), "inN": b1.get("inN")}
             if b1.get("級別") in ("A1", "A2", "B1", "B2"):
                 races[-1]["1号艇"]["級別"] = b1.get("級別")
+        mk = sorted(b.get("枠") for b in boats if b.get("枠") in range(1, 7) and str(b.get("登録番号")) in makuri)
+        if mk:
+            races[-1]["捲り屋"] = mk
         kiban = [kiban_of(boats, w) for w in range(1, 7)]
         if any(k is not None for k in kiban):
             races[-1]["機番"] = kiban

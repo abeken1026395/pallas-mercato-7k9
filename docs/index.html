@@ -146,6 +146,14 @@ a[href]:active,button:not(:disabled):active,summary:active,[role=button]:active,
 .row .dd{grid-column:2/4;font-size:14px;color:var(--dim)}
 .row .dd b{color:var(--tx)}
 .row.past{opacity:.45}
+/* レースの印（2026-12-14 けん「トップの場一覧にも」）：4捲・展示・前付。1レース2つまで。色は出走表・見どころと同じ */
+.mk{display:inline-flex;flex-wrap:wrap;gap:3px;vertical-align:middle}
+.mk:empty{display:none}
+.mk i{font-style:normal;font-size:12px;font-weight:800;line-height:18px;padding:0 4px;border-radius:3px;white-space:nowrap}
+.mk .m4{background:#f0a93b;color:#1a1206}
+.mk .tj{background:#dcfa77;color:#171e0b}
+.c .mk{margin-top:3px}
+.row .vv .mk{margin-left:6px}
 .more{display:block;width:100%;margin:10px 0 0;height:44px;background:none;border:1px solid var(--line);color:var(--dim);font-size:16px;cursor:pointer}
 
 .fail{display:block;margin:12px 0;padding:12px;border:1px solid var(--line);font-size:16px;color:var(--dim)}
@@ -684,7 +692,7 @@ window.dzFold=function(rows,key){
       ok.forEach(function(r){all.push({t:r["締切時刻"]||"",j:v[0],r:parseInt(r["レース"]),k:r["企画名"]||""});});
       var fin=rs.filter(function(r){return /優勝戦/.test(r["企画名"]||"");})[0];
       if((g!=="一般"&&ok.length)||fin) hlc.push({j:v[0],g:g,dy:han(rs[0]["日目"]),fin:fin,fc:!!fin&&cx(v[0],fin["レース"]),last:ok.length?ok[ok.length-1]:rs[rs.length-1],lady:isLady});
-      var foot=nx?'<div class="ft num"><b>'+parseInt(nx["レース"])+'R</b>'+esc(nx["締切時刻"])+'</div>':chF?'<div class="ft cx">'+(ok.length?chF+'R以降中止':'中止')+'</div>':'<div class="ft end">発売終了</div>';
+      var foot=nx?'<div class="ft num"><b>'+parseInt(nx["レース"])+'R</b>'+esc(nx["締切時刻"])+'<span class="mk" data-j="'+v[0]+'" data-r="'+parseInt(nx["レース"])+'"></span></div>':chF?'<div class="ft cx">'+(ok.length?chF+'R以降中止':'中止')+'</div>':'<div class="ft end">発売終了</div>';
       return '<a class="c'+(nx&&isToday?' live':'')+(nx||chF?'':' done')+'" href="./racers/#v'+v[0]+'">'
         +'<span class="vn">'+v[1]+'<span class="ics">'+ics+'</span></span>'
         +'<span class="md">'+(g==="一般"?'':'<span class="gr '+grCls(g)+'">'+esc(g)+'</span>')+(isLady?'<span class="gr lf">女子</span>':'')+'<span class="dy">'+esc(han(rs[0]["日目"]))+'</span></span>'+foot+'</a>';
@@ -698,7 +706,7 @@ window.dzFold=function(rows,key){
     var up=isToday?all.filter(function(x){return x.t>hm;}):all, past=isToday?all.filter(function(x){return x.t<=hm;}):[];
     var rows=(showAll?past.concat(up):up).map(function(x){
       return '<a class="row'+(isToday&&x.t<=hm?' past':'')+'" href="./racers/#v'+x.j+'r'+x.r+(/^\d{8}$/.test(String(d["開催日"]||""))?'d'+String(d["開催日"]):'')+'"><span class="tm num">'+esc(x.t)+'</span>'
-        +'<span class="vv">'+VN[x.j]+'<span class="num">'+x.r+'R</span></span><span class="kk">'+esc(han(x.k))+'</span>'
+        +'<span class="vv">'+VN[x.j]+'<span class="num">'+x.r+'R</span>'+(isToday&&x.t<=hm?'':'<span class="mk" data-j="'+x.j+'" data-r="'+x.r+'"></span>')+'</span><span class="kk">'+esc(han(x.k))+'</span>'
         +'<span class="dd">'+inLine(x.j,x.r)+'</span></a>';
     }).join("");
     if(!up.length&&!showAll) rows='<div class="row"><span class="dd">今日の発売はすべて終わりました</span></div>';
@@ -721,6 +729,33 @@ window.dzFold=function(rows,key){
       ensureHL();
     }
     if(mode==="list") ensureHL();
+    topMarks(false);
+  }
+  /* レースの印（2026-12-14 けん「トップの場一覧にも」「やってみて」）。当てるための印ではなく知らせる目印。
+     4捲：4コースに入る艇（展示の前は4号艇）が捲り屋（todayTop.json の 捲り屋＝docs/data/makuri4.json）。
+     展示・前付：締切まで20分以内のレースがある場だけ、2分おきに展示（assets/tenjiLive.js）を読む。前付の決め方は出走表・見どころと同じ。
+     印は1レース2つまで（展示か前付、と4捲） */
+  var TJ={}, TJT=null;
+  function raceOf(j,r){return (D&&D["レース"]||[]).filter(function(t){return t["場コード"]===j&&parseInt(t["レース"],10)===r;})[0]||null;}
+  function paintMarks(){
+    [].forEach.call(document.querySelectorAll(".mk[data-j][data-r]"),function(el){
+      var j=el.getAttribute("data-j"), r=parseInt(el.getAttribute("data-r"),10), x=raceOf(j,r), t=TJ[j]&&TJ[j].races&&TJ[j].races[String(r)];
+      var mk=(x&&Array.isArray(x["捲り屋"]))?x["捲り屋"]:[], s4=t&&Array.isArray(t.st)&&t.st[3]&&parseInt(t.st[3].b,10), c4=(s4>=1&&s4<=6)?s4:4;
+      var mz=(t&&window.DZTJ&&DZTJ.maezuke)?DZTJ.maezuke(t):[], h="";
+      if(t) h+=mz.length?'<i class="tj">前付</i>':'<i class="tj">展示</i>';
+      if(mk.indexOf(c4)>=0) h+='<i class="m4">4捲</i>';
+      if(el.innerHTML!==h) el.innerHTML=h;
+      el.setAttribute("aria-label",(t?(mz.length?"展示で前付けあり":"展示あり"):"")+(mk.indexOf(c4)>=0?" 4コースに捲り屋":""));
+    });
+  }
+  function topMarks(force){
+    paintMarks();
+    if(!D||String(D["開催日"])!==ymd()) return;
+    if(!window.DZTJ){ clearTimeout(TJT); TJT=setTimeout(function(){ TJT=null; topMarks(false); },1500); return; }
+    var d=jst(), nm=d.getUTCHours()*60+d.getUTCMinutes(), js={};
+    (D["レース"]||[]).forEach(function(t){ var p=String(t["締切時刻"]||"").split(":"), m=(+p[0])*60+(+p[1]); if(p.length===2&&m>=nm&&m-nm<=20) js[t["場コード"]]=1; });
+    Object.keys(js).forEach(function(j){ if(!force&&TJ[j]) return; DZTJ.get(String(D["開催日"]),j,force).then(function(x){ TJ[j]=x; paintMarks(); }); });
+    if(force||!TJT) { clearTimeout(TJT); TJT=setTimeout(function(){ TJT=null; topMarks(true); },120000); }
   }
   function setMode(m){mode=m;
     document.getElementById("sgA").className=m==="grid"?"on":"";document.getElementById("sgB").className=m==="list"?"on":"";
@@ -1070,6 +1105,7 @@ function lineBoxes(){
   }).catch(function(){});
 })();
 </script>
+<script src="./assets/tenjiLive.js?v=3"></script>
 <script src="./assets/kotaeawase.js?v=6"></script>
 <script src="./assets/shinchaku.js?v=3" defer></script>
 <script src="./assets/tsuchi.js?v=5" defer></script>
