@@ -4,6 +4,8 @@ name: トップ「今日の開催」データ生成
 # 入力は highlights.json（当日）・gradeSchedule.json・racerStatsCore.json（すべて公開済み）。
 # 生成は冪等（中身が同じなら書かない・コミットしない）なので、多重発火しても壊れない。
 # highlights.json を書く2つのWFの完了後に走り、取りこぼしに備えて朝にも schedule で走る。
+# 夜の処理のあとは highlights_next.json から翌日分 todayTopNext.json も作る。トップは todayTop.json が昨日のままなら
+# todayTopNext.json を使うので、朝の schedule が飛んでも日付が変わった時点で今日の開催場が出る（2026-12-15 けん「A」）。
 # JST 11:00から11:40の競合帯は schedule から外している。
 on:
   workflow_run:
@@ -46,6 +48,8 @@ jobs:
           git config user.name "github-actions"
           git config user.email "actions@github.com"
           git add docs/data/todayTop.json 2>/dev/null || true
+          # 翌日分（2026-12-15 けん「A」）。highlights_next.json がある夜だけ作られるので、あるときだけ足す
+          if [ -f docs/data/todayTopNext.json ]; then git add docs/data/todayTopNext.json; fi
           git add docs/data/kyouIppon.json 2>/dev/null || true
           if git diff --staged --quiet; then
             echo "no change"; exit 0
