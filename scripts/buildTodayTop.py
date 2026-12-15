@@ -9,7 +9,9 @@ buildTodayTop.py
   docs/data/gradeSchedule.json      場ごとの区分（SG/G1/G2/G3）とレディースの印
   docs/data/racerStatsCore.json     選手の female 印（女子戦の判定に使う）
 出力:
-  docs/data/todayTop.json
+  docs/data/todayTop.json       highlights.json の日（当日）
+  docs/data/todayTopNext.json   highlights_next.json の日（翌日）。夜の処理のあとに作っておき、トップは todayTop.json が
+                                昨日のままならこちらを使う。朝の定時起動が飛んでも今日の開催場が出るようにするため（2026-12-15 けん「A」）
 
 トップは約890KBの highlights.json を読まず、このファイル（20KB前後）だけを読む。
 予想・確率・判定は入れない。事実（開催・格・企画名・女子の人数・1号艇のイン1着率と走数）だけを入れる。
@@ -25,10 +27,12 @@ import os
 import sys
 
 HL = "docs/highlights/highlights.json"
+HL_NEXT = "docs/highlights/highlights_next.json"
 GS = "docs/data/gradeSchedule.json"
 RS = "docs/data/racerStatsCore.json"
 M4 = "docs/data/makuri4.json"
 OUT = "docs/data/todayTop.json"
+OUT_NEXT = "docs/data/todayTopNext.json"
 GRADES = ("SG", "PG1", "G1", "G2", "G3")
 
 
@@ -53,11 +57,7 @@ def kiban_of(boats, waku):
     return n if 1 <= n <= 999 else None
 
 
-def main():
-    hl = load(HL)
-    if not hl or not hl.get("レース"):
-        print("highlights.json が無いか空のため何もしない")
-        return 0
+def build(hl):
     day = str(hl.get("開催日") or "")
 
     gs = load(GS) or {}
@@ -103,18 +103,35 @@ def main():
         "レディース": lady,
         "レース": races,
     }
-    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    return out
+
+
+def write(path, out):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
     body = json.dumps(out, ensure_ascii=False, separators=(",", ":"))
     try:
-        with open(OUT, encoding="utf-8") as f:
+        with open(path, encoding="utf-8") as f:
             if f.read() == body:
-                print("変化なし")
-                return 0
+                print(f"変化なし: {path}")
+                return
     except FileNotFoundError:
         pass
-    with open(OUT, "w", encoding="utf-8", newline="\n") as f:
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(body)
-    print(f"書き出し: {OUT} {len(body.encode('utf-8'))}バイト 開催日={day} レース={len(races)} 格={grade} レディース={lady}")
+    print(f"書き出し: {path} {len(body.encode('utf-8'))}バイト 開催日={out['開催日']} レース={len(out['レース'])} 格={out['格']} レディース={out['レディース']}")
+
+
+def main():
+    hl = load(HL)
+    if not hl or not hl.get("レース"):
+        print("highlights.json が無いか空のため何もしない")
+        return 0
+    write(OUT, build(hl))
+    nx = load(HL_NEXT)
+    if nx and nx.get("レース") and str(nx.get("開催日") or "") > str(hl.get("開催日") or ""):
+        write(OUT_NEXT, build(nx))
+    else:
+        print("翌日分なし（highlights_next.json が無い・空・当日以前）: todayTopNext.json は書かない")
     return 0
 
 
