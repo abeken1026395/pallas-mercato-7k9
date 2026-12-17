@@ -26,21 +26,14 @@ jobs:
         with:
           ref: kibetsuProbe
           path: repo
-      - name: 照合と試作（書き込みなし・ログだけ）
+      - name: 1/1 の切り替えを本番と同じ手順で試す（書き込みなし・ログだけ）
         run: |
           cd repo
-          echo "== fan2604 で作った物を 7/29 の racerStats.json と照合"
-          python3 scripts/buildRacerStatsFromFan.py --fan ../out/fan2604.txt --verify docs/data/racerStats.json
-          echo "== fan2610 で試作（作業用の場所に作るだけ）"
-          python3 scripts/buildRacerStatsFromFan.py --fan ../out/fan2610.txt --out /tmp/rs2610.json
-          python3 - <<'PY'
-          import json, collections
-          a = {p["no"]: p for p in json.load(open("docs/data/racerStats.json"))["players"]}
-          b = {p["no"]: p for p in json.load(open("/tmp/rs2610.json"))["players"]}
-          print("人数", len(a), "→", len(b), "新しく入った", len(set(b) - set(a)), "いなくなった", len(set(a) - set(b)))
-          print("級別の内訳", collections.Counter(p["rank"] for p in b.values()))
-          ch = [(k, a[k]["rank"], b[k]["rank"]) for k in b if k in a and a[k]["rank"] != b[k]["rank"]]
-          print("級別が変わった", len(ch))
-          for k in ("4238", "4796", "3946"):
-              print(k, {x: b[k][x] for x in ("name", "rank", "prevrank", "win", "syutsu", "c1")})
-          PY
+          mkdir -p /tmp/stage
+          set +e
+          python3 scripts/kibetsuSwitch.py --stage /tmp/stage --today 20270101
+          echo "exit=$?"
+          python3 scripts/kibetsuSwitch.py --stage /tmp/stage2 --today 20261217
+          echo "exit=$?"
+          ls -la /tmp/stage/docs/data
+          head -c 160 /tmp/stage/docs/data/racerStatsCore.json; echo

@@ -34,6 +34,8 @@
 """
 import argparse
 import json
+import os
+import re
 import sys
 import unicodedata
 
@@ -158,6 +160,20 @@ def verify(players, ref_path):
     return bad == 0
 
 
+def fan_code(path):
+    base = os.path.basename(path)
+    m = re.match(r"(fan\d{4})\.txt$", base)
+    if not m:
+        raise ValueError("ファイル名が fanYYMM.txt でない: %r" % base)
+    return m.group(1)
+
+
+def ki_label(meta):
+    if meta["ki"] not in ("1", "2"):
+        raise ValueError("期が不明: %r" % meta["ki"])
+    return "%s%s" % (meta["year"], "前期" if meta["ki"] == "1" else "後期")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--fan", required=True)
@@ -168,12 +184,19 @@ def main():
     players, meta = parse_file(a.fan)
     print("fan %s：%d 人・%s年 %s期・算出 %s〜%s" % (a.fan, len(players), meta["year"], meta["ki"], meta["from"], meta["to"]))
     if a.verify:
-        return 0 if verify(players, a.verify) else 1
+        ok = verify(players, a.verify)
+        ref = json.load(open(a.verify, encoding="utf-8"))
+        for k, want in (("fan", fan_code(a.fan)), ("期", ki_label(meta))):
+            if k in ref and ref[k] != want:
+                print("違う項目 %s: %r（fan からは %r）" % (k, ref[k], want))
+                ok = False
+        return 0 if ok else 1
     if len(players) < 1000:
         print("選手が %d 人しかいない。書かない" % len(players))
         return 1
     with open(a.out, "w", encoding="utf-8") as f:
-        json.dump({"players": [{k: p[k] for k in KEYS} for p in players]}, f, ensure_ascii=False, separators=(",", ":"))
+        json.dump({"fan": fan_code(a.fan), "期": ki_label(meta), "players": [{k: p[k] for k in KEYS} for p in players]},
+                  f, ensure_ascii=False, separators=(",", ":"))
     print("wrote", a.out)
     return 0
 
