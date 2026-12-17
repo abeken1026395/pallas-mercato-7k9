@@ -1,0 +1,29 @@
+# 一時：公式の期別成績（fan）ファイルを取得して中身の並びを確かめるだけ。main には入れない（2026-12-17 けん承認）。
+name: kibetsuProbe（一時・main に入れない）
+on:
+  push:
+    branches: [kibetsuProbe]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: 解凍ツール
+        run: sudo apt-get install -y lhasa >/dev/null
+      - name: 取得と解凍
+        run: |
+          set -eu
+          mkdir out && cd out
+          for f in fan2604 fan2610; do
+            code=$(curl -sS -A "Mozilla/5.0 boatrace-data-collector" -o $f.lzh -w "%{http_code}" "https://www.boatrace.jp/static_extra/pc_static/download/data/kibetsu/$f.lzh")
+            echo "$f HTTP $code $(stat -c %s $f.lzh) bytes"
+            if [ "$code" = "200" ]; then lha -xq $f.lzh; fi
+          done
+          ls -la
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kibetsu
+          path: out/
+          retention-days: 3
