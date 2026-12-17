@@ -1,0 +1,96 @@
+# 選手のコース別成績（docs/data/racerCourseStats.json）を毎日作り直す（2026-12-17 けん指示「確実な物を組みなさい」）
+#
+# 経緯：9/5 に1回作ったきりで、作り直す WF が無かった。選手図鑑のコース別の数字が3か月以上止まっていた。
+# 集計の中身は scripts/buildRacerCourseStats.py のまま変えない（2025/07/15 からの累計・母数ガード20）。
+#
+# 起動（どれか1つが通れば足りる。同じ日に何度走っても、中身が同じなら書かない＝冪等）
+#   - 夜の結果照合（updateResults.yml）が終わった直後
+#   - 予備の定時 JST 06:17（夜の便が全部飛んだ日のため）
+#   - 手動
+# 書き込みは safePush（最新の main と比べ、累計が1件でも減った版は書かない）。
+# 記録は health/runs に OK／SKIP／FAIL。見張り役（watchdog）が JST 07:30 までに OK か認めた SKIP が無ければ赤にする。
+name: 選手コース別成績の更新（毎日）
+
+on:
+  workflow_run:
+    workflows: ["見立て結果照合（夜）"]
+    types: [completed]
+  schedule:
+    - cron: "17 21 * * *"   # JST 06:17（予備）
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: racerCourseStats
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 集計（作業ツリーの外に作る）
+        id: build
+        run: |
+          set -euo pipefail
+          STAGE="$RUNNER_TEMP/stage"
+          mkdir -p "$STAGE/docs/data"
+          python3 scripts/buildRacerCourseStats.py --results results --out "$STAGE/docs/data/racerCourseStats.json"
+          python3 - "$STAGE/docs/data/racerCourseStats.json" <<'PY'
+          import json, os, sys, datetime
+          d = json.load(open(sys.argv[1], encoding="utf-8"))
+          n = int(d.get("count", 0))
+          to = d["期間"]["to"]
+          today = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).date()
+          last = datetime.datetime.strptime(to, "%Y%m%d").date()
+          # 1,000人未満や、集計の終わりが3日より前なら、元の results が止まっている。書かずに FAIL
+          if n < 1000:
+              raise SystemExit("::error::選手が %d 人しかいない（1,000人未満）" % n)
+          if (today - last).days > 3:
+              raise SystemExit("::error::集計の終わりが %s（%d日前）。results/ が止まっている" % (to, (today - last).days))
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+              f.write("count=%d\nto=%s\n" % (n, to))
+          print("選手 %d 人・期間 %s〜%s" % (n, d["期間"]["from"], to))
+          PY
+          echo "stage=$STAGE" >> "$GITHUB_OUTPUT"
+
+      - name: git の名前
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: 書き込み（最新の main と比べてから）
+        id: push
+        run: |
+          set +o pipefail
+          python3 scripts/lib/safePush.py --repo . --stage "${{ steps.build.outputs.stage }}" \
+            --message "auto: 選手コース別成績 (docs/data/racerCourseStats.json) 〜${{ steps.build.outputs.to }}" \
+            docs/data/racerCourseStats.json | tee "$RUNNER_TEMP/push.log"
+          rc=${PIPESTATUS[0]}
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+          if [ "$rc" = "0" ] || [ "$rc" = "10" ]; then exit 0; fi
+          exit 1
+
+      - name: 実行の記録（書いた）
+        if: success() && steps.push.outputs.rc == '0'
+        run: python3 scripts/lib/runRecord.py --job racerCourseStats --status OK --count "${{ steps.build.outputs.count }}" --target "${{ steps.build.outputs.to }}" --push
+
+      - name: 実行の記録（同じ中身で書かなかった）
+        if: success() && steps.push.outputs.rc == '10'
+        run: python3 scripts/lib/runRecord.py --job racerCourseStats --status SKIP --reason "最新の main と同じ中身" --target "${{ steps.build.outputs.to }}" --push
+
+      - name: 実行の記録（失敗）
+        if: failure()
+        run: python3 scripts/lib/runRecord.py --job racerCourseStats --status FAIL --reason "選手コース別成績の更新に失敗（ログを見る）" --push
