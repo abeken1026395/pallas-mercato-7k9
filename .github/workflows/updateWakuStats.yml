@@ -25,10 +25,20 @@ jobs:
       - name: update
         run: python3 scripts/updateWakuStats.py
       - name: commit
+        # 他のWFが数分おきに main を進めるため、取り直さずに push すると拒否される日がある。
+        # 拒否されたら最新の main に戻して集計からやり直す（出力は results と base.csv から作り直せる）。
+        # rebase は使わない（他の変更を巻き戻す恐れがあるため）。
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/wakuStats/base.csv docs/data/wakuStats.json docs/data/wakuST.json
-          if git diff --cached --quiet; then echo "no change"; exit 0; fi
-          git commit -m "auto: wakuStats daily update"
-          git push origin HEAD:main
+          for i in 1 2 3 4 5; do
+            git add data/wakuStats/base.csv docs/data/wakuStats.json docs/data/wakuST.json
+            if git diff --cached --quiet; then echo "no change"; exit 0; fi
+            git commit -q -m "auto: wakuStats daily update"
+            if git push origin HEAD:main; then echo "pushed (try $i)"; exit 0; fi
+            sleep $(( (RANDOM % 15) + 5 ))
+            git fetch origin main
+            git reset -q --hard origin/main
+            python3 scripts/updateWakuStats.py
+          done
+          echo "push retries exhausted"; exit 1
