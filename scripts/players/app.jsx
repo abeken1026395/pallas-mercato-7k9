@@ -9,6 +9,10 @@ const { useState, useMemo, useEffect } = React;
    docs/players/ からの相対パス・クエリ無し・r.ok を見て json() する。 */
 const CORE_URL = "../data/racerStatsCore.json";
 const DETAIL_URL = "../data/racerStatsDetail.json";
+/* どの期の値か（例：期="2027前期"・fan="fan2610"）。core の取得時に入れる。
+   期替わりで racerStats.json を作り直すと自動で変わる（以前は文言に直書きしていた）。 */
+const KI = { ki: "", fan: "" };
+function kiText(){ return KI.ki + KI.fan; }
 /* detail は「詳細を開く」「支部傾向タブ」の両方から要求される。連打やタブ往復で
    何度も取りに行かないよう、Promise をモジュールに1本だけ持って共有する。
    失敗したときは握った Promise を捨てて、次の操作でやり直せるようにする。 */
@@ -258,7 +262,7 @@ function BranchPanel({bsort,setBsort,kim,players,hasDetail,detailErr,cstat,csMet
   );
   return (
    <div>
-    <div style={{fontSize:11,color:"#96a8bb",margin:"2px 2px 10px",lineHeight:1.5}}>支部所属者の集計。勝率・アウト戦・平均STは期首時点の値（2026後期fan2604）。コース別1着率は進入コース別の実走を合算したもので{csMeta&&csMeta.期間&&csMeta.期間.日数?"（過去"+csMeta.期間.日数+"日）":""}、細い横線は全選手の平均。決まり手は所属選手の1着実数を合算した比率。数値右は全国平均との差分。母数の少ない支部はブレやすく、個々の選手が従うわけではない目安。</div>
+    <div style={{fontSize:11,color:"#96a8bb",margin:"2px 2px 10px",lineHeight:1.5}}>支部所属者の集計。勝率・アウト戦・平均STは期首時点の値{kiText()?"（"+kiText()+"）":""}。コース別1着率は進入コース別の実走を合算したもので{csMeta&&csMeta.期間&&csMeta.期間.日数?"（過去"+csMeta.期間.日数+"日）":""}、細い横線は全選手の平均。決まり手は所属選手の1着実数を合算した比率。数値右は全国平均との差分。母数の少ない支部はブレやすく、個々の選手が従うわけではない目安。</div>
     <div style={{display:"flex",gap:6,flexWrap:"wrap",marginBottom:12}}>
      {sk.map(([k,l])=>(
       <button key={k} onClick={()=>setBsort(k)} style={{padding:"6px 13px",fontSize:12,fontWeight:700,borderRadius:8,cursor:"pointer",border:"1px solid "+(bsort===k?"#eef3f8":"#1e2d3d"),background:bsort===k?"#eef3f8":"#162232",color:bsort===k?"#0b1726":"#8faabe"}}>{l}</button>
@@ -378,6 +382,7 @@ function App() {
     fetch(CORE_URL).then(r=>r.ok?r.json():Promise.reject()).then(j=>{
       const list=j&&j.players;
       if(!Array.isArray(list)||!list.length){ setCoreErr(true); return; }
+      KI.ki = typeof j.期==="string" ? j.期 : ""; KI.fan = typeof j.fan==="string" ? j.fan : "";
       setCore(list);
     }).catch(()=>{ setCoreErr(true); });
   },[]);
@@ -665,7 +670,7 @@ function App() {
       <div style={{minHeight:"100vh",padding:"14px 12px 40px",maxWidth:760,margin:"0 auto"}}>
         <div style={{display:"flex",alignItems:"baseline",gap:10,marginBottom:14}}>
           <span style={{fontSize:24,fontWeight:900,letterSpacing:1,color:"#ffd166"}}>選手図鑑</span>
-          <span style={{fontSize:12,color:"#96a8bb"}}>2026後期　成績＝期首時点（fan2604）</span>
+          <span style={{fontSize:12,color:"#96a8bb"}}>成績＝期首時点</span>
         </div>
         <div className={coreErr?"dzf-st":"dzf-st dzf-ld"} role={coreErr?"alert":"status"}>
           {coreErr ? <><p style={{margin:0}}>{navigator.onLine===false?"通信が切れています。つながったら、もう一度読み込んでください。":"データを読み込めませんでした。通信の良いところで、もう一度読み込んでください。"}</p><button type="button" className="dzf-re" onClick={()=>location.reload()}>もう一度読み込む</button></> : "読み込んでいます"}
@@ -679,7 +684,7 @@ function App() {
     <div style={{minHeight:"100vh",padding:"14px 12px 40px",maxWidth:760,margin:"0 auto"}}>
       <div style={{marginBottom:14}}>
         <div style={{fontSize:24,fontWeight:900,letterSpacing:1,color:"#ffd166"}}>選手図鑑</div>
-        <div style={{fontSize:12,color:"#96a8bb",marginTop:4,lineHeight:1.5}}>2026後期 全{players.length}選手　成績＝期首時点（fan2604）</div>
+        <div style={{fontSize:12,color:"#96a8bb",marginTop:4,lineHeight:1.5}}>{KI.ki?KI.ki+" ":""}全{players.length}選手　成績＝期首時点{KI.fan?"（"+KI.fan+"）":""}</div>
       </div>
 
       <input placeholder="選手名 / ふりがな / 登番 / 支部で検索..." value={q} onChange={e=>setQ(e.target.value)} style={{width:"100%",padding:"12px 14px",background:"#162232",color:"#e0e6ed",border:"1px solid #1e2d3d",borderRadius:10,fontSize:14,marginBottom:10}}/>
@@ -1122,7 +1127,7 @@ function App() {
                     );
                   })()}
                   {detail && (<>
-                  <div style={{fontSize:11,color:"#8faabe",fontWeight:700,marginBottom:6}}>■ 成績　<span style={{color:"#96a8bb",fontWeight:400}}>期首時点の値（fan2604）</span></div>
+                  <div style={{fontSize:11,color:"#8faabe",fontWeight:700,marginBottom:6}}>■ 成績　<span style={{color:"#96a8bb",fontWeight:400}}>期首時点の値{KI.fan?"（"+KI.fan+"）":""}</span></div>
                   <div style={{display:"flex",gap:14,flexWrap:"wrap",marginBottom:14,background:"#0b1219",borderRadius:8,padding:"10px 12px"}}>
                     {[["出走",p.syutsu],["1着",p.win1],["2着",p.win2],["優勝",p.yusyo],["優出",p.yusyutsu],["平均ST",p.avgst],["F数",p.f]].map(([l,v],i)=>(
                       <div key={i} style={{display:"flex",flexDirection:"column",minWidth:54}}>

@@ -1,0 +1,78 @@
+# 期替わりに選手図鑑の期首成績（級別・勝率など）を新しい期の公式ファイルで入れ替える（2026-12-17 けん指示「確実な物を組みなさい」）
+#
+# 経緯：racerStats.json は 2026後期（fan2604）を 7/29 に入れたきりで、作り直す手順が無かった。
+# 毎朝走り、今日の期のファイルと racerStats.json の "fan" が同じなら SKIP（ふだんはこれ）。
+# 1/1・7/1 に期が替わると、公式の期別成績ファイルを取り、作り直して書く。
+# 書く前に、今の期のファイルから作った物が今の racerStats.json と全員・全項目で一致するかを確かめ、
+# 一致しなければ（公式の並びが変わった）書かずに FAIL。中身は scripts/kibetsuSwitch.py。
+# 書き込みは safePush、記録は health/runs。見張り役が JST 06:30 までに OK か「同じ期」の SKIP が無ければ赤にする。
+name: 選手図鑑の期首成績（期替わり）
+
+on:
+  schedule:
+    - cron: "13 20 * * *"   # JST 05:13（1/1・7/1 の朝に切り替わる）
+    - cron: "43 20 * * *"   # JST 05:43（予備）
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: racerStatsKibetsu
+  cancel-in-progress: false
+
+jobs:
+  switch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 解凍ツール（期替わりの日だけ使う）
+        run: sudo apt-get install -y lhasa >/dev/null
+
+      - name: 期の判定と作り直し（作業ツリーの外に写す）
+        id: build
+        run: |
+          set +o pipefail
+          STAGE="$RUNNER_TEMP/stage"
+          mkdir -p "$STAGE"
+          echo "stage=$STAGE" >> "$GITHUB_OUTPUT"
+          python3 scripts/kibetsuSwitch.py --stage "$STAGE" | tee "$RUNNER_TEMP/switch.log"
+          rc=${PIPESTATUS[0]}
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+          if [ "$rc" = "0" ] || [ "$rc" = "10" ]; then exit 0; fi
+          exit 1
+
+      - name: git の名前
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: 書き込み（最新の main と比べてから）
+        id: push
+        if: steps.build.outputs.rc == '0'
+        run: |
+          python3 scripts/lib/safePush.py --repo . --stage "${{ steps.build.outputs.stage }}" \
+            --message "auto: 選手図鑑の期首成績を ${{ steps.build.outputs.ki }}（${{ steps.build.outputs.fan }}）に入れ替え" \
+            docs/data/racerStats.json docs/data/racerStatsCore.json docs/data/racerStatsDetail.json
+
+      - name: 実行の記録（入れ替えた）
+        if: success() && steps.build.outputs.rc == '0'
+        run: python3 scripts/lib/runRecord.py --job racerStatsKibetsu --status OK --count "${{ steps.build.outputs.count }}" --push
+
+      - name: 実行の記録（同じ期）
+        if: success() && steps.build.outputs.rc == '10'
+        run: python3 scripts/lib/runRecord.py --job racerStatsKibetsu --status SKIP --reason "同じ期" --push
+
+      - name: 実行の記録（失敗）
+        if: failure()
+        run: python3 scripts/lib/runRecord.py --job racerStatsKibetsu --status FAIL --reason "期首成績の入れ替えに失敗（ログを見る）" --push

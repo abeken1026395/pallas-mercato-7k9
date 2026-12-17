@@ -97,7 +97,10 @@ def verify(players, core, detail):
 
 def main():
     with io.open(SRC, "r", encoding="utf-8") as f:
-        players = json.load(f).get("players", [])
+        src_doc = json.load(f)
+    players = src_doc.get("players", [])
+    # どの期の値か（画面の「期首時点（fanXXXX）」の表示に使う）。無ければ付けない
+    ki = {k: src_doc[k] for k in ("fan", "期") if k in src_doc}
     if not players:
         print("ERROR: {} に players がありません".format(SRC), file=sys.stderr)
         return 1
@@ -113,10 +116,10 @@ def main():
         return 1
 
     docs = (
-        (CORE_OUT, {"source": SRC.replace(os.sep, "/"), "count": len(core),
-                    "players": core}),
-        (DETAIL_OUT, {"source": SRC.replace(os.sep, "/"), "count": len(detail),
-                      "players": detail}),
+        (CORE_OUT, dict({"source": SRC.replace(os.sep, "/"), "count": len(core)}, **ki,
+                        players=core)),
+        (DETAIL_OUT, dict({"source": SRC.replace(os.sep, "/"), "count": len(detail)}, **ki,
+                          players=detail)),
     )
     for path, doc in docs:
         os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
