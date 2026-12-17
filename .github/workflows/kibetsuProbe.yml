@@ -22,8 +22,11 @@ jobs:
             if [ "$code" = "200" ]; then lha -xq $f.lzh; fi
           done
           ls -la
-      - uses: actions/upload-artifact@v4
+      - uses: actions/checkout@v4
         with:
-          name: kibetsu
-          path: out/
-          retention-days: 3
+          ref: kibetsuProbe
+          path: repo
+      - name: 並びをログに出す（書き込みなし）
+        run: |
+          python3 repo/scripts/kibetsu/dumpFan.py out/fan2604.txt 4238 4796 3946
+          python3 repo/scripts/kibetsu/dumpFan.py out/fan2610.txt 4238 4796
