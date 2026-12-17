@@ -22,7 +22,8 @@
   402-409 コースなし（L0・L1・K0・K1 各2）/ 410-415 出身地（全角3字）
 
 作る項目（racerStats.json の27キー。キーの順も 7/29 の版と同じ）
-  c1  = コース別の 1着回数 ÷ 進入回数（%・小数1桁）。進入0なら null
+  power = 今期能力指数（170-173）
+  c1  = コース別の 1着回数 ÷ 進入回数（%・小数1桁・Python の round）。進入0なら null
   out = 3〜6コースの 1着回数の和 ÷ 進入回数の和（%・小数1桁）。進入0なら null
   並び順は 勝率の高い順、同じ勝率は登番の小さい順（7/29 の版と同じ）
 
@@ -35,7 +36,6 @@ import argparse
 import json
 import sys
 import unicodedata
-from decimal import Decimal, ROUND_HALF_UP
 
 REC_LEN = 416
 ERA = {"M": "明治", "T": "大正", "S": "昭和", "H": "平成", "R": "令和"}
@@ -47,7 +47,8 @@ KEYS = ["no", "name", "kana", "branch", "home", "female", "birth", "yousei", "ra
 def pct(num, den):
     if den == 0:
         return None
-    return float((Decimal(num) * 100 / Decimal(den)).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP))
+    # 7/29 の版と同じ丸め（Python の round。ちょうど半分は偶数側に寄る：6.25 → 6.2）
+    return round(num * 100 / den, 1)
 
 
 def s(rec, a, b):
@@ -98,7 +99,7 @@ def parse_record(rec):
         "blood": s(rec, 56, 58),
         "prevrank": s(rec, 160, 162),
         "prev2rank": s(rec, 162, 164),
-        "power": "%.2f" % dec2(rec, 166, 170),
+        "power": "%.2f" % dec2(rec, 170, 174),
         "win": dec2(rec, 58, 62),
         "fukusho": dec2(rec, 62, 66),
         "syutsu": n(rec, 72, 75),
