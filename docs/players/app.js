@@ -14,6 +14,15 @@ const {
    docs/players/ からの相対パス・クエリ無し・r.ok を見て json() する。 */
 const CORE_URL = "../data/racerStatsCore.json";
 const DETAIL_URL = "../data/racerStatsDetail.json";
+/* どの期の値か（例：期="2027前期"・fan="fan2610"）。core の取得時に入れる。
+   期替わりで racerStats.json を作り直すと自動で変わる（以前は文言に直書きしていた）。 */
+const KI = {
+  ki: "",
+  fan: ""
+};
+function kiText() {
+  return KI.ki + KI.fan;
+}
 /* detail は「詳細を開く」「支部傾向タブ」の両方から要求される。連打やタブ往復で
    何度も取りに行かないよう、Promise をモジュールに1本だけ持って共有する。
    失敗したときは握った Promise を捨てて、次の操作でやり直せるようにする。 */
@@ -549,7 +558,7 @@ function BranchPanel({
       margin: "2px 2px 10px",
       lineHeight: 1.5
     }
-  }, "\u652F\u90E8\u6240\u5C5E\u8005\u306E\u96C6\u8A08\u3002\u52DD\u7387\u30FB\u30A2\u30A6\u30C8\u6226\u30FB\u5E73\u5747ST\u306F\u671F\u9996\u6642\u70B9\u306E\u5024\uFF082026\u5F8C\u671Ffan2604\uFF09\u3002\u30B3\u30FC\u30B9\u52251\u7740\u7387\u306F\u9032\u5165\u30B3\u30FC\u30B9\u5225\u306E\u5B9F\u8D70\u3092\u5408\u7B97\u3057\u305F\u3082\u306E\u3067", csMeta && csMeta.期間 && csMeta.期間.日数 ? "（過去" + csMeta.期間.日数 + "日）" : "", "\u3001\u7D30\u3044\u6A2A\u7DDA\u306F\u5168\u9078\u624B\u306E\u5E73\u5747\u3002\u6C7A\u307E\u308A\u624B\u306F\u6240\u5C5E\u9078\u624B\u306E1\u7740\u5B9F\u6570\u3092\u5408\u7B97\u3057\u305F\u6BD4\u7387\u3002\u6570\u5024\u53F3\u306F\u5168\u56FD\u5E73\u5747\u3068\u306E\u5DEE\u5206\u3002\u6BCD\u6570\u306E\u5C11\u306A\u3044\u652F\u90E8\u306F\u30D6\u30EC\u3084\u3059\u304F\u3001\u500B\u3005\u306E\u9078\u624B\u304C\u5F93\u3046\u308F\u3051\u3067\u306F\u306A\u3044\u76EE\u5B89\u3002"), /*#__PURE__*/React.createElement("div", {
+  }, "\u652F\u90E8\u6240\u5C5E\u8005\u306E\u96C6\u8A08\u3002\u52DD\u7387\u30FB\u30A2\u30A6\u30C8\u6226\u30FB\u5E73\u5747ST\u306F\u671F\u9996\u6642\u70B9\u306E\u5024", kiText() ? "（" + kiText() + "）" : "", "\u3002\u30B3\u30FC\u30B9\u52251\u7740\u7387\u306F\u9032\u5165\u30B3\u30FC\u30B9\u5225\u306E\u5B9F\u8D70\u3092\u5408\u7B97\u3057\u305F\u3082\u306E\u3067", csMeta && csMeta.期間 && csMeta.期間.日数 ? "（過去" + csMeta.期間.日数 + "日）" : "", "\u3001\u7D30\u3044\u6A2A\u7DDA\u306F\u5168\u9078\u624B\u306E\u5E73\u5747\u3002\u6C7A\u307E\u308A\u624B\u306F\u6240\u5C5E\u9078\u624B\u306E1\u7740\u5B9F\u6570\u3092\u5408\u7B97\u3057\u305F\u6BD4\u7387\u3002\u6570\u5024\u53F3\u306F\u5168\u56FD\u5E73\u5747\u3068\u306E\u5DEE\u5206\u3002\u6BCD\u6570\u306E\u5C11\u306A\u3044\u652F\u90E8\u306F\u30D6\u30EC\u3084\u3059\u304F\u3001\u500B\u3005\u306E\u9078\u624B\u304C\u5F93\u3046\u308F\u3051\u3067\u306F\u306A\u3044\u76EE\u5B89\u3002"), /*#__PURE__*/React.createElement("div", {
     style: {
       display: "flex",
       gap: 6,
@@ -869,6 +878,8 @@ function App() {
         setCoreErr(true);
         return;
       }
+      KI.ki = typeof j.期 === "string" ? j.期 : "";
+      KI.fan = typeof j.fan === "string" ? j.fan : "";
       setCore(list);
     }).catch(() => {
       setCoreErr(true);
@@ -1424,7 +1435,7 @@ function App() {
         fontSize: 12,
         color: "#96a8bb"
       }
-    }, "2026\u5F8C\u671F\u3000\u6210\u7E3E\uFF1D\u671F\u9996\u6642\u70B9\uFF08fan2604\uFF09")), /*#__PURE__*/React.createElement("div", {
+    }, "\u6210\u7E3E\uFF1D\u671F\u9996\u6642\u70B9")), /*#__PURE__*/React.createElement("div", {
       className: coreErr ? "dzf-st" : "dzf-st dzf-ld",
       role: coreErr ? "alert" : "status"
     }, coreErr ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("p", {
@@ -1468,7 +1479,7 @@ function App() {
       marginTop: 4,
       lineHeight: 1.5
     }
-  }, "2026\u5F8C\u671F \u5168", players.length, "\u9078\u624B\u3000\u6210\u7E3E\uFF1D\u671F\u9996\u6642\u70B9\uFF08fan2604\uFF09")), /*#__PURE__*/React.createElement("input", {
+  }, KI.ki ? KI.ki + " " : "", "\u5168", players.length, "\u9078\u624B\u3000\u6210\u7E3E\uFF1D\u671F\u9996\u6642\u70B9", KI.fan ? "（" + KI.fan + "）" : "")), /*#__PURE__*/React.createElement("input", {
     placeholder: "\u9078\u624B\u540D / \u3075\u308A\u304C\u306A / \u767B\u756A / \u652F\u90E8\u3067\u691C\u7D22...",
     value: q,
     onChange: e => setQ(e.target.value),
@@ -2813,7 +2824,7 @@ function App() {
         color: "#96a8bb",
         fontWeight: 400
       }
-    }, "\u671F\u9996\u6642\u70B9\u306E\u5024\uFF08fan2604\uFF09")), /*#__PURE__*/React.createElement("div", {
+    }, "\u671F\u9996\u6642\u70B9\u306E\u5024", KI.fan ? "（" + KI.fan + "）" : "")), /*#__PURE__*/React.createElement("div", {
       style: {
         display: "flex",
         gap: 14,

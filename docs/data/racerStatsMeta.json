@@ -1,13 +1,13 @@
 {
   "note": "選手成績データの項目別の由来。次に触る人が調査を繰り返さないための対応表。27キーすべてを分類している。",
-  "canonical": "docs/data/racerStats.json が期首固定項目の正本。元データ（ファン手帳）は未特定のため、当面このJSONを正本として扱う。scripts/buildRacerStats.py は1回限りの移行用で、正本ではない。",
+  "canonical": "docs/data/racerStats.json が期首固定項目の正本。元データは公式の期別成績ファイル（fanYYMM）。作り方は scripts/buildRacerStatsFromFan.py（fan2604 で作った物が 7/29 の版と全1,643人・全27キーで一致することを確かめ済み・2026-12-17）。期替わりは updateRacerStatsKibetsu.yml が毎朝見て入れ替える。scripts/buildRacerStats.py は1回限りの移行用で、正本ではない。",
   "sourceIdentity": {
     "note": "選手の識別情報。更新対象外。",
     "fields": ["no", "name"]
   },
   "sourceFixed": {
-    "asOf": "2026後期（fan2604）",
-    "asOfNote": "公式の期別成績ファイル fan2604 の値。fanファイルはファイル名が期の直前の年月で付く命名規則で、fan2604 は2026年後期（7〜12月）を指す。公式配布元 https://www.boatrace.jp/static_extra/pc_static/download/data/kibetsu/fan2604.lzh 期の途中で変わらない値であり、日次の更新経路は無い。次回更新は2027年前期版（fan2610）が配布されたとき。",
+    "asOf": "racerStats.json の \"fan\" と \"期\" を見る",
+    "asOfNote": "公式の期別成績ファイル fanYYMM の値。ファイル名は期の直前の年月で付く（fan2604 = 2026後期〔7〜12月〕、fan2610 = 2027前期〔1〜6月〕）。配布元 https://www.boatrace.jp/static_extra/pc_static/download/data/kibetsu/fanYYMM.lzh 期の途中では変わらない。",
     "alsoInDaily": "branch / home / age は docs/racers/racers_today.csv にも支部・出身・年齢として存在し、そちらは毎朝更新される。本JSONの値は期首時点のまま。",
     "fields": ["c1", "out", "birth", "blood", "height", "weight", "syutsu", "win1", "win2", "yusyo", "yusyutsu", "female", "kana", "yousei", "prevrank", "prev2rank", "power", "branch", "home", "age"]
   },
