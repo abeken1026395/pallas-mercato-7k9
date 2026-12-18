@@ -35,13 +35,18 @@ class TestLateCheck(unittest.TestCase):
 
     def test_liveweather_21h_late_is_skip(self):
         """実況天候：07:47 の定時が翌日 04:37 に動いた（run 49017195082）→ 見送り"""
-        o = lateCheck.judge(t("2026-12-13T04:37"), ["07:47", "13:17", "18:17"], None, "schedule", "01:00-07:30", "展示前の時間帯")
+        o = lateCheck.judge(t("2026-12-13T04:37"), ["07:47", "13:17", "18:17"], None, "schedule", "00:00-07:30", "展示前の時間帯")
         self.assertEqual(o["skip"], "1")
         self.assertEqual(o["slotDate"], "20261212")
 
+    def test_liveweather_after_midnight_is_skip(self):
+        """実況天候：18:17 の定時が 00:51 に動いた（run 50093640393、12/18 の0場の失敗）→ 見送り"""
+        o = lateCheck.judge(t("2026-12-18T00:51"), ["07:47", "13:17", "18:17"], None, "schedule", "00:00-07:30", "展示前の時間帯")
+        self.assertEqual(o["skip"], "1")
+
     def test_liveweather_late_in_evening_runs(self):
         """実況天候：18:17 の定時が 20:59 に動いた回（12/12、成功していた）は止めない"""
-        o = lateCheck.judge(t("2026-12-12T20:59"), ["07:47", "13:17", "18:17"], None, "schedule", "01:00-07:30", "")
+        o = lateCheck.judge(t("2026-12-12T20:59"), ["07:47", "13:17", "18:17"], None, "schedule", "00:00-07:30", "")
         self.assertEqual(o["skip"], "0")
 
     def test_max_late(self):
