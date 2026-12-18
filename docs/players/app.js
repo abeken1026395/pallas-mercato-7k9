@@ -2010,7 +2010,7 @@ function App() {
       return ["前づけ%", r ? r.rate.toFixed(1) : "-", "#ff9e64"];
     })() : sortKey === "st" ? (() => {
       const r = stAvg(p.no);
-      return ["平均ST", r ? r.st.toFixed(2) : "-", "#7ee787"];
+      return ["平均ST", r ? r.st.toFixed(3) : "-", "#7ee787"];
     })() : ["2連率%", (p.fukusho * 10).toFixed(1), "#3fb1c9"]].map(([lb, v, col], i) => /*#__PURE__*/React.createElement("div", {
       key: i,
       style: {
