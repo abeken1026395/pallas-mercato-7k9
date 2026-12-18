@@ -65,6 +65,7 @@ def main():
     files = sorted(f for f in os.listdir(RESULTS_DIR) if f.endswith(".json") and f[:8].isdigit())
     per = defaultdict(lambda: [0, 0, 0, 0, defaultdict(lambda: [0, 0, 0, 0])])
     names = {}
+    starts = defaultdict(int)  # 選手ごとの全出走（前づけ率の分母。前づけと同じレース・同じ除外で数える）
     races = 0
     d0 = d1 = None
     for f in files:
@@ -84,6 +85,8 @@ def main():
             races += 1
             d0 = d0 or f[:8]
             d1 = f[:8]
+            for b in bs:
+                starts[str(b["登番"])] += 1
             mv = movers([(b["枠"], b["コース"]) for b in bs])
             if not mv:
                 continue
@@ -107,6 +110,8 @@ def main():
         "生成": datetime.now(JST).strftime("%Y-%m-%d %H:%M JST"),
         "定義": "前づけ＝進入の並びで順番を崩して枠より内のコースに入った艇。ほかの艇が外へ回って内へずれただけの艇は含めない。コースは欠場を除いた並びの順位。",
         "形式": "選手[登番] = [走, 1着, 2着, 3着, {入ったコース: [走, 1着, 2着, 3着]}]",
+        "全走": {tb: n for tb, n in sorted(starts.items())},
+        "全走の定義": "前づけを数えたのと同じレースでの出走回数（欠場とコースの欠けた艇を除く）。前づけ率＝前づけの走÷全走。",
         "選手": {tb: [v[0], v[1], v[2], v[3], {str(c): x for c, x in sorted(v[4].items())}] for tb, v in sorted(per.items())},
     }
     os.makedirs(os.path.dirname(OUT_PATH), exist_ok=True)

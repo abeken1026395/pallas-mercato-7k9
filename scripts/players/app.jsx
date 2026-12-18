@@ -340,6 +340,7 @@ function App() {
   const [slate, setSlate] = useState(null);
   const [mz, setMz] = useState(null);         // 前づけ実績（maezuke.json）。null=未取得 / false=取得失敗
   const [mzMeta, setMzMeta] = useState(null);
+  const [mzAll, setMzAll] = useState(null);   // 選手ごとの全走（maezuke.json の 全走）。前づけ率の分母
   const [slMeta, setSlMeta] = useState(null);
   const [sord, setSord] = useState(null);
   const [soMeta, setSoMeta] = useState(null);
@@ -447,11 +448,13 @@ function App() {
   },[open]);
   // 前づけ実績（出走表の「前づけしたとき」の詳しい版）も詳細を開いた時だけ読む（2026-10-26）
   useEffect(()=>{
-    if(!open || mz!==null) return;
+    // 一覧の「前づけ率順」を選んだときも読む（2026-12-18）
+    if((!open && sortKey!=="mz") || mz!==null) return;
     fetch("../data/maezuke.json").then(r=>r.ok?r.json():Promise.reject()).then(j=>{
-      if(j && j.選手){ setMz(j.選手); setMzMeta({期間:j.期間||[], 定義:j.定義, 出典:j.出典}); }
+      if(j && j.選手){ setMz(j.選手); setMzAll(j.全走&&typeof j.全走==="object"?j.全走:{}); setMzMeta({期間:j.期間||[], 定義:j.定義, 出典:j.出典}); }
+      else setMz(false);
     }).catch(()=>{ setMz(false); });
-  },[open]);
+  },[open, sortKey]);
   // スタートの遅れも詳細を開いた時だけ遅延読込（一覧を重くしない）
   useEffect(()=>{
     if(!open || slate!==null) return;
@@ -461,11 +464,12 @@ function App() {
   },[open]);
   // ST順（発順）も詳細を開いた時だけ遅延読込
   useEffect(()=>{
-    if(!open || sord!==null) return;
+    // 一覧の「平均ST順」を選んだときも読む（2026-12-18）
+    if((!open && sortKey!=="st") || sord!==null) return;
     fetch("../data/racerStartOrder.json").then(r=>r.ok?r.json():Promise.reject()).then(j=>{
       if(j && j.racers){ setSord(j.racers); setSoMeta({期間:j.期間, 出典:j.出典, 方法:j.集計方法, 基準:j.基準, 閾値:j.言語化閾値}); }
     }).catch(()=>{ setSord(false); });
-  },[open]);
+  },[open, sortKey]);
   // コース別成績（results 由来）。詳細を開いた時、支部傾向タブ、
   // イン1着率順の並び替えを選んだ時に遅延読込
   useEffect(()=>{
@@ -591,6 +595,24 @@ function App() {
   // 埋め込み時代とまったく同じ形の配列になる。
   // NO_MAP の充填をここで行うのは、下の relIndex（buildRelIndex）が NO_MAP を読む
   // ためで、useEffect に出すと初回だけ空を見てしまう。render 中に同期で埋める。
+  // 前づけ率（results 由来・全走20走以上だけ）。null＝出さない
+  const mzRate = no=>{
+    if(!mz || !mzAll) return null;
+    const n = +mzAll[String(no)]||0, g = 20;
+    if(n<g) return null;
+    const m = mz[String(no)], k = (m && +m[0]) || 0;
+    return {rate:k/n*100, k, n};
+  };
+  // 平均ST（racerStartOrder.json の全期間・コース別の平均を走数で重みづけ・F と欠場は除く・20走以上だけ）
+  const stAvg = no=>{
+    if(!sord) return null;
+    const o = sord[String(no)], c = o && o.all && o.all.course;
+    if(!c) return null;
+    let n=0, sum=0;
+    for(const k in c){ const r=c[k]; if(Array.isArray(r) && +r[0]>0 && isFinite(+r[1])){ n+=+r[0]; sum+=(+r[0])*(+r[1]); } }
+    if(n<20) return null;
+    return {st:sum/n, n};
+  };
   const players = useMemo(()=>{
     if(!core) return null;
     const list = detail ? core.map(p=>{ const d=detail[p.no]; return d?Object.assign({},p,d):p; }) : core;
@@ -640,6 +662,16 @@ function App() {
       rows = [...rows].sort((a,b)=>(+kim[b.no][rk])-(+kim[a.no][rk]));
       return rows;
     }
+    if (sortKey==="mz" || sortKey==="st") {
+      // 値の無い選手（走数が足りない・未取得）は末尾へ。同じ値は勝率順
+      const v = sortKey==="mz" ? (p=>{ const r=mzRate(p.no); return r?r.rate:null; }) : (p=>{ const r=stAvg(p.no); return r?r.st:null; });
+      const vals = new Map(rows.map(p=>[p.no, v(p)]));
+      return [...rows].sort((a,b)=>{
+        const x=vals.get(a.no), y=vals.get(b.no);
+        if (x==null || y==null) return (x==null)-(y==null) || b.win-a.win;
+        return (sortKey==="mz" ? y-x : x-y) || b.win-a.win;
+      });
+    }
     rows=[...rows].sort((a,b)=>{
       if (sortKey==="out") return (b.out||0)-(a.out||0);
       if (sortKey==="win") return b.win-a.win;
@@ -660,7 +692,7 @@ function App() {
       return 0;
     });
     return rows;
-  }, [players, q, rankF, branchF, sortKey, femaleOnly, tab, kim, oshiOnly, oshi, cstat, csMeta]);
+  }, [players, q, rankF, branchF, sortKey, femaleOnly, tab, kim, oshiOnly, oshi, cstat, csMeta, mz, mzAll, sord, soMeta]);
 
   // core が来るまでは一覧を出さない。ここで検索欄やフィルタを描くと「0名」や
   // 空の「⭐推しのみ」が出てしまい、フォローが消えたように見える。
@@ -710,10 +742,12 @@ function App() {
           <option value="c1">イン1着率順</option>
           <option value="out">アウト戦順</option>
           <option value="yusyo">優勝数順</option>
+          <option value="mz">前づけ率順</option>
+          <option value="st">平均ST順</option>
         </select>}
         <button onClick={()=>setFemaleOnly(v=>!v)} style={{padding:"7px 14px",fontSize:13,fontWeight:700,borderRadius:8,cursor:"pointer",border:"1px solid "+(femaleOnly?"#eef3f8":"#2a3d52"),background:femaleOnly?"#eef3f8":"#162232",color:femaleOnly?"#0b1726":"#8faabe"}}>♥ 女子</button>
         <button onClick={()=>setOshiOnly(v=>!v)} style={{padding:"7px 14px",fontSize:13,fontWeight:700,borderRadius:8,cursor:"pointer",border:"1px solid "+(oshiOnly?"#eef3f8":"#2a3d52"),background:oshiOnly?"#eef3f8":"#162232",color:oshiOnly?"#0b1726":"#8faabe"}}>{oshi.length?"⭐":"☆"} 推し{oshi.length?" "+oshi.length:""}</button>
-        <span style={{marginLeft:"auto",fontSize:12,color:"#96a8bb"}}>{(tab==="makuri"||tab==="sashi")&&<span style={{color:"#8faabe"}}>1着10本以上・{tab==="makuri"?"まくり":"差し"}率順　</span>}{tab==="branch"?"18支部":filtered.length+"名"}</span>
+        <span style={{marginLeft:"auto",fontSize:12,color:"#96a8bb"}}>{(tab==="makuri"||tab==="sashi")&&<span style={{color:"#8faabe"}}>1着10本以上・{tab==="makuri"?"まくり":"差し"}率順　</span>}{tab==="list"&&(sortKey==="mz"||sortKey==="st")&&<span style={{color:"#8faabe"}}>{sortKey==="mz"?(mz===false?"前づけのデータを読み込めませんでした　":mz===null?"読み込んでいます　":"20走以上・"+(mzMeta&&mzMeta.期間&&mzMeta.期間[0]?mzMeta.期間[0].slice(0,4)+"/"+(+mzMeta.期間[0].slice(4,6))+"〜　":"")):(sord===false?"STのデータを読み込めませんでした　":sord===null?"読み込んでいます　":"20走以上・F除く・"+(soMeta&&soMeta.期間&&soMeta.期間.all&&soMeta.期間.all.from?soMeta.期間.all.from.slice(0,4)+"/"+(+soMeta.期間.all.from.slice(4,6))+"〜　":""))}</span>}{tab==="branch"?"18支部":filtered.length+"名"}</span>
       </div>
 
       <div style={{fontSize:11,color:"#96a8bb",lineHeight:1.7,marginBottom:12,padding:"9px 11px",background:"#131e2a",border:"1px solid #1e2d3d",borderRadius:8}}>☆を押すと推しフォロー。フォローした選手は出走表の「⭐ 推しの本日」に出ます。フォローはこの端末にのみ保存され、外部には送信されません。</div>
@@ -767,7 +801,10 @@ function App() {
                       <div style={{fontSize:22,fontWeight:800,color:col,lineHeight:1,fontVariantNumeric:"tabular-nums"}}>{v}{t==="率"&&v!=="-"&&<span style={{fontSize:12}}>%</span>}</div>
                       <div style={{fontSize:11,color:"#96a8bb",marginTop:3}}>{lb}</div>
                     </div>
-                  )) : [["勝率",p.win.toFixed(2),"#ffd166"],["2連率%",(p.fukusho*10).toFixed(1),"#3fb1c9"]].map(([lb,v,col],i)=>(
+                  )) : [["勝率",p.win.toFixed(2),"#ffd166"],
+                       sortKey==="mz" ? (()=>{ const r=mzRate(p.no); return ["前づけ%", r?r.rate.toFixed(1):"-", "#ff9e64"]; })()
+                     : sortKey==="st" ? (()=>{ const r=stAvg(p.no); return ["平均ST", r?r.st.toFixed(2):"-", "#7ee787"]; })()
+                     : ["2連率%",(p.fukusho*10).toFixed(1),"#3fb1c9"]].map(([lb,v,col],i)=>(
                     <div key={i} style={{textAlign:"center"}}>
                       <div style={{fontSize:22,fontWeight:800,color:col,lineHeight:1,fontVariantNumeric:"tabular-nums"}}>{v}</div>
                       <div style={{fontSize:11,color:"#96a8bb",marginTop:3}}>{lb}</div>
