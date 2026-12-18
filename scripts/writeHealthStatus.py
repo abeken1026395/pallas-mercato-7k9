@@ -222,6 +222,76 @@ def actions_failures():
             "打切": truncated, "一覧": bad[:40]}
 
 
+# 失敗した run のログ（失敗した手順だけ）を PC の Drive に保存する（2026-12-19 けん承認「どちらも良い」）。
+# 12/13〜12/18 は、ログを取るたびにけんの承認を待つ作りだったため、失敗の原因が4日間調べられなかった。
+# ここで毎回ひとりでに保存し、朝の切り分け役（クラウド）が Drive から読めるようにする。
+# 保存先は公開リポジトリの外（Drive）。status.json には件数と取れなかった理由だけを書く。
+LOG_DIR = os.environ.get("HEALTH_LOG_DIR", r"G:\マイドライブ\データ攻め\codeShikyu\healthLogs")
+GH_CANDIDATES = ("gh", r"C:\Program Files\GitHub CLI\gh.exe")
+
+
+def _gh():
+    import shutil
+    for c in GH_CANDIDATES:
+        p = shutil.which(c) or (c if os.path.isfile(c) else None)
+        if p:
+            return p
+    return None
+
+
+def _gh_log(gh, rid):
+    """(ログの本文, 取れなかった理由) を返す。取れたときの理由は空文字。"""
+    try:
+        r = subprocess.run([gh, "run", "view", rid, "--repo", REPO, "--log-failed"],
+                           capture_output=True, timeout=120)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        return "", str(e)[:60]
+    text = r.stdout.decode("utf-8", "replace")
+    if r.returncode != 0 or not text.strip():
+        return "", "gh rc=%s %s" % (r.returncode, r.stderr.decode("utf-8", "replace").strip()[:60])
+    return text, ""
+
+
+def save_failed_logs(failures, keep_lines=60):
+    """一覧の run ごとに gh run view --log-failed を取り、::error:: の行と末尾を LOG_DIR/<run>.log に書く。
+    すでに保存済みの run は取り直さない。取れなかった run は理由を返す（黙って飛ばさない）。"""
+    out = {"保存先": LOG_DIR, "新規": 0, "既存": 0, "取れない": []}
+    if not failures.get("取得"):
+        out["取れない"].append("Actions失敗の一覧が取れていない")
+        return out
+    gh = _gh()
+    if not gh:
+        out["取れない"].append("gh が見つからない")
+        return out
+    if not os.path.isdir(LOG_DIR):
+        try:
+            os.makedirs(LOG_DIR)
+        except OSError as e:
+            out["取れない"].append("保存先を作れない: %s" % str(e)[:80])
+            return out
+    for f in failures.get("一覧", []):
+        m = re.search(r"/runs/(\d+)", f.get("url", ""))
+        if not m:
+            continue
+        rid = m.group(1)
+        path = os.path.join(LOG_DIR, rid + ".log")
+        if os.path.isfile(path):
+            out["既存"] += 1
+            continue
+        text, why = _gh_log(gh, rid)
+        if why:
+            out["取れない"].append("%s: %s" % (rid, why))
+            continue
+        lines = text.splitlines()
+        errs = [l for l in lines if "::error::" in l or "##[error]" in l]
+        body = ["# %s %s %s" % (f.get("時刻", ""), f.get("名前", ""), f.get("url", "")),
+                "## ::error:: の行"] + errs + ["", "## 末尾 %d 行" % keep_lines] + lines[-keep_lines:]
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write("\n".join(body) + "\n")
+        out["新規"] += 1
+    return out
+
+
 def _pages_workflow_id():
     """Pages デプロイWFの数値IDを、ワークフロー一覧から名前で引く。
 
@@ -591,6 +661,7 @@ def main():
         "Actions失敗": actions_failures(),
         "デプロイ": deploys(),
     }
+    doc["失敗ログの保存"] = save_failed_logs(doc["Actions失敗"])
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8", newline="\n" if OUT_ENV else None) as f:
         json.dump(doc, f, ensure_ascii=False, indent=1)
