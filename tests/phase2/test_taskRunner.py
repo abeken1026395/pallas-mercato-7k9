@@ -83,6 +83,25 @@ class TestRunner(unittest.TestCase):
         self.assertEqual(file_on_main(self.r, KEXTRA), b"d,x\r\n1,a\r\n2,b\r\n")
         self.assertEqual([x["status"] for x in runs(self.r)], ["OK"])
 
+    def test_record_push_retries_and_logs_reason(self):
+        """12/19：本体は済んだのに記録の push が1回落ち、理由もログに残らなかった。取り直して記録し、理由をログに書く"""
+        calls = []
+        real = taskRunner.runRecord.push_record
+
+        def flaky(rec, repo=None):
+            calls.append(rec["status"])
+            if len(calls) == 1:
+                print("記録の push に失敗: push が 3 回とも断られた", file=sys.stderr)
+                return 2
+            return real(rec, repo=repo)
+        r = taskRunner.Runner("t", job_cfg(APPEND, [{"path": KEXTRA, "fromRepo": True}]), self.clone,
+                              now=at("06:40"), log=self.quiet, push_record=flaky)
+        r.sleep = lambda s: None
+        self.assertEqual(r.run(), "OK")
+        self.assertEqual(len(calls), 2)
+        self.assertEqual([x["status"] for x in runs(self.r)], ["OK"])
+        self.assertIn("3 回とも断られた", open(self.quiet, encoding="utf-8").read())
+
     def test_no_change_is_skip_with_reason(self):
         """何も変わらなければ SKIP（理由つき）。「何もしなかった成功」にしない"""
         st = self.run_job(job_cfg("pass", [{"path": KEXTRA, "fromRepo": True}]), at("06:40"))
