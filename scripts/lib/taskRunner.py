@@ -20,7 +20,9 @@
 終了コード：OK・SKIP は 0、FAIL は 1
 """
 import argparse
+import contextlib
 import datetime
+import io
 import json
 import os
 import shutil
@@ -55,6 +57,9 @@ class Runner:
         self.logf = log
         self.push_record = push_record or runRecord.push_record
         self.start = self.now.isoformat(timespec="seconds")
+        self.sleep = time.sleep  # 試験では差し替える
+        self.record_tries = 3    # 記録の push を取り直す回数（12/19：本体は済んだのに記録の push だけ落ち、31分の本体を 09:40 にやり直すことになった）
+        self.record_wait = 60    # 取り直しの間の秒数
 
     # ---- 小道具 ----
     def log(self, msg):
@@ -83,11 +88,20 @@ class Runner:
         end = self.now.isoformat(timespec="seconds") if self.fixed_now else None
         rec = runRecord.normalize(self.name, status, count=count, reason=reason,
                                   target=self.now.strftime("%Y%m%d"), start=self.start, end=end, extra=extra)
-        code = self.push_record(rec, repo=self.repo)
-        self.log("記録: %s %s 件数=%s 理由=%s（記録の push rc=%s）" % (rec["status"], self.name, count, rec["reason"] or "-", code))
-        if code not in (0, 1):
-            raise StepError("記録の push に失敗")
-        return rec["status"]
+        for i in range(1, self.record_tries + 1):
+            # push の理由は標準エラーに出るが、タスクのログには残らない（12/19 は rc=2 だけで理由が消えた）。拾ってログに書く。
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
+                code = self.push_record(rec, repo=self.repo)
+            self.log("記録: %s %s 件数=%s 理由=%s（記録の push rc=%s・%d回目）" % (
+                rec["status"], self.name, count, rec["reason"] or "-", code, i))
+            if code in (0, 1):
+                return rec["status"]
+            for line in buf.getvalue().strip().splitlines()[-8:]:
+                self.log("  記録の push の出力: " + line)
+            if i < self.record_tries:
+                self.sleep(self.record_wait)
+        raise StepError("記録の push に %d 回失敗" % self.record_tries)
 
     def already_ok_today(self):
         day = self.now.strftime("%Y%m%d")
