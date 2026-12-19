@@ -54,14 +54,31 @@ jobs:
           # 変更なし＝push しない（正常）。
           git diff --staged --quiet && echo "no change（push 不要）" && exit 0
           git commit -m "出走表データ自動更新 $(date +'%Y-%m-%d %H:%M')"
-          # push に失敗したらリトライし、尽きたら落とす（旧: ループが sleep で終わり exit 0＝緑のまま未公開）。
-          # 衝突で止まった rebase は解いてから再試行する（旧: unmerged のまま残り、2回目以降は必ず失敗していた）。
+          # push が断られたら、最新の main の上に作り直してから push し直す（2026-12-19）。
+          # 旧: git pull --rebase。出力は1行の JSON なので、同じファイルを書く別の便（nightlyPipeline など）が
+          # 先に push すると7ファイルとも毎回衝突し、5回とも失敗していた（12/14〜12/18 に6回。run 49531145995）。
+          # 作り直し方：取り直した出走表（スナップショット）はこの便の版をそのまま載せる。
+          # 蓄積の motorHistory.json だけは、最新の main の版を土台に buildMotorHistory.py で作り直す（相手の蓄積を消さない）。
+          SNAP="$RUNNER_TEMP/racersSnap"
+          SNAPFILES="docs/data/gradeSchedule.json docs/data/gradeWeek.json docs/data/venueMeta.json docs/racers/entryIndex.json docs/racers/index.html docs/racers/raceIndex.json docs/racers/racers_today.csv"
           PUSHED=0
           for i in 1 2 3 4 5; do
-            if git pull --rebase origin main && git push origin main; then PUSHED=1; break; fi
-            git rebase --abort 2>/dev/null || true
-            echo "push retry $i ..."
-            sleep 5
+            if git push origin HEAD:main; then PUSHED=1; break; fi
+            echo "push が断られた（${i}回目）。最新の main の上に作り直す"
+            rm -rf "$SNAP"; mkdir -p "$SNAP"
+            for f in $SNAPFILES; do
+              if [ -f "$f" ]; then mkdir -p "$SNAP/$(dirname "$f")"; cp "$f" "$SNAP/$f"; fi
+            done
+            sleep $(( (RANDOM % 10) + 5 ))
+            git fetch origin main
+            git reset -q --hard origin/main
+            for f in $SNAPFILES; do
+              if [ -f "$SNAP/$f" ]; then cp "$SNAP/$f" "$f"; fi
+            done
+            python scripts/buildMotorHistory.py
+            git add $SNAPFILES docs/data/motorHistory.json
+            if git diff --staged --quiet; then echo "最新の main と同じ中身（push 不要）"; PUSHED=1; break; fi
+            git commit -q -m "出走表データ自動更新 $(date +'%Y-%m-%d %H:%M')（取り直し ${i}回目）"
           done
           if [ "$PUSHED" != "1" ]; then
             echo "::error::push に失敗（5回のリトライを使い切った）。コミットは公開されていない"
