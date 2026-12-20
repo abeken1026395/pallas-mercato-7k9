@@ -169,6 +169,51 @@ class TestRunner(unittest.TestCase):
         self.assertIn("job t が無い", runs(self.r)[-1]["reason"])
         self.assertEqual(file_on_main(self.r, KEXTRA), b"d,x\r\n1,a\r\n")
 
+    def _reexec_runner(self, child_src):
+        """main に scripts/lib/taskRunner.py（子の代わり）を置き、起動時の版が古いことにした Runner を返す"""
+        seed_file(self.r, "scripts/lib/taskRunner.py", child_src.encode())
+        cfg = job_cfg(APPEND, [{"path": KEXTRA, "fromRepo": True}], schedule=("06:40",))
+        r = taskRunner.Runner("t", cfg, self.clone, now=at("06:40"), log=self.quiet)
+        r.self_dir = os.path.join(self.clone, "scripts", "lib")
+        r.started_digest = "起動時の古い版"
+        r.argv = ["--job", "t"]
+        return r
+
+    def test_reexec_with_main_version(self):
+        """12/20：プログラムの直しを merge しても、起動時の版で動いて1便遅れた。main の版で起動し直し、子の結果を返す"""
+        child = ("import os, sys\n"
+                 "assert os.environ['DZ_REEXEC'] == '1' and os.environ['DZ_LOCK_HELD'] == '1'\n"
+                 "assert sys.argv[1:] == ['--job', 't']\n"
+                 "open(os.environ['DZ_REEXEC_DONE'], 'w', encoding='utf-8').write('OK')\n")
+        r = self._reexec_runner(child)
+        self.assertEqual(r.run(), "OK")
+        self.assertEqual(runs(self.r), [])  # 記録は子が書く。親は書かない
+        self.assertEqual(file_on_main(self.r, KEXTRA), b"d,x\r\n1,a\r\n")  # 親は古い版の手順を動かさない
+
+    def test_reexec_child_without_record_fails(self):
+        """起動し直した版が記録を残さず落ちたら、親が FAIL を書く（黙って終わらない）"""
+        r = self._reexec_runner("import sys\nsys.exit(1)\n")
+        self.assertEqual(r.run(), "FAIL")
+        self.assertIn("記録を残さず終わった（終了コード 1）", runs(self.r)[-1]["reason"])
+
+    def test_no_reexec_loop_in_child(self):
+        """起動し直した子では、もう一度起動し直さない"""
+        r = self._reexec_runner("import sys\nsys.exit(1)\n")
+        os.environ["DZ_REEXEC"] = "1"
+        try:
+            self.assertFalse(r.needs_reexec())
+        finally:
+            del os.environ["DZ_REEXEC"]
+
+    def test_same_version_does_not_reexec(self):
+        """プログラムが起動時の版と同じなら、起動し直さずそのまま動く"""
+        r = self._reexec_runner("import sys\nsys.exit(1)\n")
+        git(["fetch", "-q", "origin", "main"], self.clone)
+        git(["checkout", "-q", "--force", "-B", "task-work", "origin/main"], self.clone)
+        r.started_digest = taskRunner.lib_digest(r.self_dir)
+        self.assertEqual(r.run(), "OK")
+        self.assertEqual(runs(self.r)[-1]["status"], "OK")
+
 
 class TestLock(unittest.TestCase):
     def test_second_job_waits_instead_of_colliding(self):
