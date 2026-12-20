@@ -267,6 +267,18 @@ class Test13StaleCheckout(unittest.TestCase):
         chk = r.clone("check")
         self.assertEqual(open(os.path.join(chk, rel)).read(), '{"job":"a"}\n{"job":"b"}\n')
 
+    def test_record_append_with_autocrlf(self):
+        """12/18〜12/20：PC（core.autocrlf=true）で、作業ツリーの CRLF を土台に足して A2 のガードに落ち、記録が載らなかった"""
+        r = Remote()
+        a, b = r.clone("a"), r.clone("b")
+        git(["config", "core.autocrlf", "true"], b)
+        rel = "health/runs/20261220.jsonl"
+        self.assertEqual(safePush.safe_push(a, r.stage("x", b"x"), [], "h1", appends={rel: '{"job":"wf"}\n'}, log=quiet)[0], 0)
+        code, why, _ = safePush.safe_push(b, r.stage("x", b"x"), [], "h2", appends={rel: '{"job":"pc"}\n'}, log=quiet)
+        self.assertEqual(code, 0, why)
+        chk = r.clone("check")
+        self.assertEqual(open(os.path.join(chk, rel), "rb").read(), b'{"job":"wf"}\n{"job":"pc"}\n')
+
     def test_rejected_push_is_retried_on_latest(self):
         """fetch と push のあいだに別の便が push しても、取り直して両方の中身が残る（-X theirs で上書きしない）"""
         r = Remote()

@@ -35,6 +35,12 @@ def git(args, cwd, check=True):
     return p.returncode, out
 
 
+def _blob(repo, ref, path):
+    """ref にある path の中身（改行を変えない生のバイト列）。無ければ空。"""
+    p = subprocess.run([GIT, "show", "%s:%s" % (ref, path)], cwd=repo, capture_output=True)
+    return p.stdout if p.returncode == 0 else b""
+
+
 def safe_push(repo, stage, paths, message, branch="main", tries=3, rules=None, log=print, appends=None):
     """(終了コード, 理由, 書いたファイル) を返す。
     appends = {パス: 足す行の文字列}：記録（health/runs/*.jsonl）のように、取り直した最新の版の末尾に足すもの。"""
@@ -44,8 +50,11 @@ def safe_push(repo, stage, paths, message, branch="main", tries=3, rules=None, l
         git(["fetch", "origin", branch], repo)
         git(["checkout", "-q", "--force", "-B", "safepush-work", "origin/" + branch], repo)
         for p, text in appends.items():
-            cur = os.path.join(repo, p)
-            base = open(cur, "rb").read() if os.path.isfile(cur) else b""
+            # 土台は作業ツリーではなく、git に入っている版（blob）を使う（2026-12-20）。
+            # PC は core.autocrlf=true のため、作業ツリーの jsonl は改行が CRLF に変わっている。
+            # それを土台に足すと、ガード（A2 追記だけ）が「既存の行が変わった」と断り、
+            # 12/18〜12/20 の dailyBfiles の記録が main に1行も載らなかった。
+            base = _blob(repo, "origin/" + branch, p)
             dst = os.path.join(stage, p)
             os.makedirs(os.path.dirname(dst) or ".", exist_ok=True)
             with open(dst, "wb") as f:
