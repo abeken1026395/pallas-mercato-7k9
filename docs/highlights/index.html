@@ -1686,7 +1686,7 @@ fetch(SRC+'?_='+Date.now())
 }
 loadHL();
 </script>
-<script src="../assets/tenjiLive.js?v=4"></script>
+<script src="../assets/tenjiLive.js?v=5"></script>
 <script>
 /* 当日の展示（2026-12-13 けん「展示タイムは今の見どころ、出走表にも実装しといて」「新UIの前に興味引かせたい」）。
    ・展示が出たレースは、札の見出しに「展示」の印を付ける（今日のタブだけ・2分ごとに見直す）
@@ -1702,7 +1702,7 @@ loadHL();
     DZTJ.get(KAISAI,x.j,force).then(function(d){
       if(!el.classList.contains('open')) return;
       var kyu=[1,2,3,4,5,6].map(function(l){ var b=(r['艇']||[]).filter(function(b){ return +b['枠']===l; })[0]; return b?String(b['級別']||''):''; });
-      var t=d.races[String(x.r)], h=t?DZTJ.html(t,names,kyu):(isToday()?DZTJ.wait():''), slot=body.querySelector(':scope > .dztj-slot');
+      var t=d.races[String(x.r)], h=t?DZTJ.html(t,names,kyu):(isToday()?DZTJ.wait(d.ng):''), slot=body.querySelector(':scope > .dztj-slot');
       if(!slot){ slot=document.createElement('div'); slot.className='dztj-slot'; body.insertBefore(slot,body.firstChild); }
       if(slot.innerHTML!==h) slot.innerHTML=h;
       clearTimeout(el.__tj); if(!t&&isToday()) el.__tj=setTimeout(function(){ fill(el,true); },60000);
@@ -1734,6 +1734,7 @@ loadHL();
   }
   var r0=render; render=function(){ r0(); marks(false); };
   setInterval(function(){ marks(true); },120000);
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) marks(false); });  /* 戻ってきたら、古い展示を取り直す */
   setTimeout(function(){ marks(false); },1500);
 })();
 </script>

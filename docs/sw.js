@@ -39,8 +39,11 @@ self.addEventListener("fetch", function (e) {
   var net = req.mode === "navigate" ? fresh(req) : fetch(req);
   e.respondWith(
     net.then(function (res) {
-      var cp = res.clone();
-      caches.open(CACHE).then(function (c) { c.put(req, cp); }).catch(function () {});
+      /* 失敗の返事（403・404・500 など）は控えに残さない。通信が切れたときに、前に読めた中身を出すため（2026-12-23） */
+      if (res.ok) {
+        var cp = res.clone();
+        caches.open(CACHE).then(function (c) { return c.put(req, cp); }).catch(function () {});
+      }
       return res;
     }).catch(function () {
       return caches.match(req).then(function (m) { return m || caches.match("./racers/"); });
