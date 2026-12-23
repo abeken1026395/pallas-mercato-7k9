@@ -2839,7 +2839,7 @@ setInterval(function(){
   }
 })();
 </script>
-<script src="../assets/tenjiLive.js?v=4"></script>
+<script src="../assets/tenjiLive.js?v=5"></script>
 <script>
 /* 当日の展示（2026-12-13 けん「展示タイムは今の見どころ、出走表にも実装しといて」「新UIの前に興味引かせたい」）。
    レースを開いたら、6艇の比較の上に展示の表を出す。展示前は案内だけ。締切前は1分ごとに見直す。中身は assets/tenjiLive.js */
@@ -2864,13 +2864,14 @@ setInterval(function(){
           bx.insertBefore(b,bx.firstChild); }
         else if(!on&&b) b.remove();
       });
-      var h=t?DZTJ.html(t,names):(pre?DZTJ.wait():""), old=document.getElementById("dztjBox");
+      var h=t?DZTJ.html(t,names):(pre?DZTJ.wait(d.ng):""), old=document.getElementById("dztjBox");
       if(old){ if(old.innerHTML!==h) old.innerHTML=h; }
       else if(h){ var at=document.querySelector("#app .cmp6"); if(at){ var box=document.createElement("div"); box.id="dztjBox"; box.innerHTML=h; at.parentNode.insertBefore(box,at); } }
       if(pre) T=setTimeout(function(){ apply(true); },60000);
     });
   }
   var base=render; render=function(){ base(); apply(false); }; apply(false);
+  document.addEventListener("visibilitychange",function(){ if(!document.hidden) apply(false); });  /* 戻ってきたら、古い展示を取り直す */
 })();
 </script>
 <footer style="margin:24px auto 8px;max-width:900px;text-align:center;font-size:13px;color:#8a94a3;letter-spacing:.3px;line-height:1.7;">© 2026 データ攻め ── 制作・運営 阿部</footer>

@@ -45,10 +45,12 @@
   function get(h,j,force){
     var k=h+"_"+j, c=C[k];
     if(c&&!force&&Date.now()-c.t<45000) return c.p;
-    var base=(document.querySelector("base")&&document.querySelector("base").href)||"/";
+    if(c&&c.d&&document.hidden) return Promise.resolve(c.d);  /* 画面の裏に回っている間は取り直さない */
+    var last=c&&c.d;  /* 前に読めた中身。取り直しに失敗しても、出ている表を消さない（2026-12-23） */
     var p=fetch(new URL("live/tenji?h="+h+"&j="+j,location.origin+"/").href,{cache:"no-store",credentials:"same-origin"})
-      .then(function(r){ return r.ok?r.json():null; }).then(function(d){ return d&&d.races?d:{races:{}}; }).catch(function(){ return {races:{}}; });
-    C[k]={t:Date.now(),p:p}; return p;
+      .then(function(r){ return r.ok?r.json():null; }).catch(function(){ return null; })
+      .then(function(d){ if(d&&d.races){ o.d=d; return d; } o.t=0; return last||{races:{},ng:1}; });  /* ng：読めなかった印（「まだ出ていません」と区別する） */
+    var o=C[k]={t:Date.now(),p:p,d:last}; return p;
   }
   function rank(a,low){
     var xs=a.map(function(x,i){ return {x:x,i:i}; }).filter(function(o){ return o.x!=null&&!(low&&o.x<0); }).sort(function(p,q){ return low?p.x-q.x:q.x-p.x; });
@@ -82,7 +84,9 @@
     return '<div class="dztj" data-dzk="'+hk+'"><div class="dztj-h">展示<small>'+tm+' 取得</small><button type="button" data-dztj-flip aria-label="表の縦と横を入れ替える">縦横入替</button></div><div class="dzw">'+tb+'</div>'
       +'<div class="dztj-n"><span><i></i>黄緑の地＝1位</span><span class=\"k2\">黄緑の字＝2位</span><span>タイムは速い順。下線はフライング。出典：公式の直前情報</span></div></div>';
   }
-  function wait(){ return '<div class="dztj"><div class="dztj-h">展示</div><p class="dztj-w">まだ出ていません。展示が終わると、締切のおよそ15分前からここに入ります。</p></div>'; }
+  function wait(ng){
+    if(ng) return '<div class="dztj"><div class="dztj-h">展示</div><p class="dztj-w">展示を読み込めませんでした。自動でもう一度読みにいきます。続くときは、ページを開き直してください。</p></div>';
+    return '<div class="dztj"><div class="dztj-h">展示</div><p class="dztj-w">まだ出ていません。展示が終わると、締切のおよそ15分前からここに入ります。</p></div>'; }
   /* 展示の前付け（2026-12-14 けん「前付」の印・案1）：展示の進入で、順番を崩して枠より内のコースに入った艇の番号を返す。
      scripts/buildMaezuke.py と同じ決め方：進入の順に並べた艇番から順番を崩さずに残せる一番長い並びを取り、
      そこに入らない艇のうち、コースが枠より内のもの。長さが同じ並びが複数あるときは、内へ動いた艇が多くなる並びを選ぶ */
