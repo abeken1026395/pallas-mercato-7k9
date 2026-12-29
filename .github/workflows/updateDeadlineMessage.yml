@@ -38,7 +38,11 @@ jobs:
       # 12/10〜12/12 は定時が13〜16時間遅れて昼に動き、締切0件で3日続けて FAIL していた。
       - name: 定時の遅れを確かめる
         id: late
-        run: python3 scripts/lib/lateCheck.py --slots 23:45,02:15,05:15 --skip-window 12:00-20:30 --window-reason "翌日の出走表がまだ公開されていない時間帯"
+        # 対象日は起動した時刻で決める。作る途中で正午をまたぐと、まだ公開されていない翌日を取って
+        # 失敗していた（12/29 は 11:54 起動・12:00 判定）。
+        run: |
+          python3 -c "import sys, datetime; sys.path.insert(0, 'scripts'); import build_deadline_message as b; print('target=' + b.default_hd(datetime.datetime.now(b.JST)))" >> "$GITHUB_OUTPUT"
+          python3 scripts/lib/lateCheck.py --slots 23:45,02:15,05:15 --skip-window 12:00-20:30 --window-reason "翌日の出走表がまだ公開されていない時間帯"
       - uses: actions/setup-python@v5
         if: steps.late.outputs.skip != '1'
         with:
@@ -52,7 +56,7 @@ jobs:
       - name: build deadline message
         if: steps.late.outputs.skip != '1'
         env:
-          DEADLINE_DATE: ${{ github.event.inputs.date }}
+          DEADLINE_DATE: ${{ github.event.inputs.date || steps.late.outputs.target }}
         run: python scripts/build_deadline_message.py
       # トークンが登録されている場合のみ LINE に投稿
       - name: post to LINE

@@ -67,6 +67,9 @@ Set-Content -Path $LockFile -Value $PID -Encoding ascii
 # --- 観戦記の執筆（1:00 から）と同じ作業フォルダで git がぶつからないよう、終わるまで待つ ---
 # 2026-09-30 けん裁定で観戦記を 1:00 に移した。観戦記は素材待ちを含めて 02:30 過ぎまで動くことがある。
 # 同じフォルダで git を同時に動かすと index.lock が残り、両方が失敗する（09-26 の事故と同じ型）。
+# 観戦記も 02:00 ちょうどに起動するので、ロックが置かれる前に確かめると素通りして git がぶつかる
+# （12月は12/23・24・26〜29 など、開始時の取り込みが cannot lock ref で失敗）。少し待ってから確かめる（2026-12-29）。
+Start-Sleep -Seconds 45
 $KansenkiLock = Join-Path $LogDir '.writeKansenki.lock'
 $waitUntil = (Get-Date).AddMinutes(120)
 $waitLogged = $false
@@ -104,12 +107,22 @@ try {
 
     # --- 0.5) 最新originへ同期 -------------------------------------------
     Invoke-Step 'ガード1(remote検証)' { & $Ps -NoProfile -ExecutionPolicy Bypass -File $Guard -Stage pre -Repo $Repo -LogFile $LogFile -Git $Git } | Out-Null
-    try {
-        Invoke-Step 'git pull --rebase (開始時同期)' { & $Git pull --rebase origin main } | Out-Null
-    } catch {
-        Invoke-Native { & $Git rebase --abort } | Out-Null
-        throw "開始時 git pull --rebase が衝突。中止した（手動確認が必要）"
+    # 別の作業が同時に取り込むと cannot lock ref になる。20秒おきに5回まで取り直し、尽きたら失敗にする（2026-12-29）。
+    $synced = $false
+    for ($try = 1; $try -le 5 -and -not $synced; $try++) {
+        try {
+            Invoke-Step ("git pull --rebase (開始時同期・{0}回目)" -f $try) { & $Git pull --rebase origin main } | Out-Null
+            $synced = $true
+        } catch {
+            Log ("開始時の取り込みに失敗（{0}/5）" -f $try)
+            if ((Test-Path (Join-Path $Repo '.git\rebase-merge')) -or (Test-Path (Join-Path $Repo '.git\rebase-apply'))) {
+                Invoke-Native { & $Git rebase --abort } | Out-Null
+                throw "開始時 git pull --rebase が衝突。中止した（手動確認が必要）"
+            }
+            if ($try -lt 5) { Start-Sleep -Seconds 20 }
+        }
     }
+    if (-not $synced) { throw "開始時の取り込みが5回とも失敗。中止した" }
     Invoke-Step 'ガード2(worktree健全性)' { & $Ps -NoProfile -ExecutionPolicy Bypass -File $Guard -Stage post -Repo $Repo -LogFile $LogFile } | Out-Null
 
     # --- 1) 出場予定を全件取得（正本を更新） -----------------------------
