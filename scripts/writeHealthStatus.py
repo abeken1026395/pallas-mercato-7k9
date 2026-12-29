@@ -93,6 +93,9 @@ RETREAT_RE = re.compile(r"\[退避\] 理由=([^（。\n]*)"
 # dailyRacerSchedule の 09-07〜09-08 だけで、作業ブランチのまま一晩以上置かれていた。
 # 2日続くのは main ツリーの置き忘れで、日次の出力が実際に欠け始める。
 RETREAT_STREAK_DAYS = 2
+# conhost.exe --headless で起動するタスクは、子の終了コードが失われて常に 0 になる（runHidden.vbs の注記）。
+# 終了コードだけを見ると失敗が「成功」と出る（2026-12-24〜29 の出場予定・観戦記）。ログの最後の行でも失敗を判定する。
+FAIL_RE = re.compile(r"(?m)^\[[^\]\n]+\] (?:※ 失敗のまま終了|ERROR: |[^\n]*不合格として失敗終了)")
 
 
 def now():
@@ -501,7 +504,7 @@ def _latest_due(rules, n):
 
 
 def retreat_runs(key):
-    """タスクのログの各回を古い順に [(開始時刻, 退避理由 or None, 「=== 完了」まで進んだか)] で返す（ログが無ければ空）。"""
+    """タスクのログの各回を古い順に [(開始時刻, 退避理由 or None, 「=== 完了」まで進んだか, 失敗で終わったか)] で返す（ログが無ければ空）。"""
     pre = TASK_LOGS.get(key)
     runs = []
     for p in sorted(glob.glob(os.path.join(ROOT, "scripts", "logs", "%s_*.log" % pre))):
@@ -524,7 +527,7 @@ def retreat_runs(key):
                     reason = "main 以外のブランチ '%s'" % r.group(2)
                 else:
                     reason = "作業ツリーに未コミット変更"
-            runs.append((t, reason, "=== 完了" in b))
+            runs.append((t, reason, "=== 完了" in b, bool(FAIL_RE.search(b))))
     runs.sort(key=lambda x: x[0])
     return runs
 
@@ -587,12 +590,14 @@ def local_tasks(prev):
         runs = retreat_runs(key)
         mine = [r for r in runs if last and last <= r[0] <= last + timedelta(minutes=5)]
         retreat = mine[0][1] if mine and mine[0][1] else None
+        after = [r for r in runs if last and r[0] >= last]   # 起動後に待ってから始まる回もあるので、起動以降の最初の回で見る
+        log_fail = code == 0 and bool(after) and after[0][3]
         if code == TASK_RETREAT and not retreat:
             retreat = "理由不明（ログに退避の記録が無い）"
         e = {"予定": _fmt_rules(rules), "直近の予定": fmt(due), "最終起動": fmt(last),
              "最終終了コード": code,
              "最終終了コード16進": ("0x%08X" % (code & 0xFFFFFFFF)) if isinstance(code, int) else None,
-             "最終成功": fmt(last) if (code == 0 and last and not retreat) else prev_ok,
+             "最終成功": fmt(last) if (code == 0 and last and not retreat and not log_fail) else prev_ok,
              "タスク状態": t.get("state")}
         if other or not rules:
             e["状態"], e["理由"] = "未検証", "予定時刻を計算できない（%s）" % (other or "有効な予定が無い")
@@ -605,7 +610,7 @@ def local_tasks(prev):
         elif retreat:
             # 直近から続いた退避の回が、何日にまたがっているか
             days = set()
-            for t_run, reason, _done in reversed([r for r in runs if r[0] <= (last + timedelta(minutes=5))]):
+            for t_run, reason, _done, _ng in reversed([r for r in runs if r[0] <= (last + timedelta(minutes=5))]):
                 if not reason:
                     break
                 days.add(t_run.date())
@@ -613,7 +618,7 @@ def local_tasks(prev):
             e["状態"] = "退避（連続）" if streak >= RETREAT_STREAK_DAYS else "退避"
             e["理由"] = "退避により未実行: " + retreat
             e["連続退避日数"] = streak
-        elif code == 0:
+        elif code == 0 and not log_fail:
             e["状態"] = "成功"
         else:
             # 予定の回は失敗。その後の回（手動実行など。タスクスケジューラの記録には残らない）が
@@ -625,6 +630,8 @@ def local_tasks(prev):
                 e["最終成功"] = fmt(later[-1][0])
             else:
                 e["状態"] = "失敗"
+                if log_fail:
+                    e["理由"] = "終了コードは 0 だが、ログは失敗で終わっている"
         out[key] = e
     res.update({"取得": True, "理由": None, "タスク": out})
     return res
