@@ -2,6 +2,2095 @@
   "date": "2027-01-01",
   "venues": [
     {
+      "jcd": "06",
+      "venue": "浜名湖",
+      "series": "静岡新聞社・静岡放送Ｎｅｗ Ｙｅａｒ’ｓ Ｃｕｐ",
+      "grade": null,
+      "dayNum": 4,
+      "dayLabel": "４日目",
+      "asOfDay": 3,
+      "seriesNote": null,
+      "results": [
+        {
+          "rno": 1,
+          "finish": "1-5-4",
+          "payout": 1550,
+          "kimarite": "逃げ"
+        },
+        {
+          "rno": 2,
+          "finish": "4-1-3",
+          "payout": 8230,
+          "kimarite": "差し"
+        },
+        {
+          "rno": 3,
+          "finish": "1-3-2",
+          "payout": 2120,
+          "kimarite": "逃げ"
+        },
+        {
+          "rno": 4,
+          "finish": "3-4-6",
+          "payout": 2880,
+          "kimarite": "まくり"
+        },
+        {
+          "rno": 5,
+          "finish": "6-3-2",
+          "payout": 3860,
+          "kimarite": "まくり差し"
+        },
+        {
+          "rno": 6,
+          "finish": "2-3-1",
+          "payout": 8510,
+          "kimarite": "差し"
+        },
+        {
+          "rno": 7,
+          "finish": "2-4-6",
+          "payout": 36100,
+          "kimarite": "逃げ"
+        },
+        {
+          "rno": 8,
+          "finish": "1-3-6",
+          "payout": 3030,
+          "kimarite": "逃げ"
+        },
+        {
+          "rno": 9,
+          "finish": "1-2-4",
+          "payout": 470,
+          "kimarite": "逃げ"
+        },
+        {
+          "rno": 10,
+          "finish": "1-4-2",
+          "payout": 2000,
+          "kimarite": "逃げ"
+        },
+        {
+          "rno": 11,
+          "finish": "5-4-2",
+          "payout": 64400,
+          "kimarite": "まくり差し"
+        },
+        {
+          "rno": 12,
+          "finish": "3-2-4",
+          "payout": 32900,
+          "kimarite": "まくり差し"
+        }
+      ],
+      "resultsSummary": {
+        "manshuCount": 3,
+        "manshuRaces": [
+          {
+            "rno": 7,
+            "combo": "2-4-6",
+            "payout": 36100
+          },
+          {
+            "rno": 11,
+            "combo": "5-4-2",
+            "payout": 64400
+          },
+          {
+            "rno": 12,
+            "combo": "3-2-4",
+            "payout": 32900
+          }
+        ],
+        "venueManRateBase": {
+          "rate": 16.2,
+          "source": "verify_log当場実績",
+          "n": 2396
+        }
+      },
+      "reference": {
+        "venueYearStats": {
+          "manRate": 16.2,
+          "haranRate": 30.1,
+          "katameRate": 53.5,
+          "n": 2396,
+          "source": "verify_log.csv 当場過去1年（万舟>10000/荒れ>=5000/イン先頭決着）"
+        },
+        "setsuVsYear": {
+          "setsuManshu": 3,
+          "setsuRaces": 36,
+          "note": "今節万舟ペースと年間実績の比較軸（数値のみ・評価語なし）"
+        },
+        "e30": {
+          "applies": true,
+          "since": "2026-04-09",
+          "source": "e30Schedule.json"
+        }
+      },
+      "scoreRank": null,
+      "focusRacers": [
+        {
+          "toban": "3959",
+          "name": "坪井　　康晴",
+          "yomi": null,
+          "grade": "A1",
+          "branch": "静岡",
+          "isLocal": true,
+          "finishTrail": [
+            {
+              "day": 1,
+              "rno": 7,
+              "course": 4,
+              "st": 0.17,
+              "finish": 2
+            },
+            {
+              "day": 1,
+              "rno": 12,
+              "course": 3,
+              "st": 0.03,
+              "finish": 3
+            },
+            {
+              "day": 2,
+              "rno": 11,
+              "course": 1,
+              "st": 0.06,
+              "finish": 1
+            },
+            {
+              "day": 3,
+              "rno": 3,
+              "course": 2,
+              "st": 0.03,
+              "finish": 3
+            },
+            {
+              "day": 3,
+              "rno": 8,
+              "course": 5,
+              "st": 0.1,
+              "finish": 5
+            }
+          ],
+          "motorNo": 21,
+          "motor2renTsusan": 32.9,
+          "motor2renTsusanAvg": 35.6,
+          "motorSetsu": {
+            "runs": 5,
+            "niren": 2,
+            "rate": 40.0
+          },
+          "zenkokuWinRate": 7.2,
+          "tochiWinRate": 6.9,
+          "tochiHistory": null,
+          "fCount": 0,
+          "stSetsu": [
+            0.1,
+            0.06,
+            0.065
+          ],
+          "stCareer": 0.13,
+          "kimariteType": {
+            "type": "逃げ型",
+            "winCount": 39,
+            "runs": 132,
+            "nige": 23,
+            "sashi": 4,
+            "makuri": 0,
+            "makurisashi": 11,
+            "makuriRate": 0.0,
+            "sashiRate": 10.3,
+            "maezukeRate": 0.0,
+            "maezukeAvg": 0.05,
+            "window": "2026-06-16〜2026-12-15",
+            "source": "racerKimarite.csv"
+          },
+          "why": [
+            "地元勢最上位",
+            "全国勝率最上位"
+          ],
+          "gap": null
+        },
+        {
+          "toban": "4843",
+          "name": "深尾　　巴恵",
+          "yomi": null,
+          "grade": "B1",
+          "branch": "静岡",
+          "isLocal": true,
+          "finishTrail": [
+            {
+              "day": 1,
+              "rno": 1,
+              "course": 3,
+              "st": 0.12,
+              "finish": 5
+            },
+            {
+              "day": 1,
+              "rno": 5,
+              "course": 1,
+              "st": 0.1,
+              "finish": 1
+            },
+            {
+              "day": 2,
+              "rno": 8,
+              "course": 5,
+              "st": 0.13,
+              "finish": 5
+            },
+            {
+              "day": 3,
+              "rno": 4,
+              "course": 2,
+              "st": 0.32,
+              "finish": 5
+            }
+          ],
+          "motorNo": 55,
+          "motor2renTsusan": 49.4,
+          "motor2renTsusanAvg": 35.6,
+          "motorSetsu": {
+            "runs": 4,
+            "niren": 1,
+            "rate": 25.0
+          },
+          "zenkokuWinRate": 4.16,
+          "tochiWinRate": 4.86,
+          "tochiHistory": null,
+          "fCount": 0,
+          "stSetsu": [
+            0.11,
+            0.13,
+            0.32
+          ],
+          "stCareer": 0.16,
+          "kimariteType": {
+            "type": "逃げ型",
+            "winCount": 10,
+            "runs": 101,
+            "nige": 3,
+            "sashi": 0,
+            "makuri": 3,
+            "makurisashi": 2,
+            "makuriRate": 30.0,
+            "sashiRate": 0.0,
+            "maezukeRate": 0.0,
+            "maezukeAvg": -0.01,
+            "window": "2026-06-16〜2026-12-15",
+            "source": "racerKimarite.csv"
+          },
+          "why": [
+            "上位機×低勝率"
+          ],
+          "gap": {
+            "motorRank": 1,
+            "winRank": 41,
+            "n": 46,
+            "motorRuns": 175,
+            "basis": "当日出走者46人の中の順位（通算2連率・全国勝率）"
+          }
+        }
+      ],
+      "angles": {
+        "basis": "浜名湖の直近365日2420レースでの実測率",
+        "priorityRule": "重要度 = -log10(実測率) x 3（上限10）。レースは最上位の型に、同レースの他の型1つにつき0.5を足す",
+        "pillar": {
+          "scope": "race",
+          "rno": 11,
+          "type": "万舟",
+          "priority": 6.1,
+          "note": null
+        },
+        "races": [
+          {
+            "rno": 11,
+            "winner": "佐々木 康幸",
+            "winnerToban": "3909",
+            "course": 5,
+            "priority": 6.1,
+            "tags": [
+              {
+                "type": "万舟",
+                "value": 64400,
+                "threshold": 50000,
+                "rate": 2.1,
+                "priority": 5.1
+              },
+              {
+                "type": "外コースの1着",
+                "value": 5,
+                "rate": 6.7,
+                "priority": 3.5
+              },
+              {
+                "type": "単勝高配当の1着",
+                "value": 1140,
+                "threshold": 1000,
+                "rate": 8.7,
+                "priority": 3.2
+              }
+            ]
+          },
+          {
+            "rno": 6,
+            "winner": "川井 萌",
+            "winnerToban": "5174",
+            "course": 2,
+            "priority": 4.9,
+            "tags": [
+              {
+                "type": "B2の1着",
+                "value": "B2",
+                "rate": 2.4,
+                "priority": 4.9
+              }
+            ]
+          },
+          {
+            "rno": 12,
+            "winner": "原 豊土",
+            "winnerToban": "4131",
+            "course": 3,
+            "priority": 4.5,
+            "tags": [
+              {
+                "type": "万舟",
+                "value": 32900,
+                "threshold": 30000,
+                "rate": 4.6,
+                "priority": 4.0
+              },
+              {
+                "type": "堅い見立てで①が着外",
+                "value": 9,
+                "rate": 7.5,
+                "bandN": 1961,
+                "priority": 3.4
+              }
+            ]
+          },
+          {
+            "rno": 7,
+            "winner": "堤 昇",
+            "winnerToban": "3563",
+            "course": 1,
+            "priority": 4.0,
+            "tags": [
+              {
+                "type": "万舟",
+                "value": 36100,
+                "threshold": 30000,
+                "rate": 4.6,
+                "priority": 4.0
+              }
+            ]
+          },
+          {
+            "rno": 5,
+            "winner": "菊地 孝平",
+            "winnerToban": "3960",
+            "course": 5,
+            "priority": 3.5,
+            "tags": [
+              {
+                "type": "外コースの1着",
+                "value": 5,
+                "rate": 6.7,
+                "priority": 3.5
+              }
+            ]
+          }
+        ],
+        "day": [],
+        "doubleWinners": [
+          {
+            "toban": "3909",
+            "wins": 2
+          }
+        ]
+      },
+      "setsuStreaks": [],
+      "localRacers": [
+        {
+          "toban": "3959",
+          "name": "坪井　　康晴",
+          "branch": "静岡",
+          "summary": "A1・全国勝率7.20・当地2連率52.08%"
+        },
+        {
+          "toban": "4342",
+          "name": "谷野　　錬志",
+          "branch": "静岡",
+          "summary": "A2・全国勝率7.08・当地2連率49.32%"
+        },
+        {
+          "toban": "4524",
+          "name": "深谷　　知博",
+          "branch": "静岡",
+          "summary": "A1・全国勝率7.08・当地2連率54.78%"
+        },
+        {
+          "toban": "3909",
+          "name": "佐々木　康幸",
+          "branch": "静岡",
+          "summary": "A1・全国勝率6.95・当地2連率58.62%"
+        },
+        {
+          "toban": "5269",
+          "name": "山口　　晃朋",
+          "branch": "静岡",
+          "summary": "A2・全国勝率6.92・当地2連率37.62%"
+        },
+        {
+          "toban": "4494",
+          "name": "河合　　佑樹",
+          "branch": "静岡",
+          "summary": "A1・全国勝率6.55・当地2連率58.40%"
+        },
+        {
+          "toban": "3960",
+          "name": "菊地　　孝平",
+          "branch": "静岡",
+          "summary": "A1・全国勝率6.52・当地2連率58.57%"
+        },
+        {
+          "toban": "5034",
+          "name": "若林　　義人",
+          "branch": "静岡",
+          "summary": "A1・全国勝率6.39・当地2連率42.06%"
+        },
+        {
+          "toban": "4073",
+          "name": "大橋　純一郎",
+          "branch": "静岡",
+          "summary": "A1・全国勝率6.35・当地2連率39.57%"
+        },
+        {
+          "toban": "4933",
+          "name": "板橋　　侑我",
+          "branch": "静岡",
+          "summary": "A2・全国勝率6.31・当地2連率42.45%"
+        },
+        {
+          "toban": "4124",
+          "name": "池田　　雄一",
+          "branch": "静岡",
+          "summary": "A2・全国勝率6.22・当地2連率44.66%"
+        },
+        {
+          "toban": "4033",
+          "name": "伊藤　　将吉",
+          "branch": "静岡",
+          "summary": "A2・全国勝率6.17・当地2連率45.76%"
+        },
+        {
+          "toban": "4131",
+          "name": "原　　　豊土",
+          "branch": "静岡",
+          "summary": "B1・全国勝率6.17・当地2連率48.08%"
+        },
+        {
+          "toban": "4150",
+          "name": "山田　　雄太",
+          "branch": "静岡",
+          "summary": "A2・全国勝率6.13・当地2連率42.52%"
+        },
+        {
+          "toban": "5205",
+          "name": "刑部　亜里紗",
+          "branch": "静岡",
+          "summary": "A2・全国勝率6.02・当地2連率42.34%"
+        },
+        {
+          "toban": "3422",
+          "name": "服部　　幸男",
+          "branch": "静岡",
+          "summary": "A2・全国勝率5.92・当地2連率49.41%"
+        },
+        {
+          "toban": "3563",
+          "name": "堤　　　　昇",
+          "branch": "静岡",
+          "summary": "B1・全国勝率5.92・当地2連率38.05%"
+        },
+        {
+          "toban": "4793",
+          "name": "金子　　　萌",
+          "branch": "静岡",
+          "summary": "A2・全国勝率5.92・当地2連率42.34%"
+        },
+        {
+          "toban": "3744",
+          "name": "徳増　　秀樹",
+          "branch": "静岡",
+          "summary": "A1・全国勝率5.81・当地2連率52.00%"
+        },
+        {
+          "toban": "3489",
+          "name": "大場　　　敏",
+          "branch": "静岡",
+          "summary": "A2・全国勝率5.81・当地2連率41.23%"
+        },
+        {
+          "toban": "4989",
+          "name": "石原　　　翼",
+          "branch": "静岡",
+          "summary": "A2・全国勝率5.81・当地2連率43.30%"
+        },
+        {
+          "toban": "4058",
+          "name": "野末　　智一",
+          "branch": "静岡",
+          "summary": "A1・全国勝率5.75・当地2連率42.02%"
+        },
+        {
+          "toban": "5174",
+          "name": "川井　　　萌",
+          "branch": "静岡",
+          "summary": "B2・全国勝率5.45・当地2連率41.33%"
+        },
+        {
+          "toban": "5316",
+          "name": "村松　　将平",
+          "branch": "静岡",
+          "summary": "B1・全国勝率5.35・当地2連率14.29%"
+        },
+        {
+          "toban": "4360",
+          "name": "庄司　　孝輔",
+          "branch": "静岡",
+          "summary": "A2・全国勝率5.33・当地2連率33.01%"
+        },
+        {
+          "toban": "4625",
+          "name": "渡邊　　裕貴",
+          "branch": "静岡",
+          "summary": "B1・全国勝率5.15・当地2連率34.41%"
+        },
+        {
+          "toban": "4216",
+          "name": "星　　　栄爾",
+          "branch": "静岡",
+          "summary": "B1・全国勝率5.15・当地2連率36.70%"
+        },
+        {
+          "toban": "3956",
+          "name": "横澤　　剛治",
+          "branch": "静岡",
+          "summary": "A2・全国勝率5.14・当地2連率43.14%"
+        },
+        {
+          "toban": "4068",
+          "name": "幸田　　智裕",
+          "branch": "静岡",
+          "summary": "B1・全国勝率4.98・当地2連率29.31%"
+        },
+        {
+          "toban": "4076",
+          "name": "杉田　　篤光",
+          "branch": "静岡",
+          "summary": "B1・全国勝率4.98・当地2連率34.62%"
+        },
+        {
+          "toban": "3932",
+          "name": "池田　　浩美",
+          "branch": "静岡",
+          "summary": "B1・全国勝率4.97・当地2連率28.57%"
+        },
+        {
+          "toban": "5248",
+          "name": "本田　　　愛",
+          "branch": "静岡",
+          "summary": "B1・全国勝率4.83・当地2連率29.51%"
+        },
+        {
+          "toban": "4984",
+          "name": "森下　　愛梨",
+          "branch": "静岡",
+          "summary": "B1・全国勝率4.74・当地2連率30.91%"
+        },
+        {
+          "toban": "4417",
+          "name": "服部　　　剛",
+          "branch": "静岡",
+          "summary": "B1・全国勝率4.72・当地2連率30.86%"
+        },
+        {
+          "toban": "3474",
+          "name": "松瀬　　弘美",
+          "branch": "静岡",
+          "summary": "B1・全国勝率4.55・当地2連率27.73%"
+        },
+        {
+          "toban": "5293",
+          "name": "眞崎　　武蔵",
+          "branch": "静岡",
+          "summary": "B1・全国勝率4.49・当地2連率8.06%"
+        },
+        {
+          "toban": "3990",
+          "name": "芹澤　　克彦",
+          "branch": "静岡",
+          "summary": "B1・全国勝率4.45・当地2連率26.61%"
+        },
+        {
+          "toban": "3796",
+          "name": "長野　　道臣",
+          "branch": "静岡",
+          "summary": "B1・全国勝率4.29・当地2連率33.33%"
+        },
+        {
+          "toban": "5434",
+          "name": "藤田　　康生",
+          "branch": "静岡",
+          "summary": "B1・全国勝率4.28・当地2連率6.67%"
+        },
+        {
+          "toban": "3294",
+          "name": "野中　　義生",
+          "branch": "静岡",
+          "summary": "B1・全国勝率4.21・当地2連率28.30%"
+        },
+        {
+          "toban": "4843",
+          "name": "深尾　　巴恵",
+          "branch": "静岡",
+          "summary": "B1・全国勝率4.16・当地2連率27.69%"
+        },
+        {
+          "toban": "4840",
+          "name": "鈴木　　秀茉",
+          "branch": "静岡",
+          "summary": "B1・全国勝率4.07・当地2連率35.05%"
+        },
+        {
+          "toban": "5385",
+          "name": "鈴木　　柊介",
+          "branch": "静岡",
+          "summary": "B1・全国勝率3.75・当地2連率5.97%"
+        },
+        {
+          "toban": "4740",
+          "name": "齋藤　　達希",
+          "branch": "静岡",
+          "summary": "B1・全国勝率3.73・当地2連率29.63%"
+        },
+        {
+          "toban": "5489",
+          "name": "青島　凜汰郎",
+          "branch": "静岡",
+          "summary": "B2・全国勝率3.37・当地2連率11.11%"
+        },
+        {
+          "toban": "5475",
+          "name": "乾　　　仁平",
+          "branch": "静岡",
+          "summary": "B2・全国勝率1.61・当地2連率0.00%"
+        }
+      ],
+      "styleHistory": [
+        "データ型",
+        "群像型",
+        "展望型"
+      ],
+      "prevArticle": {
+        "exists": true,
+        "title": "カタメ決着58%、年間上回る",
+        "body": "2日目はカタメ決着率が58%になり、当場の年間53.5%を上回った。静岡新聞社・静岡放送New Year's Cupは3日目を迎える。前日の観察点だった11Rは、場平均を下回る21号機のままの坪井康晴が1号艇に入っていた。29日のレース後に「足はまずまずで悪くない」と話した坪井康晴は、30日の11Rで1号艇から逃げて1着、配当は3,070円だった（浜名湖の出走表より）。\n■ 坪井、全国勝率は最上位\n坪井康晴の全国勝率7.2は、当日出走46人の中で最上位にある。今節はここまで3走2連対2、2連率66.7%。初日は7Rを4コースから2着、12Rを3コースから3着としていた。\n■ 河合、今節3連対の調子\n今節ここまで4走3連対、2連率は75.0%に達する河合佑樹が主役だ。場平均35.8%に対し、61号機の通算2連率は38.8%ある。初日は5コースから1着としたあと、4コースでは出遅れて(ST0.27)5着に落ちた。2日目は5コースから2着、2コースから1着と立て直している。本人は「足は全体的に良かった」と話す（浜名湖の出走表より）。\n■ 深尾、機力1位の開き\n深尾巴恵の55号機は通算2連率49.4%で、当日出走46人の中の1位。全国勝率4.16は41位で、通算の順位との開きが大きい。通算174走の数字は歴代の乗り手の成績を含むため、今節の数字と直接結びつかない。今節は3走1連対、2連率は33.3%。初日は3コースから5着、1コースから1着、2日目は5コースから5着だった。\n■ 12R大晦日特選、深谷の内枠\n12Rは大晦日特選、締切16時04分。深谷知博は57号機で1号艇に入り、通算2連率35.29%、今節は3走1連対。6号艇池田雄一の38号機は通算2連率45.76%、今節はここまで3走2連対2。5号艇横澤剛治はF1を1つ抱える。\n観察点は12R。当地勝率7.14の深谷知博が1号艇から、今節2連対2の池田雄一にどこまで持ちこたえるかだ。",
+        "styleType": "データ型",
+        "watchPoint": "観察点は12R。当地勝率7.14の深谷知博が1号艇から、今節2連対2の池田雄一にどこまで持ちこたえるかだ。"
+      },
+      "todayProgram": {
+        "asOfCard": "20270101",
+        "races": [
+          {
+            "rno": 1,
+            "kikaku": "予選",
+            "deadline": "10:28",
+            "boats": [
+              {
+                "waku": 1,
+                "toban": "5269",
+                "name": "山口　　晃朋",
+                "grade": "A2",
+                "motorNo": 45,
+                "motor2Tsusan": 41.44,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 3,
+                  "niren": 2,
+                  "rate": 66.7
+                },
+                "tochiWin": 5.5,
+                "stAvg": 0.16,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 2,
+                "toban": "4843",
+                "name": "深尾　　巴恵",
+                "grade": "B1",
+                "motorNo": 55,
+                "motor2Tsusan": 49.42,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 4,
+                  "niren": 1,
+                  "rate": 25.0
+                },
+                "tochiWin": 4.86,
+                "stAvg": 0.16,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 3,
+                "toban": "5434",
+                "name": "藤田　　康生",
+                "grade": "B1",
+                "motorNo": 58,
+                "motor2Tsusan": 32.41,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 4,
+                  "niren": 1,
+                  "rate": 25.0
+                },
+                "tochiWin": 3.0,
+                "stAvg": 0.16,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 4,
+                "toban": "3474",
+                "name": "松瀬　　弘美",
+                "grade": "B1",
+                "motorNo": 59,
+                "motor2Tsusan": 33.77,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 4,
+                  "niren": 0,
+                  "rate": 0.0
+                },
+                "tochiWin": 4.86,
+                "stAvg": 0.19,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 5,
+                "toban": "5174",
+                "name": "川井　　　萌",
+                "grade": "B2",
+                "motorNo": 46,
+                "motor2Tsusan": 42.37,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 5,
+                  "niren": 3,
+                  "rate": 60.0
+                },
+                "tochiWin": 6.01,
+                "stAvg": 0.19,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 6,
+                "toban": "4068",
+                "name": "幸田　　智裕",
+                "grade": "B1",
+                "motorNo": 23,
+                "motor2Tsusan": 35.03,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 3,
+                  "niren": 0,
+                  "rate": 0.0
+                },
+                "tochiWin": 5.11,
+                "stAvg": 0.17,
+                "f": 1,
+                "l": 0
+              }
+            ]
+          },
+          {
+            "rno": 2,
+            "kikaku": "予選",
+            "deadline": "10:53",
+            "boats": [
+              {
+                "waku": 1,
+                "toban": "4625",
+                "name": "渡邊　　裕貴",
+                "grade": "B1",
+                "motorNo": 34,
+                "motor2Tsusan": 29.81,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 5,
+                  "niren": 1,
+                  "rate": 20.0
+                },
+                "tochiWin": 5.2,
+                "stAvg": 0.17,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 2,
+                "toban": "3294",
+                "name": "野中　　義生",
+                "grade": "B1",
+                "motorNo": 26,
+                "motor2Tsusan": 39.89,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 4,
+                  "niren": 0,
+                  "rate": 0.0
+                },
+                "tochiWin": 4.75,
+                "stAvg": 0.17,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 3,
+                "toban": "5205",
+                "name": "刑部　亜里紗",
+                "grade": "A2",
+                "motorNo": 10,
+                "motor2Tsusan": 31.13,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 5,
+                  "niren": 2,
+                  "rate": 40.0
+                },
+                "tochiWin": 5.96,
+                "stAvg": 0.18,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 4,
+                "toban": "4342",
+                "name": "谷野　　錬志",
+                "grade": "A2",
+                "motorNo": 32,
+                "motor2Tsusan": 33.55,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 5,
+                  "niren": 2,
+                  "rate": 40.0
+                },
+                "tochiWin": 6.73,
+                "stAvg": 0.15,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 5,
+                "toban": "4933",
+                "name": "板橋　　侑我",
+                "grade": "A2",
+                "motorNo": 20,
+                "motor2Tsusan": 44.13,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 6,
+                  "niren": 2,
+                  "rate": 33.3
+                },
+                "tochiWin": 5.83,
+                "stAvg": 0.14,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 6,
+                "toban": "5489",
+                "name": "青島　凜汰郎",
+                "grade": "B2",
+                "motorNo": 14,
+                "motor2Tsusan": 41.81,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 4,
+                  "niren": 0,
+                  "rate": 0.0
+                },
+                "tochiWin": 3.22,
+                "stAvg": null,
+                "f": 0,
+                "l": 0
+              }
+            ]
+          },
+          {
+            "rno": 3,
+            "kikaku": "予選",
+            "deadline": "11:18",
+            "boats": [
+              {
+                "waku": 1,
+                "toban": "4216",
+                "name": "星　　　栄爾",
+                "grade": "B1",
+                "motorNo": 54,
+                "motor2Tsusan": 36.71,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 4,
+                  "niren": 1,
+                  "rate": 25.0
+                },
+                "tochiWin": 5.54,
+                "stAvg": 0.15,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 2,
+                "toban": "4984",
+                "name": "森下　　愛梨",
+                "grade": "B1",
+                "motorNo": 30,
+                "motor2Tsusan": 31.72,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 5,
+                  "niren": 2,
+                  "rate": 40.0
+                },
+                "tochiWin": 5.22,
+                "stAvg": 0.21,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 3,
+                "toban": "4494",
+                "name": "河合　　佑樹",
+                "grade": "A1",
+                "motorNo": 61,
+                "motor2Tsusan": 38.79,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 5,
+                  "niren": 4,
+                  "rate": 80.0
+                },
+                "tochiWin": 7.19,
+                "stAvg": 0.15,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 4,
+                "toban": "3932",
+                "name": "池田　　浩美",
+                "grade": "B1",
+                "motorNo": 25,
+                "motor2Tsusan": 21.49,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 4,
+                  "niren": 1,
+                  "rate": 25.0
+                },
+                "tochiWin": 4.37,
+                "stAvg": 0.17,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 5,
+                "toban": "3422",
+                "name": "服部　　幸男",
+                "grade": "A2",
+                "motorNo": 43,
+                "motor2Tsusan": 15.79,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 5,
+                  "niren": 0,
+                  "rate": 0.0
+                },
+                "tochiWin": 6.76,
+                "stAvg": 0.14,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 6,
+                "toban": "3956",
+                "name": "横澤　　剛治",
+                "grade": "A2",
+                "motorNo": 19,
+                "motor2Tsusan": 35.71,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 4,
+                  "niren": 1,
+                  "rate": 25.0
+                },
+                "tochiWin": 6.28,
+                "stAvg": 0.17,
+                "f": 1,
+                "l": 0
+              }
+            ]
+          },
+          {
+            "rno": 4,
+            "kikaku": "予選",
+            "deadline": "11:49",
+            "boats": [
+              {
+                "waku": 1,
+                "toban": "3796",
+                "name": "長野　　道臣",
+                "grade": "B1",
+                "motorNo": 63,
+                "motor2Tsusan": 41.36,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 5,
+                  "niren": 1,
+                  "rate": 20.0
+                },
+                "tochiWin": 5.11,
+                "stAvg": 0.17,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 2,
+                "toban": "4150",
+                "name": "山田　　雄太",
+                "grade": "A2",
+                "motorNo": 31,
+                "motor2Tsusan": 20.77,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 4,
+                  "niren": 1,
+                  "rate": 25.0
+                },
+                "tochiWin": 6.07,
+                "stAvg": 0.15,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 3,
+                "toban": "4073",
+                "name": "大橋　純一郎",
+                "grade": "A1",
+                "motorNo": 37,
+                "motor2Tsusan": 41.81,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 5,
+                  "niren": 2,
+                  "rate": 40.0
+                },
+                "tochiWin": 6.08,
+                "stAvg": 0.15,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 4,
+                "toban": "5034",
+                "name": "若林　　義人",
+                "grade": "A1",
+                "motorNo": 22,
+                "motor2Tsusan": 36.42,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 5,
+                  "niren": 2,
+                  "rate": 40.0
+                },
+                "tochiWin": 6.07,
+                "stAvg": 0.12,
+                "f": 1,
+                "l": 0
+              },
+              {
+                "waku": 5,
+                "toban": "3990",
+                "name": "芹澤　　克彦",
+                "grade": "B1",
+                "motorNo": 52,
+                "motor2Tsusan": 36.6,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 4,
+                  "niren": 0,
+                  "rate": 0.0
+                },
+                "tochiWin": 5.08,
+                "stAvg": 0.14,
+                "f": 1,
+                "l": 0
+              },
+              {
+                "waku": 6,
+                "toban": "5475",
+                "name": "乾　　　仁平",
+                "grade": "B2",
+                "motorNo": 48,
+                "motor2Tsusan": 41.21,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 5,
+                  "niren": 0,
+                  "rate": 0.0
+                },
+                "tochiWin": 1.22,
+                "stAvg": null,
+                "f": 0,
+                "l": 0
+              }
+            ]
+          },
+          {
+            "rno": 5,
+            "kikaku": "予選",
+            "deadline": "12:21",
+            "boats": [
+              {
+                "waku": 1,
+                "toban": "4524",
+                "name": "深谷　　知博",
+                "grade": "A1",
+                "motorNo": 57,
+                "motor2Tsusan": 35.29,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 4,
+                  "niren": 1,
+                  "rate": 25.0
+                },
+                "tochiWin": 7.14,
+                "stAvg": 0.11,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 2,
+                "toban": "4124",
+                "name": "池田　　雄一",
+                "grade": "A2",
+                "motorNo": 38,
+                "motor2Tsusan": 45.76,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 5,
+                  "niren": 3,
+                  "rate": 60.0
+                },
+                "tochiWin": 6.28,
+                "stAvg": 0.16,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 3,
+                "toban": "5316",
+                "name": "村松　　将平",
+                "grade": "B1",
+                "motorNo": 53,
+                "motor2Tsusan": 30.57,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 5,
+                  "niren": 3,
+                  "rate": 60.0
+                },
+                "tochiWin": 3.79,
+                "stAvg": 0.15,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 4,
+                "toban": "4360",
+                "name": "庄司　　孝輔",
+                "grade": "A2",
+                "motorNo": 56,
+                "motor2Tsusan": 30.92,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 5,
+                  "niren": 3,
+                  "rate": 60.0
+                },
+                "tochiWin": 5.62,
+                "stAvg": 0.18,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 5,
+                "toban": "5293",
+                "name": "眞崎　　武蔵",
+                "grade": "B1",
+                "motorNo": 9,
+                "motor2Tsusan": 29.73,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 5,
+                  "niren": 1,
+                  "rate": 20.0
+                },
+                "tochiWin": 2.74,
+                "stAvg": 0.21,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 6,
+                "toban": "4058",
+                "name": "野末　　智一",
+                "grade": "A1",
+                "motorNo": 62,
+                "motor2Tsusan": 40.91,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 2,
+                  "niren": 0,
+                  "rate": 0.0
+                },
+                "tochiWin": 6.11,
+                "stAvg": 0.19,
+                "f": 1,
+                "l": 0
+              }
+            ]
+          },
+          {
+            "rno": 6,
+            "kikaku": "ランチタイム戦",
+            "deadline": "12:54",
+            "boats": [
+              {
+                "waku": 1,
+                "toban": "3959",
+                "name": "坪井　　康晴",
+                "grade": "A1",
+                "motorNo": 21,
+                "motor2Tsusan": 32.88,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 5,
+                  "niren": 2,
+                  "rate": 40.0
+                },
+                "tochiWin": 6.9,
+                "stAvg": 0.13,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 2,
+                "toban": "4840",
+                "name": "鈴木　　秀茉",
+                "grade": "B1",
+                "motorNo": 11,
+                "motor2Tsusan": 39.05,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 5,
+                  "niren": 1,
+                  "rate": 20.0
+                },
+                "tochiWin": 5.3,
+                "stAvg": 0.16,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 3,
+                "toban": "5248",
+                "name": "本田　　　愛",
+                "grade": "B1",
+                "motorNo": 13,
+                "motor2Tsusan": 41.14,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 4,
+                  "niren": 1,
+                  "rate": 25.0
+                },
+                "tochiWin": 4.81,
+                "stAvg": 0.2,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 4,
+                "toban": "4068",
+                "name": "幸田　　智裕",
+                "grade": "B1",
+                "motorNo": 23,
+                "motor2Tsusan": 35.03,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 3,
+                  "niren": 0,
+                  "rate": 0.0
+                },
+                "tochiWin": 5.11,
+                "stAvg": 0.17,
+                "f": 1,
+                "l": 0
+              },
+              {
+                "waku": 5,
+                "toban": "4740",
+                "name": "齋藤　　達希",
+                "grade": "B1",
+                "motorNo": 5,
+                "motor2Tsusan": 42.86,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 5,
+                  "niren": 1,
+                  "rate": 20.0
+                },
+                "tochiWin": 4.89,
+                "stAvg": 0.17,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 6,
+                "toban": "4076",
+                "name": "杉田　　篤光",
+                "grade": "B1",
+                "motorNo": 16,
+                "motor2Tsusan": 31.01,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 5,
+                  "niren": 1,
+                  "rate": 20.0
+                },
+                "tochiWin": 5.28,
+                "stAvg": 0.21,
+                "f": 0,
+                "l": 0
+              }
+            ]
+          },
+          {
+            "rno": 7,
+            "kikaku": "予選",
+            "deadline": "13:24",
+            "boats": [
+              {
+                "waku": 1,
+                "toban": "3932",
+                "name": "池田　　浩美",
+                "grade": "B1",
+                "motorNo": 25,
+                "motor2Tsusan": 21.49,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 4,
+                  "niren": 1,
+                  "rate": 25.0
+                },
+                "tochiWin": 4.37,
+                "stAvg": 0.17,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 2,
+                "toban": "5205",
+                "name": "刑部　亜里紗",
+                "grade": "A2",
+                "motorNo": 10,
+                "motor2Tsusan": 31.13,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 5,
+                  "niren": 2,
+                  "rate": 40.0
+                },
+                "tochiWin": 5.96,
+                "stAvg": 0.18,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 3,
+                "toban": "5385",
+                "name": "鈴木　　柊介",
+                "grade": "B1",
+                "motorNo": 2,
+                "motor2Tsusan": 36.71,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 5,
+                  "niren": 1,
+                  "rate": 20.0
+                },
+                "tochiWin": 2.36,
+                "stAvg": 0.14,
+                "f": 1,
+                "l": 0
+              },
+              {
+                "waku": 4,
+                "toban": "3563",
+                "name": "堤　　　　昇",
+                "grade": "B1",
+                "motorNo": 1,
+                "motor2Tsusan": 34.3,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 4,
+                  "niren": 3,
+                  "rate": 75.0
+                },
+                "tochiWin": 5.54,
+                "stAvg": 0.15,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 5,
+                "toban": "3960",
+                "name": "菊地　　孝平",
+                "grade": "A1",
+                "motorNo": 66,
+                "motor2Tsusan": 35.76,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 5,
+                  "niren": 4,
+                  "rate": 80.0
+                },
+                "tochiWin": 7.44,
+                "stAvg": 0.11,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 6,
+                "toban": "4793",
+                "name": "金子　　　萌",
+                "grade": "A2",
+                "motorNo": 15,
+                "motor2Tsusan": 37.09,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 5,
+                  "niren": 2,
+                  "rate": 40.0
+                },
+                "tochiWin": 5.98,
+                "stAvg": 0.14,
+                "f": 1,
+                "l": 0
+              }
+            ]
+          },
+          {
+            "rno": 8,
+            "kikaku": "予選",
+            "deadline": "13:59",
+            "boats": [
+              {
+                "waku": 1,
+                "toban": "3294",
+                "name": "野中　　義生",
+                "grade": "B1",
+                "motorNo": 26,
+                "motor2Tsusan": 39.89,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 4,
+                  "niren": 0,
+                  "rate": 0.0
+                },
+                "tochiWin": 4.75,
+                "stAvg": 0.17,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 2,
+                "toban": "3744",
+                "name": "徳増　　秀樹",
+                "grade": "A1",
+                "motorNo": 49,
+                "motor2Tsusan": 33.13,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 6,
+                  "niren": 3,
+                  "rate": 50.0
+                },
+                "tochiWin": 6.41,
+                "stAvg": 0.14,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 3,
+                "toban": "3909",
+                "name": "佐々木　康幸",
+                "grade": "A1",
+                "motorNo": 44,
+                "motor2Tsusan": 36.21,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 6,
+                  "niren": 4,
+                  "rate": 66.7
+                },
+                "tochiWin": 7.17,
+                "stAvg": 0.12,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 4,
+                "toban": "3422",
+                "name": "服部　　幸男",
+                "grade": "A2",
+                "motorNo": 43,
+                "motor2Tsusan": 15.79,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 5,
+                  "niren": 0,
+                  "rate": 0.0
+                },
+                "tochiWin": 6.76,
+                "stAvg": 0.14,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 5,
+                "toban": "5434",
+                "name": "藤田　　康生",
+                "grade": "B1",
+                "motorNo": 58,
+                "motor2Tsusan": 32.41,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 4,
+                  "niren": 1,
+                  "rate": 25.0
+                },
+                "tochiWin": 3.0,
+                "stAvg": 0.16,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 6,
+                "toban": "4417",
+                "name": "服部　　　剛",
+                "grade": "B1",
+                "motorNo": 33,
+                "motor2Tsusan": 25.53,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 3,
+                  "niren": 0,
+                  "rate": 0.0
+                },
+                "tochiWin": 5.09,
+                "stAvg": 0.2,
+                "f": 1,
+                "l": 0
+              }
+            ]
+          },
+          {
+            "rno": 9,
+            "kikaku": "予選",
+            "deadline": "14:38",
+            "boats": [
+              {
+                "waku": 1,
+                "toban": "5034",
+                "name": "若林　　義人",
+                "grade": "A1",
+                "motorNo": 22,
+                "motor2Tsusan": 36.42,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 5,
+                  "niren": 2,
+                  "rate": 40.0
+                },
+                "tochiWin": 6.07,
+                "stAvg": 0.12,
+                "f": 1,
+                "l": 0
+              },
+              {
+                "waku": 2,
+                "toban": "4360",
+                "name": "庄司　　孝輔",
+                "grade": "A2",
+                "motorNo": 56,
+                "motor2Tsusan": 30.92,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 5,
+                  "niren": 3,
+                  "rate": 60.0
+                },
+                "tochiWin": 5.62,
+                "stAvg": 0.18,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 3,
+                "toban": "3956",
+                "name": "横澤　　剛治",
+                "grade": "A2",
+                "motorNo": 19,
+                "motor2Tsusan": 35.71,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 4,
+                  "niren": 1,
+                  "rate": 25.0
+                },
+                "tochiWin": 6.28,
+                "stAvg": 0.17,
+                "f": 1,
+                "l": 0
+              },
+              {
+                "waku": 4,
+                "toban": "4843",
+                "name": "深尾　　巴恵",
+                "grade": "B1",
+                "motorNo": 55,
+                "motor2Tsusan": 49.42,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 4,
+                  "niren": 1,
+                  "rate": 25.0
+                },
+                "tochiWin": 4.86,
+                "stAvg": 0.16,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 5,
+                "toban": "5489",
+                "name": "青島　凜汰郎",
+                "grade": "B2",
+                "motorNo": 14,
+                "motor2Tsusan": 41.81,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 4,
+                  "niren": 0,
+                  "rate": 0.0
+                },
+                "tochiWin": 3.22,
+                "stAvg": null,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 6,
+                "toban": "3489",
+                "name": "大場　　　敏",
+                "grade": "A2",
+                "motorNo": 39,
+                "motor2Tsusan": 30.88,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 5,
+                  "niren": 2,
+                  "rate": 40.0
+                },
+                "tochiWin": 6.11,
+                "stAvg": 0.16,
+                "f": 0,
+                "l": 0
+              }
+            ]
+          },
+          {
+            "rno": 10,
+            "kikaku": "ブレイクタイム",
+            "deadline": "15:10",
+            "boats": [
+              {
+                "waku": 1,
+                "toban": "4033",
+                "name": "伊藤　　将吉",
+                "grade": "A2",
+                "motorNo": 17,
+                "motor2Tsusan": 40.24,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 5,
+                  "niren": 2,
+                  "rate": 40.0
+                },
+                "tochiWin": 6.24,
+                "stAvg": 0.15,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 2,
+                "toban": "3990",
+                "name": "芹澤　　克彦",
+                "grade": "B1",
+                "motorNo": 52,
+                "motor2Tsusan": 36.6,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 4,
+                  "niren": 0,
+                  "rate": 0.0
+                },
+                "tochiWin": 5.08,
+                "stAvg": 0.14,
+                "f": 1,
+                "l": 0
+              },
+              {
+                "waku": 3,
+                "toban": "3474",
+                "name": "松瀬　　弘美",
+                "grade": "B1",
+                "motorNo": 59,
+                "motor2Tsusan": 33.77,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 4,
+                  "niren": 0,
+                  "rate": 0.0
+                },
+                "tochiWin": 4.86,
+                "stAvg": 0.19,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 4,
+                "toban": "4524",
+                "name": "深谷　　知博",
+                "grade": "A1",
+                "motorNo": 57,
+                "motor2Tsusan": 35.29,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 4,
+                  "niren": 1,
+                  "rate": 25.0
+                },
+                "tochiWin": 7.14,
+                "stAvg": 0.11,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 5,
+                "toban": "4131",
+                "name": "原　　　豊土",
+                "grade": "B1",
+                "motorNo": 36,
+                "motor2Tsusan": 40.96,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 5,
+                  "niren": 3,
+                  "rate": 60.0
+                },
+                "tochiWin": 6.38,
+                "stAvg": 0.17,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 6,
+                "toban": "5248",
+                "name": "本田　　　愛",
+                "grade": "B1",
+                "motorNo": 13,
+                "motor2Tsusan": 41.14,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 4,
+                  "niren": 1,
+                  "rate": 25.0
+                },
+                "tochiWin": 4.81,
+                "stAvg": 0.2,
+                "f": 0,
+                "l": 0
+              }
+            ]
+          },
+          {
+            "rno": 11,
+            "kikaku": "静岡新聞社特選",
+            "deadline": "15:37",
+            "boats": [
+              {
+                "waku": 1,
+                "toban": "3960",
+                "name": "菊地　　孝平",
+                "grade": "A1",
+                "motorNo": 66,
+                "motor2Tsusan": 35.76,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 5,
+                  "niren": 4,
+                  "rate": 80.0
+                },
+                "tochiWin": 7.44,
+                "stAvg": 0.11,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 2,
+                "toban": "4073",
+                "name": "大橋　純一郎",
+                "grade": "A1",
+                "motorNo": 37,
+                "motor2Tsusan": 41.81,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 5,
+                  "niren": 2,
+                  "rate": 40.0
+                },
+                "tochiWin": 6.08,
+                "stAvg": 0.15,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 3,
+                "toban": "4124",
+                "name": "池田　　雄一",
+                "grade": "A2",
+                "motorNo": 38,
+                "motor2Tsusan": 45.76,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 5,
+                  "niren": 3,
+                  "rate": 60.0
+                },
+                "tochiWin": 6.28,
+                "stAvg": 0.16,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 4,
+                "toban": "5174",
+                "name": "川井　　　萌",
+                "grade": "B2",
+                "motorNo": 46,
+                "motor2Tsusan": 42.37,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 5,
+                  "niren": 3,
+                  "rate": 60.0
+                },
+                "tochiWin": 6.01,
+                "stAvg": 0.19,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 5,
+                "toban": "4216",
+                "name": "星　　　栄爾",
+                "grade": "B1",
+                "motorNo": 54,
+                "motor2Tsusan": 36.71,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 4,
+                  "niren": 1,
+                  "rate": 25.0
+                },
+                "tochiWin": 5.54,
+                "stAvg": 0.15,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 6,
+                "toban": "4989",
+                "name": "石原　　　翼",
+                "grade": "A2",
+                "motorNo": 3,
+                "motor2Tsusan": 38.61,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 5,
+                  "niren": 2,
+                  "rate": 40.0
+                },
+                "tochiWin": 5.85,
+                "stAvg": 0.15,
+                "f": 0,
+                "l": 0
+              }
+            ]
+          },
+          {
+            "rno": 12,
+            "kikaku": "新春特選",
+            "deadline": "16:04",
+            "boats": [
+              {
+                "waku": 1,
+                "toban": "4494",
+                "name": "河合　　佑樹",
+                "grade": "A1",
+                "motorNo": 61,
+                "motor2Tsusan": 38.79,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 5,
+                  "niren": 4,
+                  "rate": 80.0
+                },
+                "tochiWin": 7.19,
+                "stAvg": 0.15,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 2,
+                "toban": "4342",
+                "name": "谷野　　錬志",
+                "grade": "A2",
+                "motorNo": 32,
+                "motor2Tsusan": 33.55,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 5,
+                  "niren": 2,
+                  "rate": 40.0
+                },
+                "tochiWin": 6.73,
+                "stAvg": 0.15,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 3,
+                "toban": "3563",
+                "name": "堤　　　　昇",
+                "grade": "B1",
+                "motorNo": 1,
+                "motor2Tsusan": 34.3,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 4,
+                  "niren": 3,
+                  "rate": 75.0
+                },
+                "tochiWin": 5.54,
+                "stAvg": 0.15,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 4,
+                "toban": "3959",
+                "name": "坪井　　康晴",
+                "grade": "A1",
+                "motorNo": 21,
+                "motor2Tsusan": 32.88,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 5,
+                  "niren": 2,
+                  "rate": 40.0
+                },
+                "tochiWin": 6.9,
+                "stAvg": 0.13,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 5,
+                "toban": "5269",
+                "name": "山口　　晃朋",
+                "grade": "A2",
+                "motorNo": 45,
+                "motor2Tsusan": 41.44,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 3,
+                  "niren": 2,
+                  "rate": 66.7
+                },
+                "tochiWin": 5.5,
+                "stAvg": 0.16,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 6,
+                "toban": "4150",
+                "name": "山田　　雄太",
+                "grade": "A2",
+                "motorNo": 31,
+                "motor2Tsusan": 20.77,
+                "motor2TsusanAvg": 35.6,
+                "motorSetsu": {
+                  "runs": 4,
+                  "niren": 1,
+                  "rate": 25.0
+                },
+                "tochiWin": 6.07,
+                "stAvg": 0.15,
+                "f": 0,
+                "l": 0
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "jcd": "07",
       "venue": "蒲郡",
       "series": "中日スポーツ杯争奪 新春特別覇者決定戦",
@@ -9399,6 +11488,2065 @@
                 "tochiWin": 5.85,
                 "stAvg": 0.21,
                 "f": 1,
+                "l": 0
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "jcd": "15",
+      "venue": "丸亀",
+      "series": "市長杯争奪 ＢＯＡＴＲＡＣＥまるがめ大賞",
+      "grade": null,
+      "dayNum": 3,
+      "dayLabel": "３日目",
+      "asOfDay": 2,
+      "seriesNote": null,
+      "results": [
+        {
+          "rno": 1,
+          "finish": "4-6-1",
+          "payout": 22820,
+          "kimarite": "まくり"
+        },
+        {
+          "rno": 2,
+          "finish": "2-1-4",
+          "payout": 4170,
+          "kimarite": "差し"
+        },
+        {
+          "rno": 3,
+          "finish": "2-3-4",
+          "payout": 5940,
+          "kimarite": "まくり"
+        },
+        {
+          "rno": 4,
+          "finish": "2-1-5",
+          "payout": 11030,
+          "kimarite": "差し"
+        },
+        {
+          "rno": 5,
+          "finish": "1-4-3",
+          "payout": 950,
+          "kimarite": "逃げ"
+        },
+        {
+          "rno": 6,
+          "finish": "4-1-2",
+          "payout": 910,
+          "kimarite": "抜き"
+        },
+        {
+          "rno": 7,
+          "finish": "1-3-5",
+          "payout": 390,
+          "kimarite": "逃げ"
+        },
+        {
+          "rno": 8,
+          "finish": "1-2-4",
+          "payout": 260,
+          "kimarite": "逃げ"
+        },
+        {
+          "rno": 9,
+          "finish": "1-5-2",
+          "payout": 860,
+          "kimarite": "逃げ"
+        },
+        {
+          "rno": 10,
+          "finish": "1-5-3",
+          "payout": 750,
+          "kimarite": "逃げ"
+        },
+        {
+          "rno": 11,
+          "finish": "2-1-3",
+          "payout": 2300,
+          "kimarite": "差し"
+        },
+        {
+          "rno": 12,
+          "finish": "3-1-5",
+          "payout": 3720,
+          "kimarite": "まくり差し"
+        }
+      ],
+      "resultsSummary": {
+        "manshuCount": 2,
+        "manshuRaces": [
+          {
+            "rno": 1,
+            "combo": "4-6-1",
+            "payout": 22820
+          },
+          {
+            "rno": 4,
+            "combo": "2-1-5",
+            "payout": 11030
+          }
+        ],
+        "venueManRateBase": {
+          "rate": 16.8,
+          "source": "verify_log当場実績",
+          "n": 2233
+        }
+      },
+      "reference": {
+        "venueYearStats": {
+          "manRate": 16.8,
+          "haranRate": 31.9,
+          "katameRate": 55.4,
+          "n": 2233,
+          "source": "verify_log.csv 当場過去1年（万舟>10000/荒れ>=5000/イン先頭決着）"
+        },
+        "setsuVsYear": {
+          "setsuManshu": 4,
+          "setsuRaces": 24,
+          "note": "今節万舟ペースと年間実績の比較軸（数値のみ・評価語なし）"
+        },
+        "e30": {
+          "applies": false,
+          "since": null,
+          "source": "e30Schedule.json"
+        }
+      },
+      "scoreRank": null,
+      "focusRacers": [
+        {
+          "toban": "4776",
+          "name": "竹田　　和哉",
+          "yomi": null,
+          "grade": "A1",
+          "branch": "香川",
+          "isLocal": true,
+          "finishTrail": [
+            {
+              "day": 1,
+              "rno": 6,
+              "course": 4,
+              "st": 0.18,
+              "finish": 4
+            },
+            {
+              "day": 1,
+              "rno": 12,
+              "course": 3,
+              "st": 0.12,
+              "finish": 4
+            },
+            {
+              "day": 2,
+              "rno": 10,
+              "course": 1,
+              "st": 0.16,
+              "finish": 1
+            }
+          ],
+          "motorNo": 64,
+          "motor2renTsusan": 32.1,
+          "motor2renTsusanAvg": 38.4,
+          "motorSetsu": {
+            "runs": 3,
+            "niren": 1,
+            "rate": 33.3
+          },
+          "zenkokuWinRate": 7.63,
+          "tochiWinRate": 6.97,
+          "tochiHistory": null,
+          "fCount": 0,
+          "stSetsu": [
+            0.15,
+            0.16
+          ],
+          "stCareer": 0.16,
+          "kimariteType": {
+            "type": "逃げ型",
+            "winCount": 42,
+            "runs": 137,
+            "nige": 24,
+            "sashi": 3,
+            "makuri": 9,
+            "makurisashi": 2,
+            "makuriRate": 21.4,
+            "sashiRate": 7.1,
+            "maezukeRate": 0.0,
+            "maezukeAvg": 0.02,
+            "window": "2026-06-16〜2026-12-15",
+            "source": "racerKimarite.csv"
+          },
+          "why": [
+            "地元勢最上位",
+            "全国勝率最上位"
+          ],
+          "gap": null
+        },
+        {
+          "toban": "5437",
+          "name": "中澤　　里桜",
+          "yomi": null,
+          "grade": "B2",
+          "branch": "香川",
+          "isLocal": true,
+          "finishTrail": [
+            {
+              "day": 1,
+              "rno": 3,
+              "course": 6,
+              "st": 0.07,
+              "finish": 6
+            },
+            {
+              "day": 2,
+              "rno": 4,
+              "course": 5,
+              "st": 0.13,
+              "finish": 3
+            },
+            {
+              "day": 2,
+              "rno": 8,
+              "course": 6,
+              "st": 0.17,
+              "finish": 6
+            }
+          ],
+          "motorNo": 23,
+          "motor2renTsusan": 49.2,
+          "motor2renTsusanAvg": 38.4,
+          "motorSetsu": {
+            "runs": 3,
+            "niren": 0,
+            "rate": 0.0
+          },
+          "zenkokuWinRate": 1.67,
+          "tochiWinRate": 1.6,
+          "tochiHistory": null,
+          "fCount": 0,
+          "stSetsu": [
+            0.07,
+            0.15
+          ],
+          "stCareer": 0.23,
+          "kimariteType": {
+            "type": null,
+            "winCount": 0,
+            "runs": 70,
+            "nige": 0,
+            "sashi": 0,
+            "makuri": 0,
+            "makurisashi": 0,
+            "makuriRate": null,
+            "sashiRate": null,
+            "maezukeRate": 0.0,
+            "maezukeAvg": -0.24,
+            "window": "2026-06-16〜2026-12-15",
+            "source": "racerKimarite.csv"
+          },
+          "why": [
+            "上位機×低勝率"
+          ],
+          "gap": {
+            "motorRank": 2,
+            "winRank": 41,
+            "n": 43,
+            "motorRuns": 60,
+            "basis": "当日出走者43人の中の順位（通算2連率・全国勝率）"
+          }
+        },
+        {
+          "toban": "5043",
+          "name": "中村　　日向",
+          "yomi": null,
+          "grade": "A1",
+          "branch": "香川",
+          "isLocal": true,
+          "finishTrail": [
+            {
+              "day": 1,
+              "rno": 7,
+              "course": 4,
+              "st": 0.22,
+              "finish": 2
+            },
+            {
+              "day": 1,
+              "rno": 12,
+              "course": 1,
+              "st": 0.11,
+              "finish": 1
+            },
+            {
+              "day": 2,
+              "rno": 3,
+              "course": 3,
+              "st": 0.1,
+              "finish": 2
+            },
+            {
+              "day": 2,
+              "rno": 9,
+              "course": 5,
+              "st": 0.14,
+              "finish": 2
+            }
+          ],
+          "motorNo": 21,
+          "motor2renTsusan": 39.7,
+          "motor2renTsusanAvg": 38.4,
+          "motorSetsu": {
+            "runs": 4,
+            "niren": 4,
+            "rate": 100.0
+          },
+          "zenkokuWinRate": 6.88,
+          "tochiWinRate": 6.85,
+          "tochiHistory": null,
+          "fCount": 0,
+          "stSetsu": [
+            0.165,
+            0.12
+          ],
+          "stCareer": 0.13,
+          "kimariteType": {
+            "type": "逃げ型",
+            "winCount": 46,
+            "runs": 144,
+            "nige": 26,
+            "sashi": 5,
+            "makuri": 7,
+            "makurisashi": 7,
+            "makuriRate": 15.2,
+            "sashiRate": 10.9,
+            "maezukeRate": 0.0,
+            "maezukeAvg": 0.01,
+            "window": "2026-06-16〜2026-12-15",
+            "source": "racerKimarite.csv"
+          },
+          "why": [
+            "今節2連対最多"
+          ],
+          "gap": null
+        }
+      ],
+      "angles": {
+        "basis": "丸亀の直近365日2275レースでの実測率",
+        "priorityRule": "重要度 = -log10(実測率) x 3（上限10）。レースは最上位の型に、同レースの他の型1つにつき0.5を足す",
+        "pillar": {
+          "scope": "race",
+          "rno": 1,
+          "type": "万舟",
+          "priority": 2.3,
+          "note": null
+        },
+        "races": [
+          {
+            "rno": 1,
+            "winner": "松下 知幸",
+            "winnerToban": "3910",
+            "course": 4,
+            "priority": 2.3,
+            "tags": [
+              {
+                "type": "万舟",
+                "value": 22820,
+                "threshold": 10000,
+                "rate": 16.8,
+                "priority": 2.3
+              }
+            ]
+          },
+          {
+            "rno": 4,
+            "winner": "石丸 海渡",
+            "winnerToban": "4772",
+            "course": 2,
+            "priority": 2.3,
+            "tags": [
+              {
+                "type": "万舟",
+                "value": 11030,
+                "threshold": 10000,
+                "rate": 16.8,
+                "priority": 2.3
+              }
+            ]
+          }
+        ],
+        "day": [],
+        "doubleWinners": [
+          {
+            "toban": "4772",
+            "wins": 2
+          }
+        ]
+      },
+      "setsuStreaks": [
+        {
+          "toban": "4772",
+          "name": "石丸　　海渡",
+          "type": "連勝中",
+          "streak": 4,
+          "runs": 4
+        }
+      ],
+      "localRacers": [
+        {
+          "toban": "4776",
+          "name": "竹田　　和哉",
+          "branch": "香川",
+          "summary": "A1・全国勝率7.63・当地2連率50.34%"
+        },
+        {
+          "toban": "5257",
+          "name": "西丸　侑太朗",
+          "branch": "香川",
+          "summary": "A1・全国勝率6.96・当地2連率42.78%"
+        },
+        {
+          "toban": "5043",
+          "name": "中村　　日向",
+          "branch": "香川",
+          "summary": "A1・全国勝率6.88・当地2連率51.61%"
+        },
+        {
+          "toban": "4030",
+          "name": "森高　　一真",
+          "branch": "香川",
+          "summary": "A1・全国勝率6.86・当地2連率48.09%"
+        },
+        {
+          "toban": "4852",
+          "name": "川原　　祐明",
+          "branch": "香川",
+          "summary": "A1・全国勝率6.80・当地2連率46.20%"
+        },
+        {
+          "toban": "5224",
+          "name": "西岡　　顕心",
+          "branch": "香川",
+          "summary": "A1・全国勝率6.68・当地2連率48.83%"
+        },
+        {
+          "toban": "4931",
+          "name": "木谷　　賢太",
+          "branch": "香川",
+          "summary": "A1・全国勝率6.66・当地2連率51.30%"
+        },
+        {
+          "toban": "4772",
+          "name": "石丸　　海渡",
+          "branch": "香川",
+          "summary": "A1・全国勝率6.65・当地2連率51.08%"
+        },
+        {
+          "toban": "5298",
+          "name": "水谷　　理人",
+          "branch": "香川",
+          "summary": "A1・全国勝率6.60・当地2連率42.25%"
+        },
+        {
+          "toban": "3541",
+          "name": "三嶌　　誠司",
+          "branch": "香川",
+          "summary": "A2・全国勝率6.59・当地2連率50.77%"
+        },
+        {
+          "toban": "5136",
+          "name": "濱野　　斗馬",
+          "branch": "香川",
+          "summary": "A1・全国勝率6.57・当地2連率50.62%"
+        },
+        {
+          "toban": "4529",
+          "name": "嶋　　　義信",
+          "branch": "香川",
+          "summary": "A1・全国勝率6.45・当地2連率37.62%"
+        },
+        {
+          "toban": "4459",
+          "name": "片岡　　雅裕",
+          "branch": "香川",
+          "summary": "A2・全国勝率6.43・当地2連率53.24%"
+        },
+        {
+          "toban": "3837",
+          "name": "秋山　　広一",
+          "branch": "香川",
+          "summary": "A2・全国勝率6.40・当地2連率44.08%"
+        },
+        {
+          "toban": "5352",
+          "name": "西岡　　蒼志",
+          "branch": "香川",
+          "summary": "B1・全国勝率6.23・当地2連率19.75%"
+        },
+        {
+          "toban": "3908",
+          "name": "重成　　一人",
+          "branch": "香川",
+          "summary": "A1・全国勝率6.18・当地2連率45.08%"
+        },
+        {
+          "toban": "5299",
+          "name": "西丸　　敦基",
+          "branch": "香川",
+          "summary": "A2・全国勝率6.13・当地2連率31.73%"
+        },
+        {
+          "toban": "4348",
+          "name": "宮崎　　　奨",
+          "branch": "香川",
+          "summary": "A2・全国勝率5.96・当地2連率40.00%"
+        },
+        {
+          "toban": "5037",
+          "name": "田頭　　虎親",
+          "branch": "香川",
+          "summary": "B1・全国勝率5.87・当地2連率40.00%"
+        },
+        {
+          "toban": "4331",
+          "name": "三好　　勇人",
+          "branch": "香川",
+          "summary": "A2・全国勝率5.57・当地2連率40.23%"
+        },
+        {
+          "toban": "4260",
+          "name": "中越　　博紀",
+          "branch": "香川",
+          "summary": "B1・全国勝率5.55・当地2連率35.71%"
+        },
+        {
+          "toban": "4154",
+          "name": "森安　　弘雅",
+          "branch": "香川",
+          "summary": "B1・全国勝率5.31・当地2連率32.24%"
+        },
+        {
+          "toban": "3907",
+          "name": "村越　　　篤",
+          "branch": "香川",
+          "summary": "B1・全国勝率5.28・当地2連率38.03%"
+        },
+        {
+          "toban": "5241",
+          "name": "門田　　　栞",
+          "branch": "香川",
+          "summary": "B1・全国勝率4.96・当地2連率27.61%"
+        },
+        {
+          "toban": "3478",
+          "name": "嶋田　　貴支",
+          "branch": "香川",
+          "summary": "B1・全国勝率4.82・当地2連率25.66%"
+        },
+        {
+          "toban": "5032",
+          "name": "谷口　　知優",
+          "branch": "香川",
+          "summary": "A2・全国勝率4.81・当地2連率33.04%"
+        },
+        {
+          "toban": "3401",
+          "name": "上田　　隆章",
+          "branch": "香川",
+          "summary": "B1・全国勝率4.69・当地2連率30.61%"
+        },
+        {
+          "toban": "5291",
+          "name": "三嶌　こころ",
+          "branch": "香川",
+          "summary": "B1・全国勝率4.65・当地2連率11.11%"
+        },
+        {
+          "toban": "3442",
+          "name": "宮武　　英司",
+          "branch": "香川",
+          "summary": "B1・全国勝率4.56・当地2連率28.45%"
+        },
+        {
+          "toban": "4010",
+          "name": "越智　　照浩",
+          "branch": "香川",
+          "summary": "B1・全国勝率4.51・当地2連率15.69%"
+        },
+        {
+          "toban": "3568",
+          "name": "木村　　光宏",
+          "branch": "香川",
+          "summary": "B1・全国勝率4.48・当地2連率30.23%"
+        },
+        {
+          "toban": "3710",
+          "name": "吉永　　泰弘",
+          "branch": "香川",
+          "summary": "B1・全国勝率4.42・当地2連率23.58%"
+        },
+        {
+          "toban": "5265",
+          "name": "大廣　　咲季",
+          "branch": "香川",
+          "summary": "B1・全国勝率4.18・当地2連率11.11%"
+        },
+        {
+          "toban": "3910",
+          "name": "松下　　知幸",
+          "branch": "香川",
+          "summary": "B1・全国勝率4.18・当地2連率20.47%"
+        },
+        {
+          "toban": "3509",
+          "name": "池　　　千夏",
+          "branch": "香川",
+          "summary": "B1・全国勝率4.13・当地2連率24.71%"
+        },
+        {
+          "toban": "3701",
+          "name": "大西　　隆洋",
+          "branch": "香川",
+          "summary": "B1・全国勝率4.01・当地2連率21.55%"
+        },
+        {
+          "toban": "3832",
+          "name": "下田　　哲也",
+          "branch": "香川",
+          "summary": "B2・全国勝率3.98・当地2連率23.08%"
+        },
+        {
+          "toban": "3660",
+          "name": "長谷川　親王",
+          "branch": "香川",
+          "summary": "B1・全国勝率3.91・当地2連率13.68%"
+        },
+        {
+          "toban": "3578",
+          "name": "塩田　　雄一",
+          "branch": "香川",
+          "summary": "B1・全国勝率3.84・当地2連率23.58%"
+        },
+        {
+          "toban": "5453",
+          "name": "久保　　翔耶",
+          "branch": "香川",
+          "summary": "B2・全国勝率2.07・当地2連率7.41%"
+        },
+        {
+          "toban": "5437",
+          "name": "中澤　　里桜",
+          "branch": "香川",
+          "summary": "B2・全国勝率1.67・当地2連率8.00%"
+        },
+        {
+          "toban": "5488",
+          "name": "天堵　　基華",
+          "branch": "香川",
+          "summary": "B2・全国勝率1.58・当地2連率0.00%"
+        },
+        {
+          "toban": "5477",
+          "name": "中井　　海仁",
+          "branch": "香川",
+          "summary": "B2・全国勝率1.13・当地2連率0.00%"
+        }
+      ],
+      "styleHistory": [
+        "群像型",
+        "展望型",
+        "人物型"
+      ],
+      "prevArticle": {
+        "exists": true,
+        "title": "石丸、0.8%の恵まれ",
+        "body": "丸亀4R、4号艇石丸海渡が「恵まれ」で1着を奪い、配当は230円だった。丸亀の直近365日2263レースの実測で、この決まり手は0.8%の確率にあたる。観察点だった12Rドリームは、4号艇の竹田和哉が3コースから4着に終わった。市長杯争奪ＢＯＡＴＲＡＣＥまるがめ大賞は２日目を迎えている。\n\n■ 万舟2本、年間並み\n前日は12レース中2レースが万舟で、丸亀の年間実測16.8%とほぼ同じ水準だった。6Rは1号艇の逃げで13,220円、7Rは3号艇のまくり差しで11,990円が付いた。\n\n■ 竹田、2戦とも4着\n地元・全国勝率最上位の竹田和哉(A1)は、前日6R・12Rともに4着に終えた。64号機の通算2連率32.1%は場平均38.2%を下回り、今節はここまで2走0連対としている。本人は「後半も微妙だった」と話す（丸亀の出走表より）。\n\n■ 中澤里桜、機力ズレ継続\nB2の中澤里桜は、通算2連率で見ると当日出走43人中2位につける23号機を引くが、全国勝率では41位にとどまる。通算2連率は歴代の乗り手の成績を含む数字で、前日3Rは6コースから6着に終えた。今節はここまで1走0連対としている。\n\n■ 中村、今節2戦2連対\n今節2連対最多の中村日向(A1)は、前日7Rが2着、12Rは1号艇から1着を奪った。全国勝率6.88、当地勝率6.85を持ち、今節はここまで2走2連対としている。\n\n■ 12Rドリーム、石丸の17号機\n12Rドリームは20:36締切。3号艇に入った石丸海渡(A1)は、前日4Rを「恵まれ」で制した選手だ。17号機の通算2連率は35.71%、今節はここまで2走2連対としている。初日前検後に「そのままでいって悪い感じはしなかった」と話した石丸は（丸亀の出走表より）、その4Rを恵まれの1着で終えた。6号艇は前日7Rをまくり差しで制しており、4号機はF1を抱えながら今節も2走2連対としている。1号艇森高一真は31.67%、2号艇川原祐明は47.92%としている。観察点は12Rドリーム、前日に「恵まれ」で1着を奪った石丸海渡の走りに絞られる。",
+        "styleType": "群像型",
+        "watchPoint": "観察点は12Rドリーム、前日に「恵まれ」で1着を奪った石丸海渡の走りに絞られる。"
+      },
+      "todayProgram": {
+        "asOfCard": "20270101",
+        "races": [
+          {
+            "rno": 1,
+            "kikaku": "予選",
+            "deadline": "15:23",
+            "boats": [
+              {
+                "waku": 1,
+                "toban": "5136",
+                "name": "濱野　　斗馬",
+                "grade": "A1",
+                "motorNo": 14,
+                "motor2Tsusan": 43.86,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 4,
+                  "niren": 2,
+                  "rate": 50.0
+                },
+                "tochiWin": 6.65,
+                "stAvg": 0.14,
+                "f": 1,
+                "l": 0
+              },
+              {
+                "waku": 2,
+                "toban": "5291",
+                "name": "三嶌　こころ",
+                "grade": "B1",
+                "motorNo": 37,
+                "motor2Tsusan": 35.48,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 4,
+                  "niren": 1,
+                  "rate": 25.0
+                },
+                "tochiWin": 3.14,
+                "stAvg": 0.23,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 3,
+                "toban": "5032",
+                "name": "谷口　　知優",
+                "grade": "A2",
+                "motorNo": 35,
+                "motor2Tsusan": 39.34,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 4,
+                  "niren": 2,
+                  "rate": 50.0
+                },
+                "tochiWin": 5.25,
+                "stAvg": 0.16,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 4,
+                "toban": "5241",
+                "name": "門田　　　栞",
+                "grade": "B1",
+                "motorNo": 62,
+                "motor2Tsusan": 39.34,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 3,
+                  "niren": 0,
+                  "rate": 0.0
+                },
+                "tochiWin": 4.65,
+                "stAvg": 0.18,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 5,
+                "toban": "5352",
+                "name": "西岡　　蒼志",
+                "grade": "B1",
+                "motorNo": 50,
+                "motor2Tsusan": 38.1,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 4,
+                  "niren": 1,
+                  "rate": 25.0
+                },
+                "tochiWin": 3.73,
+                "stAvg": 0.16,
+                "f": 1,
+                "l": 0
+              },
+              {
+                "waku": 6,
+                "toban": "5437",
+                "name": "中澤　　里桜",
+                "grade": "B2",
+                "motorNo": 23,
+                "motor2Tsusan": 49.15,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 3,
+                  "niren": 0,
+                  "rate": 0.0
+                },
+                "tochiWin": 1.6,
+                "stAvg": 0.23,
+                "f": 0,
+                "l": 0
+              }
+            ]
+          },
+          {
+            "rno": 2,
+            "kikaku": "予選",
+            "deadline": "15:49",
+            "boats": [
+              {
+                "waku": 1,
+                "toban": "3660",
+                "name": "長谷川　親王",
+                "grade": "B1",
+                "motorNo": 58,
+                "motor2Tsusan": 40.0,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 3,
+                  "niren": 0,
+                  "rate": 0.0
+                },
+                "tochiWin": 3.85,
+                "stAvg": 0.19,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 2,
+                "toban": "4776",
+                "name": "竹田　　和哉",
+                "grade": "A1",
+                "motorNo": 64,
+                "motor2Tsusan": 32.14,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 3,
+                  "niren": 1,
+                  "rate": 33.3
+                },
+                "tochiWin": 6.97,
+                "stAvg": 0.16,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 3,
+                "toban": "3509",
+                "name": "池　　　千夏",
+                "grade": "B1",
+                "motorNo": 28,
+                "motor2Tsusan": 29.69,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 3,
+                  "niren": 0,
+                  "rate": 0.0
+                },
+                "tochiWin": 4.42,
+                "stAvg": 0.15,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 4,
+                "toban": "3578",
+                "name": "塩田　　雄一",
+                "grade": "B1",
+                "motorNo": 5,
+                "motor2Tsusan": 46.43,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 3,
+                  "niren": 1,
+                  "rate": 33.3
+                },
+                "tochiWin": 4.28,
+                "stAvg": 0.18,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 5,
+                "toban": "3442",
+                "name": "宮武　　英司",
+                "grade": "B1",
+                "motorNo": 18,
+                "motor2Tsusan": 44.64,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 3,
+                  "niren": 0,
+                  "rate": 0.0
+                },
+                "tochiWin": 5.01,
+                "stAvg": 0.16,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 6,
+                "toban": "4154",
+                "name": "森安　　弘雅",
+                "grade": "B1",
+                "motorNo": 52,
+                "motor2Tsusan": 27.42,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 2,
+                  "niren": 0,
+                  "rate": 0.0
+                },
+                "tochiWin": 5.13,
+                "stAvg": 0.2,
+                "f": 1,
+                "l": 0
+              }
+            ]
+          },
+          {
+            "rno": 3,
+            "kikaku": "予選",
+            "deadline": "16:17",
+            "boats": [
+              {
+                "waku": 1,
+                "toban": "5037",
+                "name": "田頭　　虎親",
+                "grade": "B1",
+                "motorNo": 20,
+                "motor2Tsusan": 35.94,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 3,
+                  "niren": 0,
+                  "rate": 0.0
+                },
+                "tochiWin": 5.83,
+                "stAvg": 0.18,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 2,
+                "toban": "5257",
+                "name": "西丸　侑太朗",
+                "grade": "A1",
+                "motorNo": 8,
+                "motor2Tsusan": 41.38,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 3,
+                  "niren": 2,
+                  "rate": 66.7
+                },
+                "tochiWin": 6.21,
+                "stAvg": 0.16,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 3,
+                "toban": "5265",
+                "name": "大廣　　咲季",
+                "grade": "B1",
+                "motorNo": 47,
+                "motor2Tsusan": 46.67,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 3,
+                  "niren": 1,
+                  "rate": 33.3
+                },
+                "tochiWin": 3.23,
+                "stAvg": 0.15,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 4,
+                "toban": "4260",
+                "name": "中越　　博紀",
+                "grade": "B1",
+                "motorNo": 29,
+                "motor2Tsusan": 33.33,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 4,
+                  "niren": 2,
+                  "rate": 50.0
+                },
+                "tochiWin": 5.36,
+                "stAvg": 0.19,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 5,
+                "toban": "5477",
+                "name": "中井　　海仁",
+                "grade": "B2",
+                "motorNo": 26,
+                "motor2Tsusan": 43.08,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 3,
+                  "niren": 0,
+                  "rate": 0.0
+                },
+                "tochiWin": 1.0,
+                "stAvg": null,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 6,
+                "toban": "4010",
+                "name": "越智　　照浩",
+                "grade": "B1",
+                "motorNo": 44,
+                "motor2Tsusan": 37.5,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 3,
+                  "niren": 0,
+                  "rate": 0.0
+                },
+                "tochiWin": 4.0,
+                "stAvg": 0.17,
+                "f": 0,
+                "l": 0
+              }
+            ]
+          },
+          {
+            "rno": 4,
+            "kikaku": "予選",
+            "deadline": "16:45",
+            "boats": [
+              {
+                "waku": 1,
+                "toban": "3907",
+                "name": "村越　　　篤",
+                "grade": "B1",
+                "motorNo": 19,
+                "motor2Tsusan": 42.19,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 4,
+                  "niren": 0,
+                  "rate": 0.0
+                },
+                "tochiWin": 5.59,
+                "stAvg": 0.16,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 2,
+                "toban": "3710",
+                "name": "吉永　　泰弘",
+                "grade": "B1",
+                "motorNo": 36,
+                "motor2Tsusan": 31.25,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 3,
+                  "niren": 1,
+                  "rate": 33.3
+                },
+                "tochiWin": 4.61,
+                "stAvg": 0.18,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 3,
+                "toban": "3401",
+                "name": "上田　　隆章",
+                "grade": "B1",
+                "motorNo": 65,
+                "motor2Tsusan": 44.07,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 3,
+                  "niren": 1,
+                  "rate": 33.3
+                },
+                "tochiWin": 4.71,
+                "stAvg": 0.22,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 4,
+                "toban": "5224",
+                "name": "西岡　　顕心",
+                "grade": "A1",
+                "motorNo": 63,
+                "motor2Tsusan": 33.93,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 3,
+                  "niren": 3,
+                  "rate": 100.0
+                },
+                "tochiWin": 7.0,
+                "stAvg": 0.15,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 5,
+                "toban": "5453",
+                "name": "久保　　翔耶",
+                "grade": "B2",
+                "motorNo": 11,
+                "motor2Tsusan": 34.43,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 3,
+                  "niren": 0,
+                  "rate": 0.0
+                },
+                "tochiWin": 2.19,
+                "stAvg": null,
+                "f": 1,
+                "l": 0
+              },
+              {
+                "waku": 6,
+                "toban": "4348",
+                "name": "宮崎　　　奨",
+                "grade": "A2",
+                "motorNo": 48,
+                "motor2Tsusan": 46.88,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 3,
+                  "niren": 1,
+                  "rate": 33.3
+                },
+                "tochiWin": 6.03,
+                "stAvg": 0.17,
+                "f": 0,
+                "l": 0
+              }
+            ]
+          },
+          {
+            "rno": 5,
+            "kikaku": "予選",
+            "deadline": "17:11",
+            "boats": [
+              {
+                "waku": 1,
+                "toban": "3568",
+                "name": "木村　　光宏",
+                "grade": "B1",
+                "motorNo": 6,
+                "motor2Tsusan": 28.13,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 3,
+                  "niren": 1,
+                  "rate": 33.3
+                },
+                "tochiWin": 5.09,
+                "stAvg": 0.17,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 2,
+                "toban": "3910",
+                "name": "松下　　知幸",
+                "grade": "B1",
+                "motorNo": 60,
+                "motor2Tsusan": 32.26,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 3,
+                  "niren": 2,
+                  "rate": 66.7
+                },
+                "tochiWin": 4.26,
+                "stAvg": 0.17,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 3,
+                "toban": "3478",
+                "name": "嶋田　　貴支",
+                "grade": "B1",
+                "motorNo": 49,
+                "motor2Tsusan": 37.7,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 4,
+                  "niren": 1,
+                  "rate": 25.0
+                },
+                "tochiWin": 5.07,
+                "stAvg": 0.17,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 4,
+                "toban": "4852",
+                "name": "川原　　祐明",
+                "grade": "A1",
+                "motorNo": 46,
+                "motor2Tsusan": 47.92,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 3,
+                  "niren": 2,
+                  "rate": 66.7
+                },
+                "tochiWin": 6.65,
+                "stAvg": 0.15,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 5,
+                "toban": "5299",
+                "name": "西丸　　敦基",
+                "grade": "A2",
+                "motorNo": 15,
+                "motor2Tsusan": 37.29,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 4,
+                  "niren": 2,
+                  "rate": 50.0
+                },
+                "tochiWin": 5.01,
+                "stAvg": 0.15,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 6,
+                "toban": "5488",
+                "name": "天堵　　基華",
+                "grade": "B2",
+                "motorNo": 32,
+                "motor2Tsusan": 44.64,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 3,
+                  "niren": 0,
+                  "rate": 0.0
+                },
+                "tochiWin": 2.0,
+                "stAvg": null,
+                "f": 0,
+                "l": 0
+              }
+            ]
+          },
+          {
+            "rno": 6,
+            "kikaku": "かけうどん６",
+            "deadline": "17:36",
+            "boats": [
+              {
+                "waku": 1,
+                "toban": "3541",
+                "name": "三嶌　　誠司",
+                "grade": "A2",
+                "motorNo": 25,
+                "motor2Tsusan": 31.25,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 3,
+                  "niren": 1,
+                  "rate": 33.3
+                },
+                "tochiWin": 6.57,
+                "stAvg": 0.17,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 2,
+                "toban": "4529",
+                "name": "嶋　　　義信",
+                "grade": "A1",
+                "motorNo": 3,
+                "motor2Tsusan": 32.81,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 3,
+                  "niren": 2,
+                  "rate": 66.7
+                },
+                "tochiWin": 5.57,
+                "stAvg": 0.14,
+                "f": 1,
+                "l": 0
+              },
+              {
+                "waku": 3,
+                "toban": "4030",
+                "name": "森高　　一真",
+                "grade": "A1",
+                "motorNo": 51,
+                "motor2Tsusan": 31.67,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 4,
+                  "niren": 2,
+                  "rate": 50.0
+                },
+                "tochiWin": 7.11,
+                "stAvg": 0.14,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 4,
+                "toban": "3509",
+                "name": "池　　　千夏",
+                "grade": "B1",
+                "motorNo": 28,
+                "motor2Tsusan": 29.69,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 3,
+                  "niren": 0,
+                  "rate": 0.0
+                },
+                "tochiWin": 4.42,
+                "stAvg": 0.15,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 5,
+                "toban": "5437",
+                "name": "中澤　　里桜",
+                "grade": "B2",
+                "motorNo": 23,
+                "motor2Tsusan": 49.15,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 3,
+                  "niren": 0,
+                  "rate": 0.0
+                },
+                "tochiWin": 1.6,
+                "stAvg": 0.23,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 6,
+                "toban": "3832",
+                "name": "下田　　哲也",
+                "grade": "B2",
+                "motorNo": 39,
+                "motor2Tsusan": 33.9,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 2,
+                  "niren": 0,
+                  "rate": 0.0
+                },
+                "tochiWin": 4.41,
+                "stAvg": 0.15,
+                "f": 1,
+                "l": 0
+              }
+            ]
+          },
+          {
+            "rno": 7,
+            "kikaku": "ざるうどん７",
+            "deadline": "18:03",
+            "boats": [
+              {
+                "waku": 1,
+                "toban": "5043",
+                "name": "中村　　日向",
+                "grade": "A1",
+                "motorNo": 21,
+                "motor2Tsusan": 39.66,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 4,
+                  "niren": 4,
+                  "rate": 100.0
+                },
+                "tochiWin": 6.85,
+                "stAvg": 0.13,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 2,
+                "toban": "3660",
+                "name": "長谷川　親王",
+                "grade": "B1",
+                "motorNo": 58,
+                "motor2Tsusan": 40.0,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 3,
+                  "niren": 0,
+                  "rate": 0.0
+                },
+                "tochiWin": 3.85,
+                "stAvg": 0.19,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 3,
+                "toban": "3701",
+                "name": "大西　　隆洋",
+                "grade": "B1",
+                "motorNo": 22,
+                "motor2Tsusan": 42.86,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 3,
+                  "niren": 1,
+                  "rate": 33.3
+                },
+                "tochiWin": 4.07,
+                "stAvg": 0.16,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 4,
+                "toban": "5136",
+                "name": "濱野　　斗馬",
+                "grade": "A1",
+                "motorNo": 14,
+                "motor2Tsusan": 43.86,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 4,
+                  "niren": 2,
+                  "rate": 50.0
+                },
+                "tochiWin": 6.65,
+                "stAvg": 0.14,
+                "f": 1,
+                "l": 0
+              },
+              {
+                "waku": 5,
+                "toban": "4459",
+                "name": "片岡　　雅裕",
+                "grade": "A2",
+                "motorNo": 38,
+                "motor2Tsusan": 54.39,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 3,
+                  "niren": 0,
+                  "rate": 0.0
+                },
+                "tochiWin": 7.34,
+                "stAvg": 0.12,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 6,
+                "toban": "5477",
+                "name": "中井　　海仁",
+                "grade": "B2",
+                "motorNo": 26,
+                "motor2Tsusan": 43.08,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 3,
+                  "niren": 0,
+                  "rate": 0.0
+                },
+                "tochiWin": 1.0,
+                "stAvg": null,
+                "f": 0,
+                "l": 0
+              }
+            ]
+          },
+          {
+            "rno": 8,
+            "kikaku": "釜揚げ８",
+            "deadline": "18:40",
+            "boats": [
+              {
+                "waku": 1,
+                "toban": "5298",
+                "name": "水谷　　理人",
+                "grade": "A1",
+                "motorNo": 4,
+                "motor2Tsusan": 32.84,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 4,
+                  "niren": 3,
+                  "rate": 75.0
+                },
+                "tochiWin": 5.78,
+                "stAvg": 0.16,
+                "f": 1,
+                "l": 0
+              },
+              {
+                "waku": 2,
+                "toban": "4931",
+                "name": "木谷　　賢太",
+                "grade": "A1",
+                "motorNo": 2,
+                "motor2Tsusan": 35.59,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 3,
+                  "niren": 1,
+                  "rate": 33.3
+                },
+                "tochiWin": 6.89,
+                "stAvg": 0.15,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 3,
+                "toban": "3442",
+                "name": "宮武　　英司",
+                "grade": "B1",
+                "motorNo": 18,
+                "motor2Tsusan": 44.64,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 3,
+                  "niren": 0,
+                  "rate": 0.0
+                },
+                "tochiWin": 5.01,
+                "stAvg": 0.16,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 4,
+                "toban": "4331",
+                "name": "三好　　勇人",
+                "grade": "A2",
+                "motorNo": 16,
+                "motor2Tsusan": 32.79,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 4,
+                  "niren": 0,
+                  "rate": 0.0
+                },
+                "tochiWin": 6.12,
+                "stAvg": 0.16,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 5,
+                "toban": "5265",
+                "name": "大廣　　咲季",
+                "grade": "B1",
+                "motorNo": 47,
+                "motor2Tsusan": 46.67,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 3,
+                  "niren": 1,
+                  "rate": 33.3
+                },
+                "tochiWin": 3.23,
+                "stAvg": 0.15,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 6,
+                "toban": "5453",
+                "name": "久保　　翔耶",
+                "grade": "B2",
+                "motorNo": 11,
+                "motor2Tsusan": 34.43,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 3,
+                  "niren": 0,
+                  "rate": 0.0
+                },
+                "tochiWin": 2.19,
+                "stAvg": null,
+                "f": 1,
+                "l": 0
+              }
+            ]
+          },
+          {
+            "rno": 9,
+            "kikaku": "予選",
+            "deadline": "19:11",
+            "boats": [
+              {
+                "waku": 1,
+                "toban": "3908",
+                "name": "重成　　一人",
+                "grade": "A1",
+                "motorNo": 53,
+                "motor2Tsusan": 29.31,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 4,
+                  "niren": 1,
+                  "rate": 25.0
+                },
+                "tochiWin": 6.57,
+                "stAvg": 0.15,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 2,
+                "toban": "3837",
+                "name": "秋山　　広一",
+                "grade": "A2",
+                "motorNo": 45,
+                "motor2Tsusan": 38.46,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 4,
+                  "niren": 2,
+                  "rate": 50.0
+                },
+                "tochiWin": 6.26,
+                "stAvg": 0.17,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 3,
+                "toban": "4010",
+                "name": "越智　　照浩",
+                "grade": "B1",
+                "motorNo": 44,
+                "motor2Tsusan": 37.5,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 3,
+                  "niren": 0,
+                  "rate": 0.0
+                },
+                "tochiWin": 4.0,
+                "stAvg": 0.17,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 4,
+                "toban": "3401",
+                "name": "上田　　隆章",
+                "grade": "B1",
+                "motorNo": 65,
+                "motor2Tsusan": 44.07,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 3,
+                  "niren": 1,
+                  "rate": 33.3
+                },
+                "tochiWin": 4.71,
+                "stAvg": 0.22,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 5,
+                "toban": "4772",
+                "name": "石丸　　海渡",
+                "grade": "A1",
+                "motorNo": 17,
+                "motor2Tsusan": 35.71,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 4,
+                  "niren": 4,
+                  "rate": 100.0
+                },
+                "tochiWin": 6.76,
+                "stAvg": 0.11,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 6,
+                "toban": "3910",
+                "name": "松下　　知幸",
+                "grade": "B1",
+                "motorNo": 60,
+                "motor2Tsusan": 32.26,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 3,
+                  "niren": 2,
+                  "rate": 66.7
+                },
+                "tochiWin": 4.26,
+                "stAvg": 0.17,
+                "f": 0,
+                "l": 0
+              }
+            ]
+          },
+          {
+            "rno": 10,
+            "kikaku": "予選選抜",
+            "deadline": "19:42",
+            "boats": [
+              {
+                "waku": 1,
+                "toban": "4852",
+                "name": "川原　　祐明",
+                "grade": "A1",
+                "motorNo": 46,
+                "motor2Tsusan": 47.92,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 3,
+                  "niren": 2,
+                  "rate": 66.7
+                },
+                "tochiWin": 6.65,
+                "stAvg": 0.15,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 2,
+                "toban": "3541",
+                "name": "三嶌　　誠司",
+                "grade": "A2",
+                "motorNo": 25,
+                "motor2Tsusan": 31.25,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 3,
+                  "niren": 1,
+                  "rate": 33.3
+                },
+                "tochiWin": 6.57,
+                "stAvg": 0.17,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 3,
+                "toban": "5257",
+                "name": "西丸　侑太朗",
+                "grade": "A1",
+                "motorNo": 8,
+                "motor2Tsusan": 41.38,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 3,
+                  "niren": 2,
+                  "rate": 66.7
+                },
+                "tochiWin": 6.21,
+                "stAvg": 0.16,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 4,
+                "toban": "3710",
+                "name": "吉永　　泰弘",
+                "grade": "B1",
+                "motorNo": 36,
+                "motor2Tsusan": 31.25,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 3,
+                  "niren": 1,
+                  "rate": 33.3
+                },
+                "tochiWin": 4.61,
+                "stAvg": 0.18,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 5,
+                "toban": "5032",
+                "name": "谷口　　知優",
+                "grade": "A2",
+                "motorNo": 35,
+                "motor2Tsusan": 39.34,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 4,
+                  "niren": 2,
+                  "rate": 50.0
+                },
+                "tochiWin": 5.25,
+                "stAvg": 0.16,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 6,
+                "toban": "3578",
+                "name": "塩田　　雄一",
+                "grade": "B1",
+                "motorNo": 5,
+                "motor2Tsusan": 46.43,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 3,
+                  "niren": 1,
+                  "rate": 33.3
+                },
+                "tochiWin": 4.28,
+                "stAvg": 0.18,
+                "f": 0,
+                "l": 0
+              }
+            ]
+          },
+          {
+            "rno": 11,
+            "kikaku": "予選選抜",
+            "deadline": "20:13",
+            "boats": [
+              {
+                "waku": 1,
+                "toban": "4776",
+                "name": "竹田　　和哉",
+                "grade": "A1",
+                "motorNo": 64,
+                "motor2Tsusan": 32.14,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 3,
+                  "niren": 1,
+                  "rate": 33.3
+                },
+                "tochiWin": 6.97,
+                "stAvg": 0.16,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 2,
+                "toban": "4348",
+                "name": "宮崎　　　奨",
+                "grade": "A2",
+                "motorNo": 48,
+                "motor2Tsusan": 46.88,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 3,
+                  "niren": 1,
+                  "rate": 33.3
+                },
+                "tochiWin": 6.03,
+                "stAvg": 0.17,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 3,
+                "toban": "4529",
+                "name": "嶋　　　義信",
+                "grade": "A1",
+                "motorNo": 3,
+                "motor2Tsusan": 32.81,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 3,
+                  "niren": 2,
+                  "rate": 66.7
+                },
+                "tochiWin": 5.57,
+                "stAvg": 0.14,
+                "f": 1,
+                "l": 0
+              },
+              {
+                "waku": 4,
+                "toban": "5043",
+                "name": "中村　　日向",
+                "grade": "A1",
+                "motorNo": 21,
+                "motor2Tsusan": 39.66,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 4,
+                  "niren": 4,
+                  "rate": 100.0
+                },
+                "tochiWin": 6.85,
+                "stAvg": 0.13,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 5,
+                "toban": "3568",
+                "name": "木村　　光宏",
+                "grade": "B1",
+                "motorNo": 6,
+                "motor2Tsusan": 28.13,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 3,
+                  "niren": 1,
+                  "rate": 33.3
+                },
+                "tochiWin": 5.09,
+                "stAvg": 0.17,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 6,
+                "toban": "5241",
+                "name": "門田　　　栞",
+                "grade": "B1",
+                "motorNo": 62,
+                "motor2Tsusan": 39.34,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 3,
+                  "niren": 0,
+                  "rate": 0.0
+                },
+                "tochiWin": 4.65,
+                "stAvg": 0.18,
+                "f": 0,
+                "l": 0
+              }
+            ]
+          },
+          {
+            "rno": 12,
+            "kikaku": "予選選抜",
+            "deadline": "20:41",
+            "boats": [
+              {
+                "waku": 1,
+                "toban": "5224",
+                "name": "西岡　　顕心",
+                "grade": "A1",
+                "motorNo": 63,
+                "motor2Tsusan": 33.93,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 3,
+                  "niren": 3,
+                  "rate": 100.0
+                },
+                "tochiWin": 7.0,
+                "stAvg": 0.15,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 2,
+                "toban": "4459",
+                "name": "片岡　　雅裕",
+                "grade": "A2",
+                "motorNo": 38,
+                "motor2Tsusan": 54.39,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 3,
+                  "niren": 0,
+                  "rate": 0.0
+                },
+                "tochiWin": 7.34,
+                "stAvg": 0.12,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 3,
+                "toban": "4931",
+                "name": "木谷　　賢太",
+                "grade": "A1",
+                "motorNo": 2,
+                "motor2Tsusan": 35.59,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 3,
+                  "niren": 1,
+                  "rate": 33.3
+                },
+                "tochiWin": 6.89,
+                "stAvg": 0.15,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 4,
+                "toban": "4030",
+                "name": "森高　　一真",
+                "grade": "A1",
+                "motorNo": 51,
+                "motor2Tsusan": 31.67,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 4,
+                  "niren": 2,
+                  "rate": 50.0
+                },
+                "tochiWin": 7.11,
+                "stAvg": 0.14,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 5,
+                "toban": "5037",
+                "name": "田頭　　虎親",
+                "grade": "B1",
+                "motorNo": 20,
+                "motor2Tsusan": 35.94,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 3,
+                  "niren": 0,
+                  "rate": 0.0
+                },
+                "tochiWin": 5.83,
+                "stAvg": 0.18,
+                "f": 0,
+                "l": 0
+              },
+              {
+                "waku": 6,
+                "toban": "5299",
+                "name": "西丸　　敦基",
+                "grade": "A2",
+                "motorNo": 15,
+                "motor2Tsusan": 37.29,
+                "motor2TsusanAvg": 38.4,
+                "motorSetsu": {
+                  "runs": 4,
+                  "niren": 2,
+                  "rate": 50.0
+                },
+                "tochiWin": 5.01,
+                "stAvg": 0.15,
+                "f": 0,
                 "l": 0
               }
             ]
@@ -21484,5 +25632,5 @@
       }
     }
   ],
-  "readyOnlyAt": "2026-12-31T22:40:46.258829+09:00"
+  "readyOnlyAt": "2026-12-31T23:40:16.158855+09:00"
 }
