@@ -6,7 +6,7 @@
 /* どちらの表示でも、下の段（いつもの場・保存した買い目・注目・朝刊・答え合わせ）は同じ */
 [data-tv="list"] .tm,[data-tv="list"] .m-nxt{display:none}
 [data-tv="map"] .nx,[data-tv="map"] .nx3,[data-tv="map"] .seg,[data-tv="map"] .seg~.sub,[data-tv="map"] #grid,[data-tv="map"] #list,[data-tv="map"] #offL,[data-tv="map"] #lg{display:none!important}
-.m-mp{position:relative;height:clamp(300px,48svh,460px);overflow:hidden;background:linear-gradient(#0f4a59,#1b7480);touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.m-mp{position:relative;height:clamp(300px,48svh,460px);overflow:hidden;background:linear-gradient(#0f4a59,#1b7480);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 .m-mp canvas{position:absolute;inset:0;width:100%;height:100%}
 .m-hd{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;gap:var(--s3);padding:var(--s3) var(--gut) var(--s6);pointer-events:none;background:linear-gradient(rgba(10,58,71,.92) 30%,transparent)}
 .m-hd-l,.m-hd-r{display:flex;flex-direction:column;min-width:0}
@@ -80,3 +80,4 @@
 .m-ln li{border-color:rgba(255,255,255,.2)}
 .m-ln .m-bt i{background:linear-gradient(to left,rgba(255,255,255,.85),rgba(255,255,255,0))}
 .m-leg{background:#0f4a59;border-color:rgba(255,255,255,.2)}.m-leg .m-leg-t{color:#e4f1ee}.m-leg .m-leg-l{background:rgba(255,255,255,.28)}
+@media (max-height:500px){.m-mp{touch-action:pan-y}}

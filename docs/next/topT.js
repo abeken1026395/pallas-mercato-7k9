@@ -128,16 +128,16 @@ $("now").onclick=function(){follow=true;pick(cur,1000);$("nx").focus({preventScr
 $("nL").onclick=function(e){var b=e.target.closest(".m-nr");if(!b)return;follow=false;pick(+b.dataset.i,900);scrollTo({top:0,behavior:RM?"auto":"smooth"});};
 $("nM").onclick=function(){full=true;list();};
 COL.forEach(function(c,i){var b=el("button",0,c[3]);b.type="button";b.setAttribute("aria-pressed",String(i===0));b.onclick=function(){metric=i;[].forEach.call($("ch").children,function(x,k){x.setAttribute("aria-pressed",String(k===i));});water(true);};$("ch").appendChild(b);});
-/* 地図：横に指を動かし始めたら地図が指について動く（縦に始めたらページが動く）。2本指で大きさを変える。離すと少し流れて止まる */
-var pt={},np=0,mv=null,pin=0,coast=0;
-function clampCam(){/* 24場の並び（大村から桐生）から離れすぎない。何もない海に迷い込ませない */cam.lo=Math.max(129.4,Math.min(140.4,cam.lo));var m=33+(cam.lo-129.4)*.28;cam.la=Math.max(m-1,Math.min(m+1.3,cam.la));cam.s=Math.max(1300,Math.min(12000,cam.s));}
+/* 地図：触れている間はどの向きでも地図だけが動き、ページは動かない（2027-01-02 けん）。横向きの低い画面だけは、縦でページが動く。2本指で大きさを変える。離すと少し流れて止まる */
+var low=matchMedia("(max-height:500px)"),pt={},np=0,mv=null,pin=0,coast=0;
+function clampCam(){/* 24場の並び（大村から桐生）から離れすぎない。何もない海に迷い込ませない */cam.lo=Math.max(129.4,Math.min(140.4,cam.lo));var m=33+(cam.lo-129.4)*.28;cam.la=Math.max(m-1.6,Math.min(m+2.2,cam.la));cam.s=Math.max(1300,Math.min(12000,cam.s));}
 function pan(dx,dy){cam={lo:cam.lo-dx/(cam.s*Math.cos(cam.la*RAD))/RAD,la:cam.la+dy/(cam.s*Math.cos(cam.t*RAD))/RAD*.8,s:cam.s,t:cam.t};clampCam();}
 function gap(){var k=Object.keys(pt);return Math.hypot(pt[k[0]].x-pt[k[1]].x,pt[k[0]].y-pt[k[1]].y);}
 function grab(){fly=null;coast=0;mov=true;if(!free){free=true;tick();}}
 box.addEventListener("pointerdown",function(e){if(e.target.closest("button"))return;coast=0;pt[e.pointerId]={x:e.clientX,y:e.clientY};np=Object.keys(pt).length;if(np===1)mv={x0:e.clientX,y0:e.clientY,t:performance.now(),vx:0,vy:0,drag:false};else if(np===2&&R.length){pin=gap();mv=null;grab();}});
 box.addEventListener("pointermove",function(e){var q=pt[e.pointerId];if(!q||!R.length)return;var dx=e.clientX-q.x,dy=e.clientY-q.y;
   if(np===2){q.x=e.clientX;q.y=e.clientY;var g=gap();if(pin>0&&g>0){cam={lo:cam.lo,la:cam.la,s:cam.s*g/pin,t:cam.t};pin=g;pan(dx/2,dy/2);}kick();return;}
-  if(!mv)return;if(!mv.drag){var ax=Math.abs(e.clientX-mv.x0),ay=Math.abs(e.clientY-mv.y0);if(Math.max(ax,ay)<7||(e.pointerType!=="mouse"&&ay>ax))return;mv.drag=true;grab();try{box.setPointerCapture(e.pointerId);}catch(x){}}
+  if(!mv)return;if(!mv.drag){var ax=Math.abs(e.clientX-mv.x0),ay=Math.abs(e.clientY-mv.y0);if(Math.max(ax,ay)<7||(low.matches&&e.pointerType!=="mouse"&&ay>ax))return;mv.drag=true;grab();try{box.setPointerCapture(e.pointerId);}catch(x){}}
   var t=performance.now(),dt=Math.max(1,t-mv.t);mv.vx=mv.vx*.6+dx/dt*.4;mv.vy=mv.vy*.6+dy/dt*.4;mv.t=t;q.x=e.clientX;q.y=e.clientY;pan(dx,dy);kick();});
 function up(e,cancel){var q=pt[e.pointerId];if(!q)return;delete pt[e.pointerId];np=Object.keys(pt).length;if(np)return;pin=0;var m=mv;mv=null;
   if(!m||m.drag){if(m&&!cancel&&!RM&&performance.now()-m.t<80&&Math.hypot(m.vx,m.vy)>.05)coast={vx:m.vx,vy:m.vy,t:performance.now()};else mov=false;kick();return;}
@@ -145,7 +145,8 @@ function up(e,cancel){var q=pt[e.pointerId];if(!q)return;delete pt[e.pointerId];
   hit.forEach(function(h){var d=Math.hypot(h[1]-x,y>h[2]?y-h[2]:y<h[3]?h[3]-y:0);if(d<bd){bd=d;b=h[0];}});if(!b)return;var s=soon(b),i=s?R.indexOf(s):-1;if(i<0)for(var k=R.length-1;k>=0;k--)if(R[k].j===b){i=k;break;}follow=i===cur;pick(i,900);}
 box.addEventListener("pointerup",function(e){up(e,false);});box.addEventListener("pointercancel",function(e){up(e,true);});
 function glide(ts){if(!coast)return;var dt=Math.min(40,Math.max(0,ts-coast.t));coast.t=ts;pan(coast.vx*dt,coast.vy*dt);var f=Math.pow(.994,dt);coast.vx*=f;coast.vy*=f;if(Math.hypot(coast.vx,coast.vy)<.02){coast=0;mov=false;}}
-/* 水面：横に払うと前後のレースへ。6艇が指について動く */
+box.addEventListener("touchmove",function(e){if(e.cancelable&&!low.matches)e.preventDefault();},{passive:false});
+/* 水面：横に払うと前後のレースへ。6艇が指について動く。斜めに始まった指は横とみなし、はっきり縦のときだけページを動かす */
 var wl=$("ln"),ws=null;
 function wx(x,ms){wl.style.transition=ms?"transform "+ms+"ms cubic-bezier(.23,1,.32,1)":"none";wl.style.transform=x?"translateX("+x+"px)":"";}
 wl.addEventListener("pointerdown",function(e){ws={x:e.clientX,t:performance.now(),on:false,dx:0};});
@@ -153,6 +154,9 @@ wl.addEventListener("pointermove",function(e){if(!ws||!R.length)return;var dx=e.
 function wup(cancel){var w=ws;ws=null;if(!w||!w.on)return;var d=w.dx<0?1:-1,n=sel+d,v=Math.abs(w.dx)/(performance.now()-w.t),L=wl.clientWidth;
   if(cancel||n<0||n>=R.length||(Math.abs(w.dx)<L*.28&&v<.45)){wx(0,RM?0:240);return;}
   follow=n===cur;if(RM){pick(n,0);wx(0,0);return;}wx(-d*L,160);setTimeout(function(){pick(n,800);wx(d*L,0);void wl.offsetWidth;wx(0,280);},160);}
+var tx=0,ty=0,lk=0;
+wl.addEventListener("touchstart",function(e){tx=e.touches[0].clientX;ty=e.touches[0].clientY;lk=0;},{passive:true});
+wl.addEventListener("touchmove",function(e){if(!lk){var ax=Math.abs(e.touches[0].clientX-tx),ay=Math.abs(e.touches[0].clientY-ty);if(ax+ay<3)return;lk=ax*1.7>=ay?1:2;}if(lk===1&&e.cancelable)e.preventDefault();},{passive:false});
 wl.addEventListener("pointerup",function(){wup(false);});wl.addEventListener("pointercancel",function(){wup(true);});
 /* ---------- 読み込み（地図を開いたときに1回だけ） ---------- */
 var on=false,loaded=false;
