@@ -1,0 +1,57 @@
+<!-- データ攻め by 阿部 https://abeken1026395.github.io/pallas-mercato-7k9/ -->
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<base href="../">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<script src="./assets/guard.js"></script>
+<title>【実験場】トップ案T（日本地図）｜データ攻め</title>
+<meta name="author" content="阿部（データ攻め）">
+<link rel="canonical" href="https://abeken1026395.github.io/pallas-mercato-7k9/">
+<link rel="icon" href="./favicon.ico" sizes="any">
+<meta name="theme-color" content="#101516">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" media="print" onload="this.media='all'">
+<!-- 実験場 トップ案T（2027-01-02）：24場を夜の日本地図に置き、締切の順に場から場へ光が進む。場を選ぶと6艇が水面に並び、出走表の数字で並べ替わる。
+     数字は docs/data/todayTop.json と出走表の埋め込みだけ。買い目・確率・予想は扱わない。地図は docs/next/chizuT.json（Natural Earth・パブリックドメイン） -->
+<link rel="stylesheet" href="./assets/dz1base.css?v=1">
+<script src="./assets/dz1frame.js?v=1"></script>
+<link rel="stylesheet" href="./next/topT.css?v=1">
+<link rel="stylesheet" href="./assets/dz1ui.css?v=1">
+</head>
+<body class="tt">
+<script>DZF.head()</script>
+<main id="main">
+<h1 class="vh">データ攻め　今日の締切と24場の地図</h1>
+<section class="mp" id="mp" aria-label="次の締切">
+  <canvas id="land" aria-hidden="true"></canvas><canvas id="live" aria-hidden="true"></canvas>
+  <div class="hd">
+    <div class="hd-l"><span class="hd-k" id="hK">次の締切</span><span class="hd-v" id="hV">&nbsp;</span><span class="hd-n" id="hN">&nbsp;</span></div>
+    <div class="hd-r"><span class="hd-t num" id="hT" aria-live="off">&nbsp;</span><span class="hd-d" id="hD">&nbsp;</span></div>
+  </div>
+  <p class="mp-e" id="mpE" hidden></p>
+  <div class="lg2" id="lg2" hidden><i></i>柱が高い場ほど締切が近い</div>
+  <button type="button" class="now" id="now" hidden>次の締切へ戻る</button>
+</section>
+<div class="leg" id="leg">
+  <button type="button" id="pv" aria-label="前のレースへ"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div class="leg-c"><div class="leg-t"><span id="lA">&nbsp;</span><span id="lB">&nbsp;</span></div><div class="leg-l" aria-hidden="true"><i id="lF"></i><b id="lP"></b></div></div>
+  <button type="button" id="nx" aria-label="次のレースへ"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+</div>
+<section class="wt" aria-labelledby="wH">
+  <h2 id="wH">6艇を数字で並べる</h2>
+  <div class="ch" id="ch" role="group" aria-label="並べる数字"></div>
+  <ol class="ln" id="ln"></ol>
+  <p class="wt-n" id="wN"></p>
+  <a class="go" id="go" href="./racers/">出走表で全部の数字を見る</a>
+</section>
+<section class="nxt" aria-labelledby="nH"><h2 id="nH">このあとの締切</h2><div id="nL"></div><button type="button" class="more" id="nM" hidden></button></section>
+<footer class="ft">舟券の購入は20歳になってから。無理のない範囲で楽しみましょう。<br>ボートレース公式とは関係のない、個人のサイトです。<br>地図：Natural Earth　© 2026 データ攻め　制作・運営 阿部</footer>
+</main>
+<script>DZF.foot("top")</script>
+<script src="./next/topT.js?v=1"></script>
+</body>
+</html>
