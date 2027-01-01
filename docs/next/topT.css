@@ -6,9 +6,9 @@
 /* どちらの表示でも、下の段（いつもの場・保存した買い目・注目・朝刊・答え合わせ）は同じ */
 [data-tv="list"] .tm,[data-tv="list"] .m-nxt{display:none}
 [data-tv="map"] .nx,[data-tv="map"] .nx3,[data-tv="map"] .seg,[data-tv="map"] .seg~.sub,[data-tv="map"] #grid,[data-tv="map"] #list,[data-tv="map"] #offL,[data-tv="map"] #lg{display:none!important}
-.m-mp{position:relative;height:clamp(300px,48svh,460px);overflow:hidden;background:linear-gradient(#0f4a59,#1b7480);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.m-mp{position:relative;height:clamp(300px,48svh,460px);overflow:hidden;background:linear-gradient(var(--m-sea1),var(--m-sea2));touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 .m-mp canvas{position:absolute;inset:0;width:100%;height:100%}
-.m-hd{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;gap:var(--s3);padding:var(--s3) var(--gut) var(--s6);pointer-events:none;background:linear-gradient(rgba(10,58,71,.92) 30%,transparent)}
+.m-hd{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;gap:var(--s3);padding:var(--s3) var(--gut) var(--s6);pointer-events:none;background:linear-gradient(var(--m-haze) 30%,transparent)}
 .m-hd-l,.m-hd-r{display:flex;flex-direction:column;min-width:0}
 .m-hd-r{align-items:flex-end;flex:none}
 .m-hd-k{font-size:var(--t-xs);color:var(--c-text-2);line-height:1.4}
@@ -21,7 +21,7 @@
 .m-hd-t.m-w{font:700 var(--t-lg)/2.2 var(--f-body)}
 .m-hd-d{font-size:var(--t-sm);color:var(--c-text-2)}
 .m-mp-e{position:absolute;left:var(--gut);right:var(--gut);bottom:var(--s6);font-size:var(--t-sm);color:var(--c-text-2)}
-.m-mp::after{content:"";position:absolute;left:0;right:0;bottom:0;height:56px;background:linear-gradient(transparent,rgba(10,58,71,.8));pointer-events:none}
+.m-mp::after{content:"";position:absolute;left:0;right:0;bottom:0;height:56px;background:linear-gradient(transparent,var(--m-haze));pointer-events:none}
 .m-lg2{z-index:1;position:absolute;left:var(--gut);bottom:var(--s2);display:flex;align-items:center;gap:var(--s2);font-size:var(--t-xs);color:var(--c-text-2);pointer-events:none}
 .m-lg2[hidden]{display:none}
 .m-lg2 i{width:2px;height:14px;background:linear-gradient(var(--c-led),transparent)}
@@ -45,7 +45,7 @@
 .m-ch button{min-height:var(--hit);padding:0;border:0;background:none;color:var(--c-text-2);font-size:var(--t-sm);cursor:pointer;transition:transform var(--d-fast) var(--ease-out)}
 .m-ch button[aria-pressed="true"]{color:var(--c-text);font-weight:700;box-shadow:inset 0 -3px 0 var(--c-led)}
 .m-wt{overflow-x:clip}
-.m-ln{list-style:none;margin:0;padding:0;background:linear-gradient(#155a67,#1a717c);touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.m-ln{list-style:none;margin:0;padding:0;background:linear-gradient(var(--m-lane1),var(--m-lane2));touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 .m-ln li{position:relative;display:grid;grid-template-columns:6.5rem 1fr 3.25rem;align-items:center;height:46px;padding:0 var(--gut);border-bottom:1px solid var(--c-rule);overflow:hidden}
 .m-ln .m-nm{display:flex;align-items:center;gap:var(--s2);min-width:0;font-size:var(--t-sm);font-weight:700;white-space:nowrap}
 .m-ln .m-nm b{flex:none;display:grid;place-items:center;width:24px;height:24px;font:400 var(--t-md)/1 var(--f-num)}
@@ -79,5 +79,27 @@
 .m-mp .m-hd-v,.m-ln .m-vl{color:#fff}
 .m-ln li{border-color:rgba(255,255,255,.2)}
 .m-ln .m-bt i{background:linear-gradient(to left,rgba(255,255,255,.85),rgba(255,255,255,0))}
-.m-leg{background:#0f4a59;border-color:rgba(255,255,255,.2)}.m-leg .m-leg-t{color:#e4f1ee}.m-leg .m-leg-l{background:rgba(255,255,255,.28)}
+.m-leg{background:var(--m-leg);border-color:rgba(255,255,255,.2)}.m-leg .m-leg-t{color:#e4f1ee}.m-leg .m-leg-l{background:rgba(255,255,255,.28)}
 @media (max-height:500px){.m-mp{touch-action:pan-y}}
+/* ---------- 配色（2027-01-02 けん「色がずっと地味」）。形は変えず色だけ。data-c で切り替える ---------- */
+html{--m-sea1:#0f4a59;--m-sea2:#1b7480;--m-lane1:#155a67;--m-lane2:#1a717c;--m-leg:#0f4a59;--m-haze:rgba(10,58,71,.9);--m-land1:#4c8069;--m-land2:#5f9a7b;--m-dot:#8fc4a4;--m-far:#3f7f83;--m-coast:rgba(240,252,246,.95);--m-g1:rgba(150,235,225,.16);--m-g2:rgba(150,235,225,.26);--m-edge:#0d3742;--m-ledR:220,250,119}
+/* 晴れ：真昼の水面の青、芝の緑、ブイの黄 */
+html[data-c="hare"]{--c-ink:#08305c;--c-board:#06264b;--c-panel:#0e4079;--c-panel-2:#1a5aa3;--c-rule:#245a94;--c-rule-2:#4484c4;--c-text:#fff;--c-text-2:#d8e9fa;--c-text-3:#b4d0ec;--c-track:#3a74b0;--c-led:#ffe02e;--on-light:#1d1900;--c-head:#fff;--c-ok:#5fe3c0;
+ --m-sea1:#0057b8;--m-sea2:#0a86d8;--m-lane1:#0066c2;--m-lane2:#0872c4;--m-leg:#0057b8;--m-haze:rgba(0,66,150,.88);--m-land1:#1fa463;--m-land2:#58cc5c;--m-dot:#c2f59a;--m-far:#3fa4e6;--m-coast:#fff;--m-g1:rgba(140,235,255,.24);--m-g2:rgba(170,245,255,.4);--m-edge:#00407e;--m-ledR:255,224,46}
+/* ナイター：照明に照らされた夜の水面。紺から青、島はオレンジの灯り */
+html[data-c="night"]{--c-ink:#120e38;--c-board:#0d0a2c;--c-panel:#211a5c;--c-panel-2:#3a2f94;--c-rule:#352c78;--c-rule-2:#5d52b4;--c-text:#fff;--c-text-2:#ddd9f8;--c-text-3:#bcb5ea;--c-track:#5348a6;--c-led:#ffc21f;--on-light:#1f1400;--c-head:#fff;--c-ok:#56e0d4;
+ --m-sea1:#1a1670;--m-sea2:#2b3fd0;--m-lane1:#2428a0;--m-lane2:#2b3cc0;--m-leg:#1a1670;--m-haze:rgba(20,16,92,.88);--m-land1:#b3344f;--m-land2:#f0683a;--m-dot:#ffc08a;--m-far:#5560d8;--m-coast:#fff0d8;--m-g1:rgba(255,150,90,.24);--m-g2:rgba(255,170,100,.4);--m-edge:#14104e;--m-ledR:255,194,31}
+html[data-c="hare"] .m-hd-v,html[data-c="night"] .m-hd-v,html[data-c="hare"] .m-nxt h2,html[data-c="hare"] .m-wt h2,html[data-c="night"] .m-nxt h2,html[data-c="night"] .m-wt h2,html[data-c="hare"] .m-nr b,html[data-c="night"] .m-nr b{color:#fff}
+html[data-c="hare"] .tb .on .ic,html[data-c="night"] .tb .on .ic{background:rgba(var(--m-ledR),.2);box-shadow:inset 0 0 0 1px rgba(var(--m-ledR),.5)}
+html[data-c="hare"] .lnb,html[data-c="night"] .lnb{background:#064d2c}
+.tc{display:flex;align-items:center;gap:var(--s2);max-width:600px;margin:0 auto;padding:var(--s1) var(--gut);font-size:var(--t-xs);color:var(--c-text-2)}
+.tc div{display:grid;grid-template-columns:repeat(3,1fr);flex:1}
+.tc button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:var(--hit);padding:0;border:0;background:none;color:var(--c-text-2);font-size:var(--t-sm);cursor:pointer}
+.tc button::before{content:"";width:16px;height:16px;background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%);border:1px solid #fff}
+.tc button[aria-pressed="true"]{color:var(--c-text);font-weight:700;box-shadow:inset 0 -3px 0 var(--c-led)}
+html[data-c="hare"] nav.tb,html[data-c="night"] nav.tb{background:var(--c-board);border-top-color:var(--c-rule-2)}
+html[data-c="hare"] .tb a:not(.on),html[data-c="night"] .tb a:not(.on){color:var(--c-text-2)}
+/* 青い水面でも4号艇（青）・6号艇（緑）が埋もれないように白いふち */
+html[data-c="hare"] .m-bt svg>path:first-child,html[data-c="night"] .m-bt svg>path:first-child{stroke:#fff;stroke-width:1.5}
+html[data-c="hare"] .m-ln .m-nm small,html[data-c="night"] .m-ln .m-nm small{color:#fff}
+html[data-c="hare"] .m-ln .m-nm b,html[data-c="night"] .m-ln .m-nm b{box-shadow:0 0 0 1px rgba(255,255,255,.75)!important}

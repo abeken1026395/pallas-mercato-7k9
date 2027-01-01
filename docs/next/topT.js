@@ -14,6 +14,8 @@ function now(){return Date.now()+OFF;}
 function ymd(){return new Date(now()+9*36e5).toISOString().slice(0,10).replace(/-/g,"");}
 
 /* ---------- 地図 ---------- */
+/* 色は topT.css の配色から読む */
+var C={};function colors(){var g=getComputedStyle(document.documentElement);["land1","land2","dot","far","coast","g1","g2","edge","ledR"].forEach(function(k){C[k]=g.getPropertyValue("--m-"+k).trim();});C.led=g.getPropertyValue("--c-led").trim();landKey="";}
 var box=$("mp"), cL=$("land"), cV=$("live"), gL=cL.getContext("2d"), gV=cV.getContext("2d"), W=0,H=0,DP=1, geo=null;
 var cam={lo:135.2,la:34.9,s:1900,t:38}, landKey="";
 function prep(a,step){var n=a.length/2,o=new Float32Array(n*3);for(var i=0;i<n;i++){var lo=a[i*2]/step*RAD,la=a[i*2+1]/step*RAD,c=Math.cos(la);o[i*3]=c*Math.sin(lo);o[i*3+1]=c*Math.cos(lo);o[i*3+2]=Math.sin(la);}return o;}
@@ -34,14 +36,14 @@ function drawLand(){
   gL.beginPath();var st=false,hz=Math.acos(Math.min(1,1/Math.hypot(M.C2,M.C3)))*.997,cc=Math.atan2(-M.C2,M.C3);
   for(var i=-60;i<=60;i++){var az=i*RAD*1.4,sh=Math.sin(hz),ch=Math.cos(hz),lx=sh*Math.sin(az),ly0=sh*Math.cos(az),ly=ly0*Math.cos(cc)-ch*Math.sin(cc),lz=ly0*Math.sin(cc)+ch*Math.cos(cc);
     var u=lz-1,d=ly*M.st-u*M.ct,p=M.D/(M.D+d);if(M.D+d<.01)continue;var X=M.cx+M.S*lx*p,Y=M.cy-M.S*(ly*M.ct+u*M.st)*p;st?gL.lineTo(X,Y):gL.moveTo(X,Y);st=true;}
-  gL.lineWidth=7;gL.strokeStyle="rgba(150,235,225,.2)";gL.stroke();gL.lineWidth=1.2;gL.strokeStyle="rgba(196,207,203,.55)";gL.stroke();
+  gL.lineWidth=7;gL.strokeStyle=C.g2;gL.stroke();gL.lineWidth=1.2;gL.strokeStyle="rgba(196,207,203,.55)";gL.stroke();
   if(!geo)return;
-  dots(geo.far,"#3f7f83",1.7);
+  dots(geo.far,C.far,1.7);
   /* 陸の面 → 点 → 海岸線（にじみ＋細線） */
   gL.beginPath();geo.coast.forEach(function(a){var on=false;for(var i=0;i<a.length;i+=3){if(pj(a[i],a[i+1],a[i+2])){on?gL.lineTo(P[0],P[1]):gL.moveTo(P[0],P[1]);on=true;}else on=false;}});
-  var lg=gL.createLinearGradient(0,H*.15,0,H);lg.addColorStop(0,"#4c8069");lg.addColorStop(1,"#5f9a7b");gL.fillStyle=lg;gL.fill();
-  gL.lineJoin="round";var path=function(c,w){gL.strokeStyle=c;gL.lineWidth=w;gL.stroke();};if(!fly&&!mov)path("rgba(150,235,225,.16)",11);if(!fly&&!mov)path("rgba(150,235,225,.26)",5);
-  gL.save();dots(geo.dots,"#8fc4a4",Math.min(2.6,1.2*Math.sqrt(cam.s/1900)));gL.restore();path("rgba(240,252,246,.95)",1);
+  var lg=gL.createLinearGradient(0,H*.15,0,H);lg.addColorStop(0,C.land1);lg.addColorStop(1,C.land2);gL.fillStyle=lg;gL.fill();
+  gL.lineJoin="round";var path=function(c,w){gL.strokeStyle=c;gL.lineWidth=w;gL.stroke();};if(!fly&&!mov)path(C.g1,11);if(!fly&&!mov)path(C.g2,5);
+  gL.save();dots(geo.dots,C.dot,Math.min(2.6,1.2*Math.sqrt(cam.s/1900)));gL.restore();path(C.coast,1);
 }
 /* ---------- レース ---------- */
 var R=[],cur=-1,sel=-1,follow=true,boats=null,KG=null,metric=0;
@@ -59,18 +61,18 @@ function drawLive(ts){
   Object.keys(V).forEach(function(j){var o=V[j].v,s=soon(j),op=!!T[j];if(!pj(o[0],o[1],o[2]))return;var x=P[0],y=P[1],q=P[2];
     if(!op){gV.fillStyle="#cfe3dc";gV.fillRect(x-1.5,y-1.5,3,3);return;}
     var me=rc&&rc.j===j,m=s?(s.t-t)/6e4:1e3,h=s?(12+66*Math.max(0,1-m/60))*rise:0;
-    hit.push([j,x,y,y-h-14]);if(h>0){var g=gV.createLinearGradient(0,y-h,0,y),c=me?"220,250,119":"241,244,238";g.addColorStop(0,"rgba("+c+",.95)");g.addColorStop(1,"rgba("+c+",.12)");gV.fillStyle=g;gV.fillRect(x-(me?1.5:1),y-h,me?3:2,h);}
-    gV.fillStyle=me?"#dcfa77":s?"#f1f4ee":"#cfe3dc";gV.beginPath();gV.ellipse(x,y,me?5:3,(me?5:3)*.62,0,0,7);gV.fill();
+    hit.push([j,x,y,y-h-14]);if(h>0){var g=gV.createLinearGradient(0,y-h,0,y),c=me?C.ledR:"241,244,238";g.addColorStop(0,"rgba("+c+",.95)");g.addColorStop(1,"rgba("+c+",.12)");gV.fillStyle=g;gV.fillRect(x-(me?1.5:1),y-h,me?3:2,h);}
+    gV.fillStyle=me?C.led:s?"#f1f4ee":"#cfe3dc";gV.beginPath();gV.ellipse(x,y,me?5:3,(me?5:3)*.62,0,0,7);gV.fill();
     lab.push([j,x,y-h,me?0:(R[i+1]&&R[i+1].j===j)?1:pr&&pr.j===j?2:3+m/1e3,!!s]);
   });
   if(rc){var b=V[rc.j].v;
-    if(!RM&&i===cur&&pj(b[0],b[1],b[2])){var f=(ts%2200)/2200;gV.strokeStyle="rgba(220,250,119,"+(.7*(1-f))+")";gV.lineWidth=1.5;gV.beginPath();gV.ellipse(P[0],P[1],6+26*f,(6+26*f)*.62,0,0,7);gV.stroke();}
-    if(pr&&pr.j!==rc.j){var a=V[pr.j].v,g2=i===cur?prog(i):i<cur||cur<0?1:0;arc(a,b,0,1,"rgba(241,244,238,.5)",1.25);if(g2>0){arc(a,b,0,g2,"rgba(220,250,119,.25)",6);arc(a,b,0,g2,"#dcfa77",2);}
-      if(i===cur){var q=arcPt(a,b,g2);if(pj(q[0],q[1],q[2],q[3])){gV.fillStyle="rgba(220,250,119,.22)";gV.beginPath();gV.arc(P[0],P[1],11,0,7);gV.fill();gV.fillStyle="#fbfff0";gV.beginPath();gV.arc(P[0],P[1],4,0,7);gV.fill();}}}}
+    if(!RM&&i===cur&&pj(b[0],b[1],b[2])){var f=(ts%2200)/2200;gV.strokeStyle="rgba("+C.ledR+","+(.7*(1-f))+")";gV.lineWidth=1.5;gV.beginPath();gV.ellipse(P[0],P[1],6+26*f,(6+26*f)*.62,0,0,7);gV.stroke();}
+    if(pr&&pr.j!==rc.j){var a=V[pr.j].v,g2=i===cur?prog(i):i<cur||cur<0?1:0;arc(a,b,0,1,"rgba(241,244,238,.5)",1.25);if(g2>0){arc(a,b,0,g2,"rgba("+C.ledR+",.34)",6);arc(a,b,0,g2,C.led,2);}
+      if(i===cur){var q=arcPt(a,b,g2);if(pj(q[0],q[1],q[2],q[3])){gV.fillStyle="rgba("+C.ledR+",.3)";gV.beginPath();gV.arc(P[0],P[1],11,0,7);gV.fill();gV.fillStyle="#fbfff0";gV.beginPath();gV.arc(P[0],P[1],4,0,7);gV.fill();}}}}
   /* 場の名前：大事な順に、重ならない物だけ */
   lab.sort(function(a,b){return a[3]-b[3];});var used=[];
   lab.forEach(function(l){var me=l[3]===0,z=me?15:12,n=V[l[0]][0];gV.font=(me?"900 ":"700 ")+z+'px "Noto Sans JP","Hiragino Sans",sans-serif';var w=gV.measureText(n).width,y=l[2]-5,sp=[[l[1]-w/2,y],[l[1]+7,y+8],[l[1]-w-7,y+8]];
-    for(var k=0;k<3;k++){var x=sp[k][0],yy=sp[k][1],r=[x-3,yy-z,x+w+3,yy+4];if(r[0]<4||r[2]>W-4||r[1]<70||r[3]>H-26&&!me)continue;if(used.some(function(u){return r[0]<u[2]&&r[2]>u[0]&&r[1]<u[3]&&r[3]>u[1];}))continue;used.push(r);gV.lineWidth=3;gV.strokeStyle="#0d3742";gV.strokeText(n,x,yy);gV.fillStyle=me?"#dcfa77":l[4]?"#f1f4ee":"#dbeae4";gV.fillText(n,x,yy);break;}});
+    for(var k=0;k<3;k++){var x=sp[k][0],yy=sp[k][1],r=[x-3,yy-z,x+w+3,yy+4];if(r[0]<4||r[2]>W-4||r[1]<70||r[3]>H-26&&!me)continue;if(used.some(function(u){return r[0]<u[2]&&r[2]>u[0]&&r[1]<u[3]&&r[3]>u[1];}))continue;used.push(r);gV.lineWidth=3;gV.strokeStyle=C.edge;gV.strokeText(n,x,yy);gV.fillStyle=me?C.led:l[4]?"#f1f4ee":"#dbeae4";gV.fillText(n,x,yy);break;}});
 }
 /* ---------- カメラ ---------- */
 var fly=null,free=false,mov=false;
@@ -178,6 +180,9 @@ j("./next/chizuT.json").then(function(g){geo={dots:prep(g.dots,100),far:prep(g.f
 j("./assets/kgVenue.json").then(function(k){KG=k;if(R.length)head();}).catch(function(){});
 }
 /* ---------- 地図／一覧の切り替え。選んだ方をこの端末に覚える（控えの対象になる dz_ で始める） ---------- */
+/* 色の見比べ（実験場だけ） */
+var cb=document.getElementById("tcB");function color(v,save){document.documentElement.setAttribute("data-c",v);[].forEach.call(cb.children,function(b){b.setAttribute("aria-pressed",String(b.dataset.v===v));});if(save)try{localStorage.setItem("dz_topT_c",v);}catch(e){}colors();kick();}
+cb.onclick=function(e){var b=e.target.closest("button");if(b)color(b.dataset.v,true);};color(document.documentElement.getAttribute("data-c"),false);
 var root=document.documentElement,bM=document.getElementById("tvM"),bL=document.getElementById("tvL");
 function view(v,save){on=v==="map";root.setAttribute("data-tv",v);bM.setAttribute("aria-pressed",String(on));bL.setAttribute("aria-pressed",String(!on));
   var hj=document.querySelector("#hajime span");if(hj)hj.textContent=on?"はじめての方へ：地図の場を押すと、そのレースの6艇が並びます":"はじめての方へ：場をタップすると、その場の12レースが下から開きます";
