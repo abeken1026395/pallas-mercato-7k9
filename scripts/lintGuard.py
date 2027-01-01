@@ -37,6 +37,7 @@ GUARD = [
     "docs/next/topUpdImg.html",  # 実験場：更新欄の画像（2026-11-03）
     "docs/next/topS.html",  # 実験場：トップ案S（次の締切レースを主役・電光掲示板・guard.js を読み込む・2026-12-06）
     "docs/next/racersS.html",  # 実験場：出走表S（DZ-1 で作り直し・数字は ./racers/index.html の埋め込みを読む・guard.js を読み込む・2026-12-12）
+    "docs/next/racersT.html",  # 実験場：出走表T（出走表Sに参考5点を足した見本・guard.js を読み込む・2027-01-02）
     "docs/next/highlightsS.html",  # 実験場：見どころS（DZ-1 で作り直し・使い勝手の見直し・guard.js を読み込む・2026-12-13）
     "docs/next/kata2.html",  # 実験場：型見本 DZ-2（唐津4号機の試作の色・形・動きを型に起こした見本・guard.js を読み込む・2026-12-13）
     "docs/next/topR.html",  # 実験場：トップ案R（形から作り直し・配色3種の切り替え・guard.js を読み込む・2026-12-06）
