@@ -180,9 +180,7 @@ j("./next/chizuT.json").then(function(g){geo={dots:prep(g.dots,100),far:prep(g.f
 j("./assets/kgVenue.json").then(function(k){KG=k;if(R.length)head();}).catch(function(){});
 }
 /* ---------- 地図／一覧の切り替え。選んだ方をこの端末に覚える（控えの対象になる dz_ で始める） ---------- */
-/* 色の見比べ（実験場だけ） */
-var cb=document.getElementById("tcB");function color(v,save){document.documentElement.setAttribute("data-c",v);[].forEach.call(cb.children,function(b){b.setAttribute("aria-pressed",String(b.dataset.v===v));});if(save)try{localStorage.setItem("dz_topT_c",v);}catch(e){}colors();kick();}
-cb.onclick=function(e){var b=e.target.closest("button");if(b)color(b.dataset.v,true);};color(document.documentElement.getAttribute("data-c"),false);
+colors();
 var root=document.documentElement,bM=document.getElementById("tvM"),bL=document.getElementById("tvL");
 function view(v,save){on=v==="map";root.setAttribute("data-tv",v);bM.setAttribute("aria-pressed",String(on));bL.setAttribute("aria-pressed",String(!on));
   var hj=document.querySelector("#hajime span");if(hj)hj.textContent=on?"はじめての方へ：地図の場を押すと、そのレースの6艇が並びます":"はじめての方へ：場をタップすると、その場の12レースが下から開きます";
