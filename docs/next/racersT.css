@@ -1,0 +1,76 @@
+/* 実験場 出走表T：出走表S に参考5点だけを足した見本（2027-01-02）。色・書体・動きの値は dz1base.css の決まりをそのまま使う */
+/* レース画面だけ：上の見出しを畳み、数字の表を最初の画面に入れる */
+body.t-race .pg-h h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body.t-race .pg-h{display:contents}
+body.t-race .pg-h .sub{display:none}
+body.t-race .crumb{margin:0;padding:var(--s2) 0}
+.t-upd{margin:var(--s4) 0 0;font-size:var(--t-xs);color:var(--c-text-3)}
+/* 1 両端の見出し：左＝どのレースか、右＝残り時間 */
+.race-head.t-h{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:var(--s3);row-gap:var(--s1);align-items:end;padding-top:0;padding-bottom:0}
+.t-h .line1,.t-h .dl{display:contents}
+.t-h .rh-pg,.t-h .race-links,.t-h .t-day,.t-h .t-full{grid-column:1/-1}
+.t-h .rh-pg{order:0}
+.t-h .rt{order:1;margin-top:var(--s2)}
+.t-h .cd{order:2;justify-self:end;text-align:right;margin:0;font-size:var(--t-lg);line-height:1.1;white-space:nowrap}
+.t-h .t-nm{order:3;min-width:0;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--t-xs);color:var(--c-text-2)}
+.t-h .t-dl{order:4;justify-self:end;font-size:var(--t-sm);color:var(--c-text-2)}
+.t-h .kikaku{display:none}
+.t-h .t-full{order:5}
+.t-h .t-day{order:6}
+.t-h .race-links{order:7;margin:0}
+/* 2 1日の線：12レースのどこにいるか */
+.t-day{padding:var(--s2) 0 var(--s1)}
+.t-ln{position:relative;height:16px;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;align-items:center}
+.t-ln i{height:4px;background:var(--c-track)}
+.t-ln i.d{background:var(--c-text-3)}
+.t-ln i.me{height:12px;background:var(--c-text)}
+.t-ln b{position:absolute;top:0;width:2px;height:16px;margin-left:-1px;background:var(--c-led);box-shadow:0 0 0 2px var(--c-ink)}
+.t-lb{display:flex;justify-content:space-between;font:400 var(--t-xs)/1.3 var(--f-body);color:var(--c-text-3)}
+/* 展示がまだのとき：1行にする */
+.tj6.wait .ns-body{display:flex;align-items:baseline;gap:var(--s3);padding-top:var(--s2);padding-bottom:var(--s2)}
+.tj6.wait .tj-wait{margin:0;font-size:var(--t-xs)}
+/* 3 静かな表：塗りをやめ、1位は黄緑の太字＋下の線、2位は明るい字、ほかは控えめ */
+.t-tb td{color:var(--c-text-2)}
+.dzg .t-tb td.g1{background:none;color:var(--c-led);box-shadow:inset 0 -3px 0 var(--c-led)}
+.dzg .t-tb td.g2{color:var(--c-text);box-shadow:inset 0 -1px 0 var(--c-text)}
+.dzg .lg1::before{display:none}.dzg .lg1{color:var(--c-led);font-weight:700;border-bottom:3px solid var(--c-led)}
+.dzg .lg2{color:var(--c-text);border-bottom:1px solid var(--c-text)}
+.dzg .t-tb td,.dzg .t-tb th{border-left:0;border-right:0}
+/* 4 1艇だけ追う：艇番を押すと、どの表でもその艇だけ明るく残る */
+.dzg .t-tb .gh{padding:0!important}
+.t-pk{display:block;width:100%;height:46px;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform var(--d-fast) var(--ease-out)}
+.t-pk:active,.t-rw:active{transform:scale(.97)}
+.t-pk:focus-visible,.t-rw:focus-visible{outline:2px solid var(--c-text);outline-offset:-3px}
+.t-tb td,.t-tb .gh,.boat{transition:opacity var(--d-base) var(--ease-out)}
+.t-tb .t-off{opacity:.34}
+.boat.t-off{opacity:.45}
+/* 5 行を押すと6艇の差 */
+.dzg .t-tb th.gl:has(.t-rw){padding:0!important}
+.t-rw{display:flex;align-items:center;width:100%;min-height:44px;padding:0 0 0 2px;border:0;background:none;color:var(--c-text-2);font:700 var(--t-xs)/1.2 var(--f-body);text-align:left;white-space:nowrap;cursor:pointer;text-decoration:underline;text-decoration-color:var(--c-rule-2);text-underline-offset:4px}
+.cmp6 .t-tb td{height:44px}
+.t-bd{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.6);opacity:0;transition:opacity var(--d-slow) ease}
+.t-sh{position:fixed;left:0;right:0;bottom:0;z-index:71;max-width:600px;max-height:88dvh;margin:0 auto;overflow-y:auto;overscroll-behavior:contain;padding:0 var(--gut) calc(var(--s5) + env(safe-area-inset-bottom));background:var(--c-panel);border-top:1px solid var(--c-rule-2);transform:translateY(100%);transition:transform var(--d-sheet) var(--ease-drawer)}
+.t-sh:focus{outline:none}
+.t-in .t-bd{opacity:1}.t-in .t-sh{transform:none}
+.t-sh header{display:flex;align-items:center;justify-content:space-between;min-height:56px}
+.t-sh h2{font:var(--f-head-w) var(--t-lg)/1.3 var(--f-disp);letter-spacing:var(--f-head-ls);color:var(--c-head,var(--c-text))}
+.t-sh header button{min-width:var(--hit);min-height:var(--hit);padding:0;border:0;background:none;color:var(--c-text-2);font-size:var(--t-sm);text-align:right;cursor:pointer}
+.t-sh .t-ax{display:grid;grid-template-columns:5.75rem 1fr 3.5rem;gap:var(--s2);font-size:var(--t-xs);color:var(--c-text-3)}
+.t-sh .t-ax span{display:flex;justify-content:space-between}
+.t-sh ol{list-style:none;margin:var(--s1) 0 var(--s3);padding:0}
+.t-sh li{display:grid;grid-template-columns:5.75rem 1fr 3.5rem;gap:var(--s2);align-items:center;min-height:44px;border-top:1px solid var(--c-rule)}
+.t-sh li .n{display:flex;align-items:center;gap:var(--s2);min-width:0;font-size:var(--t-sm);font-weight:700;white-space:nowrap}
+.t-sh li .n b{flex:none;width:24px;height:24px;display:grid;place-items:center;font:400 var(--t-md)/1 var(--f-num)}
+.t-sh li .v{font:400 var(--t-lg)/1 var(--f-num);text-align:right;color:var(--c-text-2)}
+.t-sh li.g1 .v{color:var(--c-led)}.t-sh li.g2 .v{color:var(--c-text)}
+.t-gg{position:relative;height:18px;margin:0 2px;background:repeating-linear-gradient(to right,var(--c-track) 0 2px,transparent 2px calc((100% - 2px)/20))}
+.t-gg i{position:absolute;top:-3px;width:4px;height:24px;margin-left:-2px;background:var(--c-text-2);transition:left var(--d-slow) var(--ease-out)}
+.t-sh li.g1 .t-gg i{background:var(--c-led)}.t-sh li.g2 .t-gg i{background:var(--c-text)}
+.t-sh p{margin:0;font-size:var(--t-xs);color:var(--c-text-3);line-height:1.6}
+@media (prefers-reduced-motion:reduce){.t-bd,.t-sh,.t-gg i,.t-pk,.t-tb td,.t-tb .gh,.boat{transition:none}.t-pk:active,.t-rw:active{transform:none}}
+.tj6.wait .cmp-h{flex:none;white-space:nowrap}
+.t-rw{white-space:normal;word-break:keep-all}
+body.t-race .crumb{min-height:0}
+.t-h .rh-nx{grid-column:2}
+@media (max-width:374px){.t-h .cd{font-size:var(--t-sm)}.t-h .rt .kg{height:1.75rem}}
+.dzg .t-tb td.g1 small,.dzg .t-tb td.g2 small{color:var(--c-text-2)!important}
