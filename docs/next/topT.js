@@ -26,22 +26,22 @@ function pj(a,b,c,h){var x=a*M.cl-b*M.sl,f=a*M.sl+b*M.cl,y=M.cp*c-M.sp*f,z=M.sp*
   P[0]=M.cx+M.S*x*p;P[1]=M.cy-M.S*(y*M.ct+z*M.st)*p;P[2]=p;return true;}
 function vec(lo,la){var c=Math.cos(la*RAD);return [c*Math.sin(lo*RAD),c*Math.cos(lo*RAD),Math.sin(la*RAD)];}
 Object.keys(V).forEach(function(k){V[k].v=vec(V[k][2],V[k][1]);});
-function dots(a,col,r){gL.fillStyle=col;for(var i=0,n=fly?6:3;i<a.length;i+=n)if(pj(a[i],a[i+1],a[i+2])){var x=P[0],y=P[1];if(x>-4&&x<W+4&&y>-4&&y<H+4){var q=Math.max(.7,r*P[2]);gL.fillRect(x-q/2,y-q/2,q,q*.8);}}}
+function dots(a,col,r){gL.fillStyle=col;for(var i=0,n=fly||mov?6:3;i<a.length;i+=n)if(pj(a[i],a[i+1],a[i+2])){var x=P[0],y=P[1];if(x>-4&&x<W+4&&y>-4&&y<H+4){var q=Math.max(.7,r*P[2]);gL.fillRect(x-q/2,y-q/2,q,q*.8);}}}
 function drawLand(){
-  var k=[cam.lo.toFixed(4),cam.la.toFixed(4),cam.s.toFixed(1),cam.t.toFixed(2),W,H,!!geo,!!fly].join();if(k===landKey)return;landKey=k;setM();
-  var dp=fly?1:DP;if(cL.width!==Math.round(W*dp)){cL.width=Math.round(W*dp);cL.height=Math.round(H*dp);}gL.setTransform(dp,0,0,dp,0,0);gL.clearRect(0,0,W,H);
+  var k=[cam.lo.toFixed(4),cam.la.toFixed(4),cam.s.toFixed(1),cam.t.toFixed(2),W,H,!!geo,!!(fly||mov)].join();if(k===landKey)return;landKey=k;setM();
+  var dp=fly||mov?1:DP;if(cL.width!==Math.round(W*dp)){cL.width=Math.round(W*dp);cL.height=Math.round(H*dp);}gL.setTransform(dp,0,0,dp,0,0);gL.clearRect(0,0,W,H);
   /* 地平線 */
   gL.beginPath();var st=false,hz=Math.acos(Math.min(1,1/Math.hypot(M.C2,M.C3)))*.997,cc=Math.atan2(-M.C2,M.C3);
   for(var i=-60;i<=60;i++){var az=i*RAD*1.4,sh=Math.sin(hz),ch=Math.cos(hz),lx=sh*Math.sin(az),ly0=sh*Math.cos(az),ly=ly0*Math.cos(cc)-ch*Math.sin(cc),lz=ly0*Math.sin(cc)+ch*Math.cos(cc);
     var u=lz-1,d=ly*M.st-u*M.ct,p=M.D/(M.D+d);if(M.D+d<.01)continue;var X=M.cx+M.S*lx*p,Y=M.cy-M.S*(ly*M.ct+u*M.st)*p;st?gL.lineTo(X,Y):gL.moveTo(X,Y);st=true;}
-  gL.lineWidth=7;gL.strokeStyle="rgba(116,196,186,.10)";gL.stroke();gL.lineWidth=1.2;gL.strokeStyle="rgba(196,207,203,.55)";gL.stroke();
+  gL.lineWidth=7;gL.strokeStyle="rgba(150,235,225,.2)";gL.stroke();gL.lineWidth=1.2;gL.strokeStyle="rgba(196,207,203,.55)";gL.stroke();
   if(!geo)return;
-  dots(geo.far,"#33413f",1.7);
+  dots(geo.far,"#3f7f83",1.7);
   /* 陸の面 → 点 → 海岸線（にじみ＋細線） */
   gL.beginPath();geo.coast.forEach(function(a){var on=false;for(var i=0;i<a.length;i+=3){if(pj(a[i],a[i+1],a[i+2])){on?gL.lineTo(P[0],P[1]):gL.moveTo(P[0],P[1]);on=true;}else on=false;}});
-  var lg=gL.createLinearGradient(0,H*.15,0,H);lg.addColorStop(0,"#16211f");lg.addColorStop(1,"#22332f");gL.fillStyle=lg;gL.fill();
-  gL.lineJoin="round";var path=function(c,w){gL.strokeStyle=c;gL.lineWidth=w;gL.stroke();};if(!fly)path("rgba(116,196,186,.07)",11);path("rgba(116,196,186,.13)",5);
-  gL.save();dots(geo.dots,"#5d7673",Math.min(2.6,1.2*Math.sqrt(cam.s/1900)));gL.restore();path("rgba(196,222,214,.78)",1);
+  var lg=gL.createLinearGradient(0,H*.15,0,H);lg.addColorStop(0,"#4c8069");lg.addColorStop(1,"#5f9a7b");gL.fillStyle=lg;gL.fill();
+  gL.lineJoin="round";var path=function(c,w){gL.strokeStyle=c;gL.lineWidth=w;gL.stroke();};if(!fly&&!mov)path("rgba(150,235,225,.16)",11);if(!fly&&!mov)path("rgba(150,235,225,.26)",5);
+  gL.save();dots(geo.dots,"#8fc4a4",Math.min(2.6,1.2*Math.sqrt(cam.s/1900)));gL.restore();path("rgba(240,252,246,.95)",1);
 }
 /* ---------- レース ---------- */
 var R=[],cur=-1,sel=-1,follow=true,boats=null,KG=null,metric=0;
@@ -57,10 +57,10 @@ function drawLive(ts){
   /* この先3つの締切への薄い線 */
   for(var k=i+1;k<Math.min(R.length,i+4);k++)if(R[k].j!==R[k-1].j)arc(V[R[k-1].j].v,V[R[k].j].v,0,1,"rgba(196,207,203,"+(.34-.09*(k-i-1))+")",1,[2,5]);
   Object.keys(V).forEach(function(j){var o=V[j].v,s=soon(j),op=!!T[j];if(!pj(o[0],o[1],o[2]))return;var x=P[0],y=P[1],q=P[2];
-    if(!op){gV.fillStyle="#6b7a79";gV.fillRect(x-1.5,y-1.5,3,3);return;}
+    if(!op){gV.fillStyle="#cfe3dc";gV.fillRect(x-1.5,y-1.5,3,3);return;}
     var me=rc&&rc.j===j,m=s?(s.t-t)/6e4:1e3,h=s?(12+66*Math.max(0,1-m/60))*rise:0;
     hit.push([j,x,y,y-h-14]);if(h>0){var g=gV.createLinearGradient(0,y-h,0,y),c=me?"220,250,119":"241,244,238";g.addColorStop(0,"rgba("+c+",.95)");g.addColorStop(1,"rgba("+c+",.12)");gV.fillStyle=g;gV.fillRect(x-(me?1.5:1),y-h,me?3:2,h);}
-    gV.fillStyle=me?"#dcfa77":s?"#f1f4ee":"#8d9a97";gV.beginPath();gV.ellipse(x,y,me?5:3,(me?5:3)*.62,0,0,7);gV.fill();
+    gV.fillStyle=me?"#dcfa77":s?"#f1f4ee":"#cfe3dc";gV.beginPath();gV.ellipse(x,y,me?5:3,(me?5:3)*.62,0,0,7);gV.fill();
     lab.push([j,x,y-h,me?0:(R[i+1]&&R[i+1].j===j)?1:pr&&pr.j===j?2:3+m/1e3,!!s]);
   });
   if(rc){var b=V[rc.j].v;
@@ -70,10 +70,10 @@ function drawLive(ts){
   /* 場の名前：大事な順に、重ならない物だけ */
   lab.sort(function(a,b){return a[3]-b[3];});var used=[];
   lab.forEach(function(l){var me=l[3]===0,z=me?15:12,n=V[l[0]][0];gV.font=(me?"900 ":"700 ")+z+'px "Noto Sans JP","Hiragino Sans",sans-serif';var w=gV.measureText(n).width,y=l[2]-5,sp=[[l[1]-w/2,y],[l[1]+7,y+8],[l[1]-w-7,y+8]];
-    for(var k=0;k<3;k++){var x=sp[k][0],yy=sp[k][1],r=[x-3,yy-z,x+w+3,yy+4];if(r[0]<4||r[2]>W-4||r[1]<70||r[3]>H-26&&!me)continue;if(used.some(function(u){return r[0]<u[2]&&r[2]>u[0]&&r[1]<u[3]&&r[3]>u[1];}))continue;used.push(r);gV.lineWidth=3;gV.strokeStyle="#0c1112";gV.strokeText(n,x,yy);gV.fillStyle=me?"#dcfa77":l[4]?"#f1f4ee":"#aab7b3";gV.fillText(n,x,yy);break;}});
+    for(var k=0;k<3;k++){var x=sp[k][0],yy=sp[k][1],r=[x-3,yy-z,x+w+3,yy+4];if(r[0]<4||r[2]>W-4||r[1]<70||r[3]>H-26&&!me)continue;if(used.some(function(u){return r[0]<u[2]&&r[2]>u[0]&&r[1]<u[3]&&r[3]>u[1];}))continue;used.push(r);gV.lineWidth=3;gV.strokeStyle="#0d3742";gV.strokeText(n,x,yy);gV.fillStyle=me?"#dcfa77":l[4]?"#f1f4ee":"#dbeae4";gV.fillText(n,x,yy);break;}});
 }
 /* ---------- カメラ ---------- */
-var fly=null;
+var fly=null,free=false,mov=false;
 function aim(i){var r=R[i],b=V[r.j],a=i>0?V[R[i-1].j]:b,dx=(a[2]-b[2])*Math.cos(35*RAD),dy=a[1]-b[1],sp=Math.max(Math.abs(dx),Math.abs(dy)*1.25,.55)*RAD;
   return {lo:(a[2]+b[2])/2,la:(a[1]+b[1])/2-.02,s:Math.max(1750,Math.min(4300,W*.56/sp)),t:54};}
 function goCam(to,ms){if(RM||!ms){cam=to;fly=null;return;}var d=Math.hypot(to.lo-cam.lo,to.la-cam.la);fly={a:cam,b:to,t0:performance.now(),ms:ms,dip:Math.min(.55,d*.05)};}
@@ -91,7 +91,7 @@ var lastT="";
 function tick(){var r=R[sel];if(!r)return;var ms=r.t-now(),e=$("hT"),x,w=false;if(ms<=0){x="締切済み";w=true;}else{var s=Math.ceil(ms/1e3),h=Math.floor(s/3600),m=Math.floor(s/60)%60;x=(h?h+":"+("0"+m).slice(-2):m)+":"+("0"+s%60).slice(-2);}
   if(x!==lastT){lastT=x;e.textContent=x;e.classList.toggle("m-w",w);e.classList.toggle("m-near",!w&&ms<=3e5);e.setAttribute("aria-label",w?x:"締切まで"+x);}
   var g=sel===cur?prog(sel):ms<=0?1:0;$("lF").style.transform="scaleX("+g+")";$("lP").style.transform="translateX("+g*100+"%)";
-  $("hK").textContent=sel===cur?"次の締切":ms<=0?"終わったレース":"このあとの締切";$("now").hidden=sel===cur||cur<0;}
+  $("hK").textContent=sel===cur?"次の締切":ms<=0?"終わったレース":"このあとの締切";$("now").hidden=cur<0||(sel===cur&&!free);}
 /* 水面：選んだ数字の高い順ではなく、数字の差をそのまま前後の位置にする */
 var HULL='<svg viewBox="0 0 46 22" aria-hidden="true"><path d="M1 5h27c8 0 14 3 17 6-3 3-9 6-17 6H1z" fill="F" stroke="S"/><path d="M8 8h15c3 0 5 1 7 3-2 2-4 3-7 3H8z" fill="#0c1112" opacity=".55"/><circle cx="15" cy="11" r="3.4" fill="#f1f4ee"/><path d="M0 8h-3v6h3z" fill="#aab7b3"/></svg>';
 function water(anim){var L=$("ln"),r=R[sel],bs=r&&boats&&boats[r.j+"_"+r.r],c=COL[metric];
@@ -106,20 +106,20 @@ var full=false;
 function list(){var L=$("nL"),s=cur<0?[]:R.slice(cur,full?R.length:cur+8);L.textContent="";var f=document.createDocumentFragment();
   s.forEach(function(r){var i=R.indexOf(r),b=el("button","m-nr");b.type="button";b.dataset.i=i;if(i===sel)b.setAttribute("aria-current","true");b.appendChild(el("b",0,V[r.j][0]));b.appendChild(el("i",0,r.r+"R"));b.appendChild(el("span",0,han(r.k)));var e=el("em",0,r.d),m=Math.ceil((r.t-now())/6e4);if(m<600)e.appendChild(el("small",0,"あと"+(m>=60?Math.floor(m/60)+"時間"+m%60+"分":m+"分")));b.appendChild(e);f.appendChild(b);});
   L.appendChild(f);if(cur<0)L.appendChild(el("p","wt-n","今日の締切はすべて終わりました。"));var n=cur<0?0:R.length-cur-8;$("nM").hidden=full||n<=0;$("nM").textContent="残り"+n+"レースも見る";}
-function pick(i,ms){if(i<0||i>=R.length)return;sel=i;head();tick();water(true);[].forEach.call($("nL").querySelectorAll(".m-nr"),function(b){if(+b.dataset.i===sel)b.setAttribute("aria-current","true");else b.removeAttribute("aria-current");});goCam(aim(i),ms);kick();}
+function pick(i,ms){if(i<0||i>=R.length)return;sel=i;head();tick();water(true);[].forEach.call($("nL").querySelectorAll(".m-nr"),function(b){if(+b.dataset.i===sel)b.setAttribute("aria-current","true");else b.removeAttribute("aria-current");});if(ms!==-1){free=false;mov=false;coast=0;goCam(aim(i),ms);}kick();}
 /* ---------- 回す ---------- */
 var raf=0,vis=true,lastD=0,lastS=0;
 function loop(ts){raf=0;if(document.hidden||!vis||!on)return;
-  if(ts-lastS>240){lastS=ts;var n=nextI();if(n!==cur){cur=n;if(follow&&n>=0)pick(n,1500);list();}tick();}
-  step(ts);if(fly||rise<1||ts-lastD>33){lastD=ts;if(rise<1)rise=Math.min(1,rise+.03);drawLand();drawLive(ts);}
+  if(ts-lastS>240){lastS=ts;var n=nextI();if(n!==cur){cur=n;if(follow&&n>=0)pick(n,free?-1:1500);list();}tick();}
+  step(ts);glide(ts);if(fly||mov||rise<1||ts-lastD>33){lastD=ts;if(rise<1)rise=Math.min(1,rise+.03);drawLand();drawLive(ts);}
   raf=requestAnimationFrame(loop);}
 function kick(){if(on&&!raf)raf=requestAnimationFrame(loop);}
-function size(){W=box.clientWidth;H=box.clientHeight;if(!W||!H)return;DP=Math.min(2,window.devicePixelRatio||1);[cL,cV].forEach(function(c){c.width=W*DP;c.height=H*DP;});landKey="";if(R.length&&sel>=0&&!fly)cam=aim(sel);water(false);kick();}
+function size(){W=box.clientWidth;H=box.clientHeight;if(!W||!H)return;DP=Math.min(2,window.devicePixelRatio||1);[cL,cV].forEach(function(c){c.width=W*DP;c.height=H*DP;});landKey="";if(R.length&&sel>=0&&!fly&&!free)cam=aim(sel);water(false);kick();}
 new ResizeObserver(size).observe(box);
 if("IntersectionObserver" in window)new IntersectionObserver(function(e){vis=e[0].isIntersecting;if(vis)kick();}).observe(box);
 document.addEventListener("visibilitychange",kick);
 /* 画面の外では地図を止めるので、時計だけ1秒ごとに動かす */
-setInterval(function(){if(on&&!raf&&!document.hidden&&R.length){var n=nextI();if(n!==cur){cur=n;if(follow&&n>=0)pick(n,0);list();}tick();}},1000);
+setInterval(function(){if(on&&!raf&&!document.hidden&&R.length){var n=nextI();if(n!==cur){cur=n;if(follow&&n>=0)pick(n,free?-1:0);list();}tick();}},1000);
 setInterval(function(){if(on&&!document.hidden&&R.length)list2();},30000);
 function list2(){var a=document.activeElement;if(a&&a.closest&&a.closest("#m-nL"))return;list();}
 /* ---------- 操作 ---------- */
@@ -128,13 +128,32 @@ $("now").onclick=function(){follow=true;pick(cur,1000);$("nx").focus({preventScr
 $("nL").onclick=function(e){var b=e.target.closest(".m-nr");if(!b)return;follow=false;pick(+b.dataset.i,900);scrollTo({top:0,behavior:RM?"auto":"smooth"});};
 $("nM").onclick=function(){full=true;list();};
 COL.forEach(function(c,i){var b=el("button",0,c[3]);b.type="button";b.setAttribute("aria-pressed",String(i===0));b.onclick=function(){metric=i;[].forEach.call($("ch").children,function(x,k){x.setAttribute("aria-pressed",String(k===i));});water(true);};$("ch").appendChild(b);});
-var pd=null;
-box.addEventListener("pointerdown",function(e){if(e.target.closest("button"))return;pd={x:e.clientX,y:e.clientY};});
-box.addEventListener("pointercancel",function(){pd=null;});
-box.addEventListener("pointerup",function(e){if(!pd)return;var dx=e.clientX-pd.x,dy=e.clientY-pd.y;pd=null;if(!R.length)return;
-  if(Math.abs(dx)>44&&Math.abs(dx)>Math.abs(dy)*1.5){follow=false;pick(sel+(dx<0?1:-1),800);return;}
-  if(Math.hypot(dx,dy)>10)return;var r=box.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,b=null,bd=34;
-  hit.forEach(function(h){var d=Math.hypot(h[1]-x,y>h[2]?y-h[2]:y<h[3]?h[3]-y:0);if(d<bd){bd=d;b=h[0];}});if(!b)return;var s=soon(b),i=s?R.indexOf(s):-1;if(i<0)for(var k=R.length-1;k>=0;k--)if(R[k].j===b){i=k;break;}follow=i===cur;pick(i,900);});
+/* 地図：横に指を動かし始めたら地図が指について動く（縦に始めたらページが動く）。2本指で大きさを変える。離すと少し流れて止まる */
+var pt={},np=0,mv=null,pin=0,coast=0;
+function clampCam(){/* 24場の並び（大村から桐生）から離れすぎない。何もない海に迷い込ませない */cam.lo=Math.max(129.4,Math.min(140.4,cam.lo));var m=33+(cam.lo-129.4)*.28;cam.la=Math.max(m-1,Math.min(m+1.3,cam.la));cam.s=Math.max(1300,Math.min(12000,cam.s));}
+function pan(dx,dy){cam={lo:cam.lo-dx/(cam.s*Math.cos(cam.la*RAD))/RAD,la:cam.la+dy/(cam.s*Math.cos(cam.t*RAD))/RAD*.8,s:cam.s,t:cam.t};clampCam();}
+function gap(){var k=Object.keys(pt);return Math.hypot(pt[k[0]].x-pt[k[1]].x,pt[k[0]].y-pt[k[1]].y);}
+function grab(){fly=null;coast=0;mov=true;if(!free){free=true;tick();}}
+box.addEventListener("pointerdown",function(e){if(e.target.closest("button"))return;coast=0;pt[e.pointerId]={x:e.clientX,y:e.clientY};np=Object.keys(pt).length;if(np===1)mv={x0:e.clientX,y0:e.clientY,t:performance.now(),vx:0,vy:0,drag:false};else if(np===2&&R.length){pin=gap();mv=null;grab();}});
+box.addEventListener("pointermove",function(e){var q=pt[e.pointerId];if(!q||!R.length)return;var dx=e.clientX-q.x,dy=e.clientY-q.y;
+  if(np===2){q.x=e.clientX;q.y=e.clientY;var g=gap();if(pin>0&&g>0){cam={lo:cam.lo,la:cam.la,s:cam.s*g/pin,t:cam.t};pin=g;pan(dx/2,dy/2);}kick();return;}
+  if(!mv)return;if(!mv.drag){var ax=Math.abs(e.clientX-mv.x0),ay=Math.abs(e.clientY-mv.y0);if(Math.max(ax,ay)<7||(e.pointerType!=="mouse"&&ay>ax))return;mv.drag=true;grab();try{box.setPointerCapture(e.pointerId);}catch(x){}}
+  var t=performance.now(),dt=Math.max(1,t-mv.t);mv.vx=mv.vx*.6+dx/dt*.4;mv.vy=mv.vy*.6+dy/dt*.4;mv.t=t;q.x=e.clientX;q.y=e.clientY;pan(dx,dy);kick();});
+function up(e,cancel){var q=pt[e.pointerId];if(!q)return;delete pt[e.pointerId];np=Object.keys(pt).length;if(np)return;pin=0;var m=mv;mv=null;
+  if(!m||m.drag){if(m&&!cancel&&!RM&&performance.now()-m.t<80&&Math.hypot(m.vx,m.vy)>.05)coast={vx:m.vx,vy:m.vy,t:performance.now()};else mov=false;kick();return;}
+  if(cancel||!R.length)return;var b0=box.getBoundingClientRect(),x=e.clientX-b0.left,y=e.clientY-b0.top,b=null,bd=34;
+  hit.forEach(function(h){var d=Math.hypot(h[1]-x,y>h[2]?y-h[2]:y<h[3]?h[3]-y:0);if(d<bd){bd=d;b=h[0];}});if(!b)return;var s=soon(b),i=s?R.indexOf(s):-1;if(i<0)for(var k=R.length-1;k>=0;k--)if(R[k].j===b){i=k;break;}follow=i===cur;pick(i,900);}
+box.addEventListener("pointerup",function(e){up(e,false);});box.addEventListener("pointercancel",function(e){up(e,true);});
+function glide(ts){if(!coast)return;var dt=Math.min(40,Math.max(0,ts-coast.t));coast.t=ts;pan(coast.vx*dt,coast.vy*dt);var f=Math.pow(.994,dt);coast.vx*=f;coast.vy*=f;if(Math.hypot(coast.vx,coast.vy)<.02){coast=0;mov=false;}}
+/* 水面：横に払うと前後のレースへ。6艇が指について動く */
+var wl=$("ln"),ws=null;
+function wx(x,ms){wl.style.transition=ms?"transform "+ms+"ms cubic-bezier(.23,1,.32,1)":"none";wl.style.transform=x?"translateX("+x+"px)":"";}
+wl.addEventListener("pointerdown",function(e){ws={x:e.clientX,t:performance.now(),on:false,dx:0};});
+wl.addEventListener("pointermove",function(e){if(!ws||!R.length)return;var dx=e.clientX-ws.x;if(!ws.on){if(Math.abs(dx)<8)return;ws.on=true;try{wl.setPointerCapture(e.pointerId);}catch(x){}}ws.dx=dx;var end=(dx>0&&sel<=0)||(dx<0&&sel>=R.length-1);wx(end?dx*.25:dx,0);});
+function wup(cancel){var w=ws;ws=null;if(!w||!w.on)return;var d=w.dx<0?1:-1,n=sel+d,v=Math.abs(w.dx)/(performance.now()-w.t),L=wl.clientWidth;
+  if(cancel||n<0||n>=R.length||(Math.abs(w.dx)<L*.28&&v<.45)){wx(0,RM?0:240);return;}
+  follow=n===cur;if(RM){pick(n,0);wx(0,0);return;}wx(-d*L,160);setTimeout(function(){pick(n,800);wx(d*L,0);void wl.offsetWidth;wx(0,280);},160);}
+wl.addEventListener("pointerup",function(){wup(false);});wl.addEventListener("pointercancel",function(){wup(true);});
 /* ---------- 読み込み（地図を開いたときに1回だけ） ---------- */
 var on=false,loaded=false;
 function start(){if(loaded)return;loaded=true;
@@ -159,7 +178,7 @@ var root=document.documentElement,bM=document.getElementById("tvM"),bL=document.
 function view(v,save){on=v==="map";root.setAttribute("data-tv",v);bM.setAttribute("aria-pressed",String(on));bL.setAttribute("aria-pressed",String(!on));
   var hj=document.querySelector("#hajime span");if(hj)hj.textContent=on?"はじめての方へ：地図の場を押すと、そのレースの6艇が並びます":"はじめての方へ：場をタップすると、その場の12レースが下から開きます";
   if(save)try{localStorage.setItem("dz_topView",v);}catch(e){}
-  if(on){start();size();if(R.length){cur=nextI();if(follow&&cur>=0){sel=cur;head();cam=aim(sel);fly=null;}tick();list();water(false);}kick();}else window.dispatchEvent(new Event("resize"));}
+  if(on){start();size();if(R.length){cur=nextI();if(follow&&cur>=0){sel=cur;head();cam=aim(sel);fly=null;free=false;}tick();list();water(false);}kick();}else window.dispatchEvent(new Event("resize"));}
 bM.onclick=function(){if(!on)view("map",true);};bL.onclick=function(){if(on)view("list",true);};
 view(root.getAttribute("data-tv")==="list"?"list":"map",false);
 })();

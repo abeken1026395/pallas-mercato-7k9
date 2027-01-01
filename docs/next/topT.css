@@ -6,9 +6,9 @@
 /* どちらの表示でも、下の段（いつもの場・保存した買い目・注目・朝刊・答え合わせ）は同じ */
 [data-tv="list"] .tm,[data-tv="list"] .m-nxt{display:none}
 [data-tv="map"] .nx,[data-tv="map"] .nx3,[data-tv="map"] .seg,[data-tv="map"] .seg~.sub,[data-tv="map"] #grid,[data-tv="map"] #list,[data-tv="map"] #offL,[data-tv="map"] #lg{display:none!important}
-.m-mp{position:relative;height:clamp(300px,48svh,460px);overflow:hidden;background:var(--c-board);touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.m-mp{position:relative;height:clamp(300px,48svh,460px);overflow:hidden;background:linear-gradient(#0f4a59,#1b7480);touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 .m-mp canvas{position:absolute;inset:0;width:100%;height:100%}
-.m-hd{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;gap:var(--s3);padding:var(--s3) var(--gut) var(--s6);pointer-events:none;background:linear-gradient(var(--c-board) 35%,transparent)}
+.m-hd{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;gap:var(--s3);padding:var(--s3) var(--gut) var(--s6);pointer-events:none;background:linear-gradient(rgba(10,58,71,.92) 30%,transparent)}
 .m-hd-l,.m-hd-r{display:flex;flex-direction:column;min-width:0}
 .m-hd-r{align-items:flex-end;flex:none}
 .m-hd-k{font-size:var(--t-xs);color:var(--c-text-2);line-height:1.4}
@@ -21,7 +21,7 @@
 .m-hd-t.m-w{font:700 var(--t-lg)/2.2 var(--f-body)}
 .m-hd-d{font-size:var(--t-sm);color:var(--c-text-2)}
 .m-mp-e{position:absolute;left:var(--gut);right:var(--gut);bottom:var(--s6);font-size:var(--t-sm);color:var(--c-text-2)}
-.m-mp::after{content:"";position:absolute;left:0;right:0;bottom:0;height:56px;background:linear-gradient(transparent,var(--c-board));pointer-events:none}
+.m-mp::after{content:"";position:absolute;left:0;right:0;bottom:0;height:56px;background:linear-gradient(transparent,rgba(10,58,71,.8));pointer-events:none}
 .m-lg2{z-index:1;position:absolute;left:var(--gut);bottom:var(--s2);display:flex;align-items:center;gap:var(--s2);font-size:var(--t-xs);color:var(--c-text-2);pointer-events:none}
 .m-lg2[hidden]{display:none}
 .m-lg2 i{width:2px;height:14px;background:linear-gradient(var(--c-led),transparent)}
@@ -44,7 +44,8 @@
 .m-ch{display:grid;grid-template-columns:repeat(4,1fr);margin:var(--s2) var(--gut) 0;border-bottom:1px solid var(--c-rule)}
 .m-ch button{min-height:var(--hit);padding:0;border:0;background:none;color:var(--c-text-2);font-size:var(--t-sm);cursor:pointer;transition:transform var(--d-fast) var(--ease-out)}
 .m-ch button[aria-pressed="true"]{color:var(--c-text);font-weight:700;box-shadow:inset 0 -3px 0 var(--c-led)}
-.m-ln{list-style:none;margin:0;padding:0;background:var(--c-board)}
+.m-wt{overflow-x:clip}
+.m-ln{list-style:none;margin:0;padding:0;background:linear-gradient(#155a67,#1a717c);touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 .m-ln li{position:relative;display:grid;grid-template-columns:6.5rem 1fr 3.25rem;align-items:center;height:46px;padding:0 var(--gut);border-bottom:1px solid var(--c-rule);overflow:hidden}
 .m-ln .m-nm{display:flex;align-items:center;gap:var(--s2);min-width:0;font-size:var(--t-sm);font-weight:700;white-space:nowrap}
 .m-ln .m-nm b{flex:none;display:grid;place-items:center;width:24px;height:24px;font:400 var(--t-md)/1 var(--f-num)}
@@ -73,3 +74,9 @@
 .lnb-m{margin:var(--s2) var(--gut) 0;min-height:52px;padding:4px 12px}
 [data-tv="map"] .lnb-l2,[data-tv="list"] .lnb-m{display:none}
 .wrap .m-nxt{margin:0 calc(-1*var(--gut))}
+/* 明るい水面の上の字（2027-01-02 けん「暗い」） */
+.m-mp .m-hd-k,.m-mp .m-hd-n,.m-mp .m-hd-d,.m-mp .m-lg2,.m-ln .m-nm small{color:#e4f1ee}
+.m-mp .m-hd-v,.m-ln .m-vl{color:#fff}
+.m-ln li{border-color:rgba(255,255,255,.2)}
+.m-ln .m-bt i{background:linear-gradient(to left,rgba(255,255,255,.85),rgba(255,255,255,0))}
+.m-leg{background:#0f4a59;border-color:rgba(255,255,255,.2)}.m-leg .m-leg-t{color:#e4f1ee}.m-leg .m-leg-l{background:rgba(255,255,255,.28)}
