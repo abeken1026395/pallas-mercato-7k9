@@ -6,6 +6,8 @@ on:
       - 'docs/players/app.js'
       - 'docs/motor/app.js'
       - 'docs/assets/guard.js'
+      - 'docs/kensho/**/*.js'
+      - 'notes/kenshoGate/**'
       - 'scripts/lintGuard.py'
       - '.github/workflows/lintGuard.yml'
   workflow_dispatch:
