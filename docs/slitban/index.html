@@ -1,0 +1,473 @@
+<!-- データ攻め by 阿部 https://abeken1026395.github.io/pallas-mercato-7k9/ -->
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="author" content="阿部（データ攻め）">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08305c">
+<link rel="canonical" href="https://abeken1026395.github.io/pallas-mercato-7k9/slitban/">
+<title>スリット盤｜データ攻め</title>
+<link rel="apple-touch-icon" href="../icon180.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="スリット盤｜データ攻め">
+<meta property="og:description" content="スタートの形を指で動かすと、10年分・46万レースの似た形から、各コースの1着率と1マークの決着を出します。">
+<meta property="og:image" content="https://abeken1026395.github.io/pallas-mercato-7k9/ogpSlitban.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Dela+Gothic+One&amp;display=swap" rel="stylesheet">
+<style>
+/* 文字：iOSの文字の型（本文17・補足15・注記13・最小12）を rem で。端末の文字サイズ設定に追従 */
+html{font-size:106.25%}
+@supports (font:-apple-system-body){html{font:-apple-system-body}}
+:root{color-scheme:dark;
+--ink:#08305c;--board:#06264b;--panel:#0e4079;--panel2:#1a5aa3;--sep:rgba(255,255,255,.16);--line:#4484c4;
+--text:#fff;--text2:#d8e9fa;--text3:#b4d0ec;--led:#ffe02e;--warn:#ffc2b5;--lane1:#0066c2;--lane2:#0872c4;
+--t-large:2rem;--t-title:1.294rem;--t-body:1rem;--t-sub:.882rem;--t-foot:.765rem;--t-cap:.706rem;
+--ease-out:cubic-bezier(0.23,1,0.32,1);--ease-io:cubic-bezier(0.77,0,0.175,1);
+--navh:calc(44px + env(safe-area-inset-top));--r-card:14px;--r-btn:12px}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--ink);color:var(--text)}
+body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",Meiryo,sans-serif;font-size:var(--t-body);line-height:1.5;-webkit-text-size-adjust:100%;overflow-x:clip}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:1ms!important}}
+.app{max-width:34rem;margin:0 auto;padding-bottom:calc(env(safe-area-inset-bottom) + 32px)}
+.num{font-family:"Bebas Neue",sans-serif;font-weight:400;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+[data-mode=easy] .only-detail{display:none!important}
+[data-mode=detail] .only-easy{display:none!important}
+/* 押した時の反応（iOSのハイライト） */
+.press{transition:opacity 100ms ease}
+.press:active{opacity:.55}
+</style>
+</head>
+<body data-mode="easy">
+<div class="app">
+
+<style>
+.nav{position:sticky;top:0;z-index:6;height:var(--navh);padding-top:env(safe-area-inset-top);display:flex;align-items:center;justify-content:center;
+  background:rgba(8,48,92,.72);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid transparent;transition:border-color 160ms ease}
+.nav.scrolled{border-bottom-color:var(--sep)}
+.nav b{font-size:var(--t-body);font-weight:600;opacity:0;transform:translateY(4px);transition:opacity 160ms ease,transform 160ms var(--ease-out)}
+.nav.scrolled b{opacity:1;transform:none}
+.hero{padding:4px 16px 0}
+.hero .crumb{display:inline-flex;align-items:center;min-height:44px;font-size:var(--t-sub);color:var(--text2);text-decoration:none}
+.hero .crumb::before{content:"";width:.5rem;height:.5rem;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-right:.5rem}
+.hero h1{font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:var(--t-large);line-height:1.2}
+.seg{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:12px;padding:2px;background:var(--panel2);border-radius:10px}
+.seg .knob{position:absolute;top:2px;bottom:2px;left:2px;width:calc(50% - 2px);background:#3b78c2;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform 220ms var(--ease-io)}
+[data-mode=detail] .seg .knob{transform:translateX(100%)}
+.seg button{position:relative;z-index:1;min-height:44px;font-size:var(--t-sub);color:var(--text2);transition:color 160ms ease}
+.seg button[aria-pressed=true]{color:var(--text);font-weight:600}
+</style>
+<header class="nav" id="nav"><b aria-hidden="true">スリット盤</b></header>
+<div class="hero">
+  <a class="crumb press" href="../">データ攻め</a>
+  <h1 id="bigTitle">スリット盤</h1>
+  <div class="seg" role="group" aria-label="表示の細かさ"><span class="knob" aria-hidden="true"></span>
+    <button type="button" id="mEasy" aria-pressed="true">かんたん</button>
+    <button type="button" id="mDetail" aria-pressed="false">くわしく</button>
+  </div>
+</div>
+
+<style>
+:root{--rw:min(6.2rem,124px)}
+[data-mode=detail]{--rw:min(7.9rem,150px)}
+.boardwrap{z-index:5;background:var(--ink);padding:16px 16px 8px}
+@media (min-height:760px) and (orientation:portrait){.boardwrap{padding-top:8px}}
+@media (min-height:760px) and (orientation:portrait){.boardwrap{position:sticky;top:var(--navh)}}
+.card{background:linear-gradient(var(--lane1),var(--lane2));border-radius:var(--r-card);overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 0 0 1px rgba(255,255,255,.04)}
+.photo{position:relative;touch-action:none;padding-top:4px}
+.axis{position:relative;height:24px;margin-left:44px;margin-right:var(--rw)}
+.axis span{position:absolute;top:4px;transform:translateX(-50%);font-size:min(var(--t-cap),14px);color:#e4f1ee}
+.axis span.st0{color:var(--led)}
+.grid{position:absolute;top:28px;bottom:0;left:44px;right:var(--rw);pointer-events:none}
+.grid i{position:absolute;top:0;bottom:0;width:1px;background:rgba(255,255,255,.12)}
+.grid i.start{width:2px;background:rgba(255,224,46,.85)}
+.lane{position:relative;display:flex;align-items:center;height:46px;padding-left:12px;transition:background-color 140ms ease;overflow:hidden}
+.lane .no{position:relative;z-index:2;flex:none;display:grid;place-items:center;width:24px;height:24px;margin-right:8px;font-family:'Bebas Neue',sans-serif;font-size:17px;box-shadow:0 0 0 1px rgba(255,255,255,.75)}
+.lane+.lane{box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+.lane.sel{background:rgba(255,255,255,.1)}
+.track{position:relative;flex:1;height:100%}
+.boat{position:absolute;left:0;top:50%;width:56px;height:27px;margin:-13.5px 0 0 -56px;cursor:grab;touch-action:none;will-change:transform;transition:transform 700ms var(--ease-io)}
+.boat.drag{transition:none;cursor:grabbing}
+.boat i{position:absolute;right:calc(100% - 5px);top:5px;width:180px;height:17px;background:linear-gradient(to left,rgba(255,255,255,.85),rgba(255,255,255,0));clip-path:polygon(100% 42%,100% 58%,0 100%,0 74%,86% 50%,0 26%,0 0);pointer-events:none}
+.boat::before{content:"";position:absolute;inset:-10px -6px}
+.boat svg{display:block;width:100%;height:100%;overflow:visible}
+.boat .stlab{text-shadow:0 1px 2px rgba(0,40,90,.6);position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:6px;font-size:min(var(--t-sub),17px);color:var(--text2);white-space:nowrap}
+.lane.sel .stlab{color:var(--text)}
+.win{width:var(--rw);flex:none;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:flex-end;padding-right:12px;box-shadow:inset .5px 0 0 var(--sep);line-height:1}
+.win b{font-size:min(1.53rem,30px);color:#fff;transition:color 200ms ease}
+.win.r1 b{color:var(--led)}
+.win.r2 b{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.win .tag{font-size:min(var(--t-cap),14px);color:#e4f1ee;white-space:nowrap;margin-top:2px;line-height:1.2}
+.win .tag:empty{display:none}
+.win .tag.up{color:#08305c;background:#fff;font-weight:700;padding:1px 6px;border-radius:999px;margin-top:3px}
+/* ステッパー（指以外の操作） */
+.step{background:rgba(6,38,75,.55);display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:4px 12px 4px 12px;min-height:56px;box-shadow:inset 0 .5px 0 var(--sep)}
+.step .who{flex:1 1 auto;display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:var(--t-sub);color:var(--text2)}
+.step .who .st{font-size:1.3rem;color:var(--text)}
+.stepper{display:flex;margin-left:auto;background:rgba(255,255,255,.14);border-radius:var(--r-btn);overflow:hidden}
+.stepper button{min-width:64px;min-height:44px;padding:0 12px;font-size:var(--t-sub);color:var(--text)}
+.stepper button+button{box-shadow:inset .5px 0 0 var(--line)}
+.stepper button:disabled{color:rgba(255,255,255,.35);cursor:default}
+.cap{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;padding:0 20px;font-size:var(--t-cap);color:var(--text3)}
+</style>
+<div class="boardwrap" id="boardwrap">
+  <div class="card">
+    <div class="photo" id="photo" aria-label="スリットの形。右ほど早いスタート">
+      <div class="axis" id="axis" aria-hidden="true"></div>
+      <div class="grid" id="grid" aria-hidden="true"></div>
+    </div>
+    <div class="step">
+      <div class="who" id="who"></div>
+      <div class="stepper">
+        <button type="button" class="press" id="later" aria-label="選んだ艇を0.01秒遅くする">遅く</button>
+        <button type="button" class="press" id="earlier" aria-label="選んだ艇を0.01秒早くする">早く</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="cap" aria-hidden="true"><span>艇を左右に動かすか、押して選んでボタンで調整</span><span>1着率</span></div>
+
+<style>
+main{padding:0 16px}
+.sum{margin-top:16px;padding:16px;background:linear-gradient(180deg,#124b8c,#0e4079);border-radius:var(--r-card);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.pill{display:inline-flex;align-items:center;height:1.45rem;padding:0 8px;border-radius:999px;font-size:var(--t-foot);font-weight:600;white-space:nowrap;vertical-align:middle}
+.pill.ng{color:#ffd3c9;background:rgba(255,140,110,.2);box-shadow:inset 0 0 0 1px rgba(255,170,150,.55)}
+.pill.ok{color:#dfe6f2;background:rgba(244,246,250,.10);box-shadow:inset 0 0 0 1px rgba(244,246,250,.28)}
+.pill.mu{color:var(--text3);background:rgba(139,153,176,.10);box-shadow:inset 0 0 0 1px rgba(139,153,176,.28)}
+.sum .kata{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sum .big{display:flex;align-items:baseline;gap:10px;margin-top:10px}
+.sum .big b{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:2.6rem;line-height:1}
+.sum .big span{font-size:var(--t-sub);color:var(--text2);line-height:1.35}
+.sum .teis{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:var(--t-sub);color:var(--text2)}
+.sum h2{font-size:var(--t-title);font-weight:700;line-height:1.3}
+.sum h2 small{font-size:var(--t-sub);font-weight:400;color:var(--text3);margin-left:8px}
+.sum p{margin-top:8px;line-height:1.5}
+.sum p + p{margin-top:4px}
+.sum .ng{color:var(--warn);font-weight:700}
+.sum .ok{font-weight:700}
+.sum .rare{font-size:var(--t-sub);color:var(--text3)}
+.tri3{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px;padding:12px 16px;background:var(--panel);border-radius:var(--r-card);flex-wrap:wrap;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.tri3 > span:first-child{font-size:var(--t-sub);color:var(--text2)}
+.tri3 .set{display:flex;gap:12px}
+.wk{display:inline-grid;place-items:center;width:1.45rem;height:1.45rem;font-size:1.05rem;border-radius:4px;vertical-align:middle}
+.wk+.wk{margin-left:2px}
+.c1{background:#f4f6fa;color:#111}.c2{background:#1c1c1c;color:#fff;box-shadow:inset 0 0 0 1px #8b99b0}.c3{background:#d82a33;color:#fff}.c4{background:#1f5fd1;color:#fff}.c5{background:#f2d21b;color:#111}.c6{background:#22843d;color:#fff}
+/* グループの見出し（iOSの inset grouped） */
+.gh{font-size:var(--t-foot);color:var(--text3);padding:24px 16px 8px}
+.gf{font-size:var(--t-foot);color:var(--text3);padding:8px 16px 0;line-height:1.5}
+.group{background:var(--panel);border-radius:var(--r-card);overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.kgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:72px;padding:8px 4px;background:var(--panel);border-radius:var(--r-btn);color:var(--text2);font-size:var(--t-foot);line-height:1.25;text-align:center;box-shadow:inset 0 0 0 1px transparent;transition:box-shadow 140ms ease,color 140ms ease,opacity 100ms ease}
+.kb[aria-pressed=true]{background:var(--panel2);box-shadow:inset 0 0 0 2px var(--led);color:var(--text);font-weight:600}
+.kb svg{width:44px;height:20px;display:block}
+</style>
+<main>
+  <section class="sum" id="sum" aria-live="polite"></section>
+  <div class="tri3 only-easy" id="tri3"></div>
+<style>
+.m1{margin-top:8px;background:var(--panel);border-radius:var(--r-card);overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.m1 .hero{display:flex;align-items:baseline;gap:10px;padding:4px 16px 0}
+.m1 .hero b{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:2.2rem;line-height:1}
+.m1 .hero span{font-size:var(--t-sub);color:var(--text2)}
+.m1 .hd{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:12px 16px 0}
+.m1 .hd h3{font-size:var(--t-sub);font-weight:600;color:var(--text2)}
+.m1 .hd span{font-size:var(--t-cap);color:var(--text3)}
+.m1 .stage{perspective:700px;padding:4px 8px 0}
+.m1 svg{display:block;width:100%;height:auto;transform:rotateX(26deg);transform-origin:50% 100%}
+.m1 .ln{padding:4px 16px 14px;font-size:var(--t-body);line-height:1.5}
+.m1 .ln b{font-weight:700}
+.m1 .ln small{display:block;font-size:var(--t-foot);color:var(--text3);margin-top:2px}
+.m1 .key{display:flex;gap:16px;padding:0 16px 12px;font-size:var(--t-cap);color:var(--text3)}
+.m1 .key i{display:inline-block;width:18px;height:0;border-top:3px solid var(--text2);vertical-align:middle;margin-right:6px}
+.m1 .key i.d{border-top-style:dashed}
+.m1 .key i.g{border-top-color:rgba(255,255,255,.5)}
+.path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.path.draw{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw 520ms var(--ease-out) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.path.fade{opacity:0;animation:fadein 360ms var(--ease-out) 160ms forwards}
+@keyframes fadein{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.path.draw{animation:none;stroke-dashoffset:0}.path.fade{animation:none;opacity:1}}
+</style>
+  <section class="m1" aria-live="polite">
+    <div class="hd"><h3>1マークの決着</h3><span id="m1n"></span></div>
+    <div class="stage"><svg id="m1svg" viewBox="0 0 340 196" role="img" aria-label="1マークの決着の図"></svg></div>
+    <div class="key" aria-hidden="true"><span><i></i>1着</span><span><i class="d"></i>2着</span><span><i class="g"></i>1号艇（負けた時）</span></div>
+    <div class="hero" id="m1hero"></div>
+    <p class="ln" id="m1txt"></p>
+  </section>
+
+  <h3 class="gh">よくある形から選ぶ</h3>
+  <div class="kgrid" id="kgrid"></div>
+
+<style>
+.li{display:flex;align-items:baseline;justify-content:space-between;gap:16px;min-height:44px;padding:11px 16px;font-size:var(--t-body)}
+.li + .li{box-shadow:inset 16px .5px 0 var(--panel),inset 0 .5px 0 var(--sep)}
+.li dt{color:var(--text2);flex:none}
+.li dd{text-align:right}
+.code{letter-spacing:.25em}
+table{width:100%;border-collapse:collapse}
+th{font-size:var(--t-cap);color:var(--text3);font-weight:400;text-align:right;padding:12px 0 8px 8px;vertical-align:bottom;line-height:1.3}
+th:first-child,td:first-child{text-align:left;padding-left:16px}
+th:last-child,td:last-child{padding-right:16px}
+td{padding:10px 0 10px 8px;box-shadow:inset 0 .5px 0 var(--sep);text-align:right;font-size:1.06rem}
+td.t{font-size:var(--t-sub)}
+td.j{font-size:var(--t-foot);white-space:nowrap}
+td.j.ng{color:var(--warn);font-weight:700}
+td.j.ok{font-weight:700}
+td.j.mu{color:var(--text3)}
+.row{display:grid;grid-template-columns:5rem 1fr 3.6rem;align-items:center;gap:12px;min-height:44px;padding:0 16px}
+.row + .row{box-shadow:inset 0 .5px 0 var(--sep)}
+.row span{font-size:var(--t-sub)}
+.row .bar{position:relative;height:8px;background:var(--panel2);border-radius:4px}
+.row .bar i{position:absolute;left:0;top:0;bottom:0;width:100%;background:var(--text2);border-radius:4px;transform-origin:left;transition:transform 200ms var(--ease-out)}
+.row .bar u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--led);border-radius:1px}
+.row b{text-align:right;font-size:1.18rem}
+.foot{padding:12px 16px;font-size:var(--t-sub);color:var(--text2);line-height:1.6}
+.foot p + p{margin-top:8px}
+</style>
+  <div class="only-detail">
+    <h3 class="gh">この形について</h3>
+    <dl class="group" id="katainfo"></dl>
+    <p class="gf">形の記号は、各コースのSTを6艇の真ん中のSTと比べたもの。0.05秒以上早い＝出、0.05秒以上遅い＝凹、それ以外＝並。左から1〜6コース。</p>
+
+    <h3 class="gh">定説の出目は本当に出るか</h3>
+    <div class="group" id="teisetsu"></div>
+    <p class="gf">10年分466,782レース。選手の強さ・場・風をそろえて比べた結果。</p>
+
+    <h3 class="gh">1マークの決着（勝った艇と決まり手）</h3>
+    <div class="group"><table><thead><tr><th>決着</th><th>割合</th><th>全体</th><th>倍率</th></tr></thead><tbody id="m1t1"></tbody></table></div>
+    <h3 class="gh">1マークの決着と2着</h3>
+    <div class="group"><table><thead><tr><th>決着→2着</th><th>割合</th><th>全体</th><th>倍率</th></tr></thead><tbody id="m1t2"></tbody></table></div>
+    <p class="gf">公式の記録に残るのは勝った艇の決まり手だけです。負けた艇の1マークでの動き（張った・差し損ねた等）は入っていません。</p>
+
+    <h3 class="gh">決まり手</h3>
+    <div class="group" id="kim"></div>
+    <p class="gf" id="nsub"></p>
+
+    <h3 class="gh">過去によく出た3連単（コース）</h3>
+    <div class="group"><table><thead><tr><th>並び</th><th>本数</th><th>割合</th><th>平均配当</th></tr></thead><tbody id="tri"></tbody></table></div>
+
+    <h3 class="gh">過去によく出た2連単（コース）</h3>
+    <div class="group"><table><thead><tr><th>並び</th><th>本数</th><th>割合</th><th>全体の割合</th></tr></thead><tbody id="ex2"></tbody></table></div>
+
+    <h3 class="gh">数字の出し方</h3>
+    <div class="group foot">
+      <p>各艇の1着率は、10年分のレースから、6艇のSTの差のつき方が今の形に一番近いレースを1,000本選んで数えたもの。1年・3年・5年・10年分で直近3,000レースを当てさせ、10年分が一番外れが小さかったため10年分を使っています。</p>
+      <p>どの数字も過去のレースの実績で、着順の予想ではありません。</p>
+      <p>形は本番のスタート（レース後に決まるST）です。展示STの形とは違うことがあります。</p>
+      <p>「▲2.3倍」「▼0.6倍」は、1着率が全レースの平均の何倍か。1.2倍以上と0.8倍以下のときだけ付けます。</p>
+      <p id="src"></p>
+    </div>
+  </div>
+  <p class="gf stamp">過去10年の似た形のレースの実績を並べたもので、着順の予想ではありません。舟券の購入は20歳になってから。</p>
+</main>
+</div>
+
+<script>
+{
+const KIM=['逃げ','差し','捲り','捲り差し','抜き','恵まれ'];
+const COL=['#f4f6fa','#1c1c1c','#d82a33','#1f5fd1','#f2d21b','#22843d'], TXT=['#111','#fff','#fff','#fff','#111','#fff'];
+/* 型：記号, 元の名前, かんたんの名前, 10年での割合%, 定説[種類,出目,実際,見込み], 実際に増える2連単（claude/slitKataC.md） */
+const KATA=[
+ ['並並並並並並','横一線','横一線',21.7,[['ok','1-23-全',41.5,34.5],['ok','1-234',53.9,45.6]],'1-2・1-3'],
+ ['並並並並並凹','外凹み（6）','6だけ遅い',7.8,[],'1-2・1-3・1-4'],
+ ['出並並並並並','内側先行','1だけ早い',4.1,[['ok','1-234',64.9,47.2],['mu','23-1',10.4,11.3]],'1-2・1-3'],
+ ['並凹並並並並','2凹み','2だけ遅い',3.5,[['ok','1-34-全',34.3,28.1],['ok','3-1',9.4,4.9]],'3-1・1-3'],
+ ['凹並並並並並','1だけ遅れ','1だけ遅い',3.2,[['ok','2-3-456',8.4,2.0],['mu','3-1-5など',4.3,4.3]],'2-3・3-2・2-4'],
+ ['並並並並凹凹','外凹み（5・6）','5・6が遅い',2.8,[],'1-4・1-2'],
+ ['並並並凹並並','中凹み','4だけ遅い',2.5,[['ok','1-256',38.2,29.3]],'1-3・1-2・1-5'],
+ ['並並凹並並並','3凹み','3だけ遅い',2.4,[['ok','1-24-全',35.9,31.5]],'1-4・1-5・4-1'],
+ ['並並並並凹並','外凹み（5）','5だけ遅い',2.2,[],'1-2・1-3'],
+ ['出並並並並凹','内側先行＋6凹み','1が早く6が遅い',2.2,[['ok','1-234',65.1,46.9]],'1-3・1-2'],
+ ['並並並出並並','中ぶくれ','4だけ早い',1.9,[['ng','1-45',14.9,18.4],['mu','3-45',3.6,4.0]],'4-5・4-1・4-2'],
+ ['並並並並並出','外側先行（6）','6だけ早い',1.8,[['ng','34-45',3.2,6.4],['ok','1-56',12.0,9.4]],'6-1・1-6'],
+ ['並並並並出並','外側先行（5）','5だけ早い',1.5,[['ok','1-56',13.7,9.8]],'5-1・1-5'],
+ ['並並出並並並','3の先攻め','3だけ早い',1.4,[['ok','3-456',13.1,5.2],['ng','4-156',4.0,6.6]],'3-1・3-4'],
+ ['凹凹並並並並','内凹み','1・2が遅い',1.3,[],'3-4・4-3・3-5'],
+ ['出並並並凹凹','内側先行＋外凹み','1が早く5・6が遅い',1.2,[['ok','1-234',69.2,46.9]],'1-2・1-3・1-4'],
+ ['出出並並並並','1・2先行','1・2が早い',1.1,[['ok','12-12',47.9,27.5]],'1-2・2-1'],
+ ['並出並並並並','2がのぞく','2だけ早い',1.0,[],'2-1・2-3'],
+ ['並凹凹並並並','2・3凹み','2・3が遅い',0.87,[['ok','1-4-全など4本',null,null]],''],
+ ['出出出凹凹凹','スロー先行','スローが早い',0.86,[['ok','123-123-123',37.3,19.1]],''],
+ ['凹凹凹出出出','ダッシュ先行','ダッシュが早い',0.35,[['ok','456-456',59.6,6.7],['ng','1-56',null,null]],'']
+];
+const JUDGE={ok:'定説どおり増える',ng:'定説と逆（減る）',mu:'差なし'};
+const PRESET=['横一線','4だけ早い','3だけ早い','3だけ遅い','2だけ遅い','1だけ遅い','1だけ早い','1・2が早い','1・2が遅い','2・3が遅い','スローが早い','ダッシュが早い'];
+const MIN=0,MAX=35,K=1000;
+let dist=null,ST=[15,15,15,15,15,15],sel=0,data=null,N=0,rel=null,base1=null,baseK=null,base2=null,bM1=null,bM2=null,last=null;
+const $=id=>document.getElementById(id);
+const fr=s=>(MAX-s)/(MAX-MIN);
+const stT=s=>'.'+String(s).padStart(2,'0');
+const f1=v=>(v*100).toFixed(1), f0=v=>String(Math.round(v*100));
+const esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const wks=s=>[...String(s)].map(x=>`<span class="wk num c${x}">${x}</span>`).join('');
+
+/* 大きい題がスクロールで消えたら、上の帯に小さい題を出す（iOSの大きいタイトル） */
+new IntersectionObserver(([e])=>$('nav').classList.toggle('scrolled',!e.isIntersecting),{rootMargin:'-44px 0px 0px 0px'}).observe($('bigTitle'));
+
+/* 表示の切り替え（次回も覚える） */
+let mode='easy';try{const m=localStorage.getItem('slitban-mode');if(m==='detail'||m==='easy')mode=m;}catch(e){}
+function setMode(m){mode=m;document.body.dataset.mode=m;$('mEasy').setAttribute('aria-pressed',m==='easy');$('mDetail').setAttribute('aria-pressed',m==='detail');try{localStorage.setItem('slitban-mode',m);}catch(e){}place();if(last)render();}
+$('mEasy').onclick=()=>setMode('easy');$('mDetail').onclick=()=>setMode('detail');
+
+/* 目盛り */
+for(let s=MIN;s<=30;s+=5){const x=fr(s)*100;const a=document.createElement('span');a.className='num'+(s===0?' st0':'');a.style.left=x+'%';a.textContent=s===0?'0':stT(s);$('axis').appendChild(a);const g=document.createElement('i');g.style.left=x+'%';if(s===0)g.className='start';$('grid').appendChild(g);}
+
+/* 艇 */
+const lanes=[];
+const HULL=(c)=>`<svg viewBox="0 0 46 22" aria-hidden="true"><path d="M1 5h27c8 0 14 3 17 6-3 3-9 6-17 6H1z" fill="${COL[c]}" stroke="${c===1?'#8d9a97':'#fff'}" stroke-width="1.5"/><path d="M8 8h15c3 0 5 1 7 3-2 2-4 3-7 3H8z" fill="#0c1112" opacity=".55"/><circle cx="15" cy="11" r="3.4" fill="#f1f4ee"/><path d="M0 8h-3v6h3z" fill="#aab7b3"/></svg>`;
+function select(c){sel=c;lanes.forEach((l,i)=>l.lane.classList.toggle('sel',i===c));updWho();}
+for(let c=0;c<6;c++){
+  const lane=document.createElement('div');lane.className='lane';
+  lane.innerHTML=`<span class="no" aria-hidden="true" style="background:${COL[c]};color:${TXT[c]}">${c+1}</span><div class="track"><div class="boat" tabindex="0" role="slider" aria-valuemin="${MIN}" aria-valuemax="${MAX}" aria-label="${c+1}コースのST"><i></i>${HULL(c)}<span class="stlab num"></span></div></div><div class="win"><b class="num">–</b><span class="tag"></span></div>`;
+  $('photo').appendChild(lane);
+  const b=lane.querySelector('.boat'),tr=lane.querySelector('.track');
+  lanes.push({lane,b,tr,lab:lane.querySelector('.stlab'),win:lane.querySelector('.win')});
+  b.addEventListener('pointerdown',e=>{e.preventDefault();select(c);b.setPointerCapture(e.pointerId);b.classList.add('drag');
+    b.onpointermove=ev=>{const r=tr.getBoundingClientRect();const f=Math.min(1,Math.max(0,(ev.clientX-r.left)/r.width));const s=Math.round(MAX-f*(MAX-MIN));if(s!==ST[c]){ST[c]=s;draw();}};});
+  const end=()=>{b.onpointermove=null;b.classList.remove('drag');};
+  b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end);
+  b.addEventListener('focus',()=>select(c));
+  b.addEventListener('keydown',e=>{let d=0;if(e.key==='ArrowRight')d=-1;if(e.key==='ArrowLeft')d=1;if(!d)return;e.preventDefault();nudge(d);});
+}
+function nudge(d){ST[sel]=Math.min(MAX,Math.max(MIN,ST[sel]+d));draw();}
+$('later').onclick=()=>nudge(1);$('earlier').onclick=()=>nudge(-1);
+function updWho(){$('who').innerHTML=`<span class="wk num c${sel+1}">${sel+1}</span><span>${sel+1}コース</span><span class="st num">${stT(ST[sel])}</span>`;$('later').disabled=ST[sel]>=MAX;$('earlier').disabled=ST[sel]<=MIN;}
+
+/* 型のボタン（形の絵つき） */
+const icon=code=>{const y={'出':3,'並':10,'凹':17};return `<svg viewBox="0 0 44 20" aria-hidden="true">${[...code].map((ch,i)=>`<circle cx="${4+i*7.2}" cy="${y[ch]}" r="3" fill="${ch==='並'?'#b4d0ec':ch==='出'?'#ffe02e':'#5b8fcc'}"/>`).join('')}</svg>`;};
+PRESET.forEach(nm=>{const k=KATA.find(x=>x[2]===nm);const btn=document.createElement('button');btn.className='kb press';btn.type='button';btn.dataset.code=k[0];btn.setAttribute('aria-pressed','false');btn.innerHTML=icon(k[0])+`<span>${esc(nm)}</span>`;
+  btn.addEventListener('click',()=>{ST=[...k[0]].map(ch=>ch==='出'?9:ch==='凹'?21:15);draw();});$('kgrid').appendChild(btn);});
+
+function code(){const s=[...ST].sort((a,b)=>a-b),med=(s[2]+s[3])/2;return ST.map(v=>med-v>=5?'出':v-med>=5?'凹':'並').join('');}
+function place(){lanes.forEach(({b,tr,lab},c)=>{b.style.transform=`translateX(${fr(ST[c])*tr.clientWidth}px)`;lab.textContent=stT(ST[c]);b.setAttribute('aria-valuenow',ST[c]);b.setAttribute('aria-valuetext',stT(ST[c])+'秒');});updWho();}
+let raf=0;
+function draw(){place();const cd=code();[...$('kgrid').children].forEach(ch=>ch.setAttribute('aria-pressed',ch.dataset.code===cd));if(!data){renderSum(null);return;}cancelAnimationFrame(raf);raf=requestAnimationFrame(compute);}
+
+function compute(){
+  const m=ST.reduce((x,y)=>x+y,0)/6,q=ST.map(s=>s-m),H=65536;
+  if(!dist)dist=new Uint16Array(N);const hist=new Uint32Array(H);
+  for(let i=0;i<N;i++){let d=0;for(let c=0;c<6;c++){const x=rel[i*6+c]-q[c];d+=x*x;}d=Math.min(H-1,Math.round(d));dist[i]=d;hist[d]++;}
+  let cut=0,acc=0;while(cut<H-1&&acc+hist[cut]<K){acc+=hist[cut];cut++;}
+  let extra=K-acc;const w1=[0,0,0,0,0,0],wk=[0,0,0,0,0,0],tri=new Map(),ex=new Map(),m1=new Map(),m2=new Map();let n=0;
+  for(let i=0;i<N;i++){const d=dist[i];if(d<cut||(d===cut&&extra-->0)){const o=i*12;n++;w1[data[o+7]-1]++;wk[data[o+10]]++;
+    const k3=''+data[o+7]+data[o+8]+data[o+9];const t=tri.get(k3)||[0,0];t[0]++;t[1]+=data[o+11];tri.set(k3,t);const k2=''+data[o+7]+data[o+8];ex.set(k2,(ex.get(k2)||0)+1);const a=data[o+7]*10+data[o+10],b2=a*10+data[o+8];m1.set(a,(m1.get(a)||0)+1);m2.set(b2,(m2.get(b2)||0)+1);}}
+  last={n,w1,wk,tri,ex,m1,m2};render();
+}
+/* 数字は前の値から数えて変える（240ms・動きを減らす設定では即座に） */
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+function tween(el,to){const fmt=v=>(mode==='easy'?f0(v):f1(v))+'%';const from=el._v==null?to:el._v;el._v=to;cancelAnimationFrame(el._r);
+  if(RM.matches||Math.abs(to-from)<1e-4){el.textContent=fmt(to);return;}
+  const t0=performance.now(),D=240;const step=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);el.textContent=fmt(from+(to-from)*e);if(k<1)el._r=requestAnimationFrame(step);};el._r=requestAnimationFrame(step);}
+function render(){
+  const {n,w1,wk,tri,ex,m1,m2}=last;
+  const rows=w1.map((c,i)=>({i,v:c/n,r:(c/n)/base1[i],c}));
+  const ord=rows.map(o=>o.v).slice().sort((a,b)=>b-a);
+  lanes.forEach(({win},c)=>{const o=rows[c],up=o.r>=1.2&&o.c>=30,dn=o.r<=0.8;
+    win.className='win'+(up?' up':'')+(o.v===ord[0]?' r1':o.v===ord[1]?' r2':'');
+    tween(win.querySelector('b'),o.v);
+    const tag=win.querySelector('.tag');tag.className='tag'+(up?' up':'');
+    const mk=up?`▲${o.r.toFixed(1)}倍`:dn?`▼${o.r.toFixed(1)}倍`:'';
+    tag.textContent=mode==='easy'?mk:`平均${f1(base1[c])}%${mk?' '+mk:''}`;
+    win.setAttribute('aria-label',`${c+1}コース 1着率${f1(o.v)}%、平均${f1(base1[c])}%`);});
+  renderSum(rows);
+  const top3=[...tri.entries()].sort((a,b)=>b[1][0]-a[1][0]);
+  $('tri3').innerHTML=`<span>過去によく出た3連単</span><span class="set">${top3.slice(0,3).map(([k])=>`<span>${wks(k)}</span>`).join('')}</span>`;
+  renderM1(n,m1,m2);
+  if(mode!=='detail')return;
+  $('nsub').textContent=`似た形のレース ${n.toLocaleString()}本（10年分から）。黄色の線は全レースの平均。`;
+  $('kim').innerHTML=wk.map((c,i)=>(c||baseK[i]>.005)?`<div class="row"><span>${KIM[i]}</span><div class="bar"><i style="transform:scaleX(${Math.min(1,c/n/.8)})"></i><u style="left:${Math.min(100,baseK[i]/.8*100)}%"></u></div><b class="num">${f1(c/n)}%</b></div>`:'').join('');
+  $('tri').innerHTML=top3.slice(0,10).map(([k,[c,p]])=>`<tr><td>${wks(k)}</td><td class="num">${c}</td><td class="num">${f1(c/n)}%</td><td class="num">${Math.round(p/c).toLocaleString()}円</td></tr>`).join('');
+  $('ex2').innerHTML=[...ex.entries()].sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,c])=>`<tr><td>${wks(k)}</td><td class="num">${c}</td><td class="num">${f1(c/n)}%</td><td class="num">${f1(base2.get(k)||0)}%</td></tr>`).join('');
+}
+
+/* 1マークの決着：図と表 */
+const PC=['#f4f6fa','#8b99b0','#d82a33','#3d7bea','#f2d21b','#2fa14f'];
+const BX=116,BY=58;
+const sx=c=>122+(c-1)*34;
+function route(c,r){const x=sx(c),ax=BX+r;return `M${x} 182 C${x} 120 ${ax} 96 ${ax} ${BY} A${r} ${r} 0 0 0 ${BX-r} ${BY} C${BX-r} ${BY+34} ${BX-r-14} ${BY+70} ${BX-r-40} ${BY+112}`;}
+const M1NAME=(c,k)=>`${c}の${KIM[k]}`;
+let m1key='';
+function renderM1(n,m1,m2){
+  const rows=[...m1.entries()].map(([a,c])=>({a,c,v:c/n,b:bM1.get(a)||1e-9})).map(o=>({...o,r:o.v/o.b}));
+  let f=rows.filter(o=>o.c>=50&&o.r>=1.2).sort((x,y)=>y.r-x.r)[0]||rows.sort((x,y)=>y.c-x.c)[0];
+  const c1=Math.floor(f.a/10),k=f.a%10;
+  const sec=[...m2.entries()].filter(([b])=>Math.floor(b/10)===f.a).sort((x,y)=>y[1]-x[1])[0];
+  const c2=sec?sec[0]%10:(c1===1?2:1);
+  /* 半径：1着 rw、1号艇 r1、2着 r2 */
+  let rw=14,r1=null;
+  if(k===0){rw=12;}
+  else if(k===1){rw=12;r1=30;}
+  else if(k===2){rw=42;r1=14;}
+  else if(k===3){rw=24;r1=34;}
+  else {rw=22;r1=c1===1?null:18;}
+  const r2=c2>c1?rw+12:(c2===1&&r1?r1:Math.max(10,rw-8));
+  const key=`${f.a}-${c2}`;const anim=key!==m1key;m1key=key;
+  const P=(d,col,w,dash)=>dash?`<path class="path${anim?' fade':''}" d="${d}" stroke="${col}" stroke-width="${w}" stroke-dasharray="7 6"/>`:`<path class="path${anim?' draw':''}" d="${d}" stroke="${col}" stroke-width="${w}" pathLength="1" style="--len:1"/>`;
+  let g=`<defs><linearGradient id="wtr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0057b8"/><stop offset="1" stop-color="#0a86d8"/></linearGradient></defs><rect width="340" height="196" fill="url(#wtr)"/>`;
+  g+=`<line x1="96" y1="182" x2="330" y2="182" stroke="rgba(255,224,46,.8)" stroke-width="1.5"/>`;
+  g+=`<circle cx="${BX}" cy="${BY}" r="7" fill="#ffe02e" stroke="#fff" stroke-width="1.5"/><circle cx="${BX}" cy="${BY}" r="12" fill="none" stroke="rgba(255,255,255,.35)"/>`;
+  const CASE=(d,w)=>`<path class="path${anim?' draw':''}" d="${d}" stroke="rgba(255,255,255,.9)" stroke-width="${w}" pathLength="1" style="--len:1"/>`;
+  if(r1&&c1!==1)g+=P(route(1,r1),'rgba(255,255,255,.5)',3,false);
+  if(c2!==c1)g+=P(route(c2,r2),PC[c2-1],3.5,true);
+  g+=CASE(route(c1,rw),7)+P(route(c1,rw),PC[c1-1],4.5,false);
+  if(anim&&!RM.matches){const mini=(c)=>`<path d="M-12 -5h12c4 0 7 2 9 5-2 3-5 5-9 5h-12z" fill="${COL[c-1]}" stroke="${c===2?'#8d9a97':'#fff'}" stroke-width="1.2"/><circle cx="-6" cy="0" r="2.2" fill="#f1f4ee"/>`;
+    const ride=(c,r,delay)=>`<g>${mini(c)}<animateMotion dur="1.8s" begin="${delay}s" fill="freeze" rotate="auto" keyPoints="0;1" keyTimes="0;1" calcMode="spline" keySplines="0.45 0 0.2 1" path="${route(c,r)}"/></g>`;
+    if(c2!==c1)g+=ride(c2,r2,0.25);
+    g+=ride(c1,rw,0.1);}
+  for(let c=1;c<=6;c++){const x=sx(c),on=c===c1||c===c2||(c===1&&r1);g+=`<g opacity="${on?1:.55}"><rect x="${x-9}" y="184" width="18" height="12" rx="2" fill="${COL[c-1]}" stroke="${c===2?'#8b99b0':'none'}"/><text x="${x}" y="194" text-anchor="middle" font-family="Bebas Neue" font-size="12" fill="${TXT[c-1]}">${c}</text></g>`;}
+  const svg=$('m1svg');svg.innerHTML=g;try{if(anim&&svg.setCurrentTime)svg.setCurrentTime(0);}catch(e){}
+  svg.setAttribute('aria-label',`${M1NAME(c1,k)}、2着は${c2}コースが多い`);
+  const pr=sec?sec[1]/n:0,pb=sec?(bM2.get(sec[0])||0):0;
+  $('m1n').textContent=`似た形 ${n.toLocaleString()}本`;
+  $('m1hero').innerHTML=`<b>${f1(f.v)}%</b><span>${M1NAME(c1,k)}・平均の${f.r.toFixed(1)}倍</span>`;
+  $('m1txt').innerHTML=sec?`<small>このとき2着に多いのは${c2}コース。「${M1NAME(c1,k)}→${c2}」は ${f1(pr)}%（全体 ${f1(pb)}%）</small>`:'';
+  if(mode!=='detail')return;
+  const t1=[...m1.entries()].sort((a,b)=>b[1]-a[1]).slice(0,5);
+  $('m1t1').innerHTML=t1.map(([a,c])=>{const b=bM1.get(a)||0;return `<tr><td class="t">${M1NAME(Math.floor(a/10),a%10)}</td><td class="num">${f1(c/n)}%</td><td class="num">${f1(b)}%</td><td class="num">${(c/n/b).toFixed(1)}倍</td></tr>`;}).join('');
+  const t2=[...m2.entries()].sort((a,b)=>b[1]-a[1]).slice(0,5);
+  $('m1t2').innerHTML=t2.map(([b2,c])=>{const a=Math.floor(b2/10),b=bM2.get(b2)||0;return `<tr><td class="t">${M1NAME(Math.floor(a/10),a%10)}→${b2%10}</td><td class="num">${f1(c/n)}%</td><td class="num">${f1(b)}%</td><td class="num">${(c/n/b).toFixed(1)}倍</td></tr>`;}).join('');
+}
+function renderSum(rows){
+  const cd=code(),k=KATA.find(x=>x[0]===cd);
+  let html=`<div class="kata"><h2>${k?esc(k[2]):'決まった型に当てはまらない形'}</h2>${k&&k[2]!==k[1]?`<span class="pill mu">${esc(k[1])}</span>`:''}</div>`;
+  if(rows){const up=rows.filter(o=>o.r>=1.2&&o.c>=30).sort((a,b)=>b.r-a.r)[0];
+    html+=up?`<div class="big"><b>${up.r.toFixed(1)}倍</b><span>${up.i+1}コースの1着が、平均の${up.r.toFixed(1)}倍<br>（${f1(up.v)}%・平均${f1(base1[up.i])}%）</span></div>`
+            :`<div class="big"><span>1着の割合は、どのコースもほぼ平均どおり</span></div>`;}
+  if(k&&k[4].length){const t=k[4].find(x=>x[0]==='ng')||k[4].find(x=>x[0]==='ok');
+    if(t)html+=`<div class="teis"><span>定説「${esc(t[1])}」</span><span class="pill ${t[0]}">${t[0]==='ng'?'実際は減る':'本当に増える'}</span></div>`;}
+  const rare=k?(k[3]<1?`10年で${k[3]}%しか無い、珍しい形です。`:''):'全レースの約35%は、こうした型の外の形です。';
+  if(rare)html+=`<p class="rare">${rare}</p>`;
+  $('sum').innerHTML=html;
+  const li=(a,b,cls='')=>`<div class="li"><dt>${a}</dt><dd class="${cls}">${b}</dd></div>`;
+  $('katainfo').innerHTML=li('形の記号',cd,'code')+(k?li('型の名前',esc(k[1]))+li('出る割合',`10年で${k[3]}%`)+(k[5]?li('増える2連単',esc(k[5])):''):li('型の名前','なし'));
+  $('teisetsu').innerHTML=!k?`<p class="foot">この形には定説がありません。</p>`:!k[4].length?`<p class="foot">この型に書かれた定説の出目はありません。</p>`:
+   `<table><thead><tr><th style="white-space:nowrap">定説の出目</th><th>この形で<br>出た割合</th><th>条件を<br>そろえた時</th><th>判定</th></tr></thead><tbody>${k[4].map(([t,o,a,b])=>`<tr><td class="t">${esc(o)}</td><td class="num">${a==null?'–':a.toFixed(1)+'%'}</td><td class="num">${b==null?'–':b.toFixed(1)+'%'}</td><td class="j"><span class="pill ${t}">${JUDGE[t]}</span></td></tr>`).join('')}</tbody></table>`;
+}
+
+fetch('../live/slitban',{credentials:'same-origin'}).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(buf=>{
+  const u=new Uint8Array(buf);N=u.length/12|0;data=new Int32Array(N*12);rel=new Float32Array(N*6);base1=[0,0,0,0,0,0];baseK=[0,0,0,0,0,0];base2=new Map();bM1=new Map();bM2=new Map();
+  for(let i=0;i<N;i++){const o=i*12,d=data;let m=0;for(let c=0;c<6;c++){d[o+1+c]=u[o+1+c];m+=u[o+1+c];}m/=6;for(let c=0;c<6;c++)rel[i*6+c]=u[o+1+c]-m;
+    d[o]=u[o];d[o+7]=(u[o+7]>>4)+1;d[o+8]=(u[o+7]&15)+1;d[o+9]=(u[o+8]>>4)+1;d[o+10]=u[o+8]&15;d[o+11]=u[o+9]|(u[o+10]<<8)|(u[o+11]<<16);
+    base1[d[o+7]-1]++;baseK[d[o+10]]++;const k2=''+d[o+7]+d[o+8];base2.set(k2,(base2.get(k2)||0)+1);const a=d[o+7]*10+d[o+10];bM1.set(a,(bM1.get(a)||0)+1);bM2.set(a*10+d[o+8],(bM2.get(a*10+d[o+8])||0)+1);}
+  base1=base1.map(v=>v/N);baseK=baseK.map(v=>v/N);for(const [k,v] of base2)base2.set(k,v/N);for(const [k,v] of bM1)bM1.set(k,v/N);for(const [k,v] of bM2)bM2.set(k,v/N);
+  $('src').textContent=`材料：公式のレース結果 ${N.toLocaleString()}レース（2017年10月25日〜2026年12月24日。フライング・出遅れ・欠場・ST不明のレースは除く）。`;
+  draw();
+}).catch(()=>{const e=document.createElement('p');e.className='gf';e.setAttribute('role','status');e.textContent='過去のレースを読み込めませんでした。時間をおいて開き直してください。';$('sum').before(e);});
+addEventListener('resize',place);
+select(0);setMode(mode);
+requestAnimationFrame(draw);
+}
+</script>
+<script src="../assets/guard.js" defer></script>
+<script src=/assets/raihou.js defer></script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "173925d64f4a495bac679b00505ea517"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
