@@ -1,13 +1,13 @@
-<!-- データ攻め by 阿部 https://abeken1026395.github.io/pallas-mercato-7k9/ -->
+<!-- SITENAMEJA by OWNERJB https://ownerhost0.github.io/pallas-mercato-7k9/ -->
 <!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta name="robots" content="noindex, nofollow">
 <meta charset="UTF-8">
-<meta name="author" content="阿部（データ攻め）">
-<link rel="canonical" href="https://abeken1026395.github.io/pallas-mercato-7k9/next/senshuCard.html">
+<meta name="author" content="OWNERJB（SITENAMEJA）">
+<link rel="canonical" href="https://ownerhost0.github.io/pallas-mercato-7k9/next/senshuCard.html">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>選手カード 試作 | データ攻め</title>
+<title>選手カード 試作 | SITENAMEJA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Barlow+Condensed:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap">
 <style>
@@ -286,7 +286,7 @@ const KM=["逃げ","差し","まくり","まくり差し","抜き","恵まれ"];
 const KMC=["var(--needle)","#ffffff","#ff8a7a","#ffb3a8","#9fd9dc","#5ea6ac"];
 const TN={5:"上位10%",4:"上位30%",3:"中位",2:"下位30%",1:"下位10%"};
 const TC={5:"var(--t5)",4:"var(--t4)",3:"var(--t3)",2:"var(--t2)",1:"var(--t1)"};
-const SITE="https://abeken1026395.github.io/pallas-mercato-7k9/players/";
+const SITE="https://ownerhost0.github.io/pallas-mercato-7k9/players/";
 const tier=t=>t<=10?5:t<=30?4:t<=70?3:t<=90?2:1;
 const rl=t=>t<=50?`上位${t}%`:`下位${101-t}%`;
 const pc=(a,b)=>b?(a/b*100).toFixed(1)+"%":"—";
@@ -531,7 +531,7 @@ function drawStory(no,kuro){
       if(i===14){c.strokeStyle="rgba(255,255,255,.59)";c.lineWidth=1;c.strokeRect(x+.5,y+6.5,13,20);}}
     if(v)scTxt(c,rl(v[2]),1040,y,26,col,"ra");else scTxt(c,"走数不足",1040,y,26,col,"ra");y+=40;}
   const yd=s=>`${s.slice(0,4)}/${+s.slice(4,6)}/${+s.slice(6)}`;
-  scTxt(c,`データ攻め｜選手カード　公式データ・直近1年（〜${yd(Wn.to)}）・優勝は2017年以降`,40,1350-48,24,SUB);
+  scTxt(c,`SITENAMEJA｜選手カード　公式データ・直近1年（〜${yd(Wn.to)}）・優勝は2017年以降`,40,1350-48,24,SUB);
   return cv;
 }
 
@@ -561,8 +561,8 @@ document.querySelectorAll("[data-w]").forEach(b=>b.addEventListener("click",()=>
 Promise.all([fetch("senshuCard/card2.json").then(r=>r.json()),fetch("senshuCard/kgOutline.json").then(r=>r.json()).catch(()=>null)]).then(([j,k])=>{D=j;K=k;if(!D.players[cur])cur="4238";if(cmp===cur)cmp=cur==="4320"?"4238":"4320";render();renderVs();}).catch(()=>{document.getElementById("card").innerHTML='<div class="body">データを読み込めませんでした。再読み込みしてください。</div>';});
 </script>
 
-<footer style="margin:24px auto 8px;max-width:560px;padding:0 16px;text-align:center;font-size:10px;color:#8a94a3;line-height:1.7;">見出しの書体：キルゴU（作者 名残雪 様）<br>© 2026 データ攻め ── 制作・運営 阿部</footer>
+<footer style="margin:24px auto 8px;max-width:560px;padding:0 16px;text-align:center;font-size:10px;color:#8a94a3;line-height:1.7;">見出しの書体：キルゴU（作者 名残雪 様）<br>© 2026 SITENAMEJA ── 制作・運営 阿部</footer>
 <script src="../assets/guard.js" defer></script>
-<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "173925d64f4a495bac679b00505ea517"}'></script><!-- End Cloudflare Web Analytics --><script src=/assets/raihou.js defer></script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "beacontoken0"}'></script><!-- End Cloudflare Web Analytics --><script src=/assets/raihou.js defer></script>
 </body>
 </html>

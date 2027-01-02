@@ -56,11 +56,11 @@ Sitemap: https://abeken1026395.github.io/pallas-mercato-7k9/sitemap.xml
 ```
 <meta name="description" content="〈本文から作る80〜120字〉">
 <meta property="og:type" content="article">
-<meta property="og:title" content="〈title から「| データ攻め」を除いたもの〉">
+<meta property="og:title" content="〈title から「| 本サイト」を除いたもの〉">
 <meta property="og:description" content="〈description と同じ〉">
 <meta property="og:image" content="https://abeken1026395.github.io/pallas-mercato-7k9/icon512.png">
 <meta property="og:url" content="〈canonical と同じ〉">
-<meta property="og:site_name" content="データ攻め">
+<meta property="og:site_name" content="本サイト">
 <meta name="twitter:card" content="summary">
 ```
 

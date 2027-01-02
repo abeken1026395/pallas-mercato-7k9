@@ -55,7 +55,7 @@ def build(job, spec, schedule):
     trig = "".join(
         "    <CalendarTrigger><StartBoundary>2026-12-07T%s:00</StartBoundary><Enabled>true</Enabled>%s</CalendarTrigger>\n"
         % (t, sched) for t in schedule)
-    return XML.format(desc="データ攻め %s（タスク専用 clone・taskRunner・2026-12-06 Phase 2）" % job, triggers=trig,
+    return XML.format(desc="SITENAMEJA %s（タスク専用 clone・taskRunner・2026-12-06 Phase 2）" % job, triggers=trig,
                       py=PY, runner=os.path.join(CLONE, "scripts", "lib", "taskRunner.py"), job=job, clone=CLONE)
 
 

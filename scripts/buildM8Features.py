@@ -103,7 +103,7 @@ def fetch_pv2(kind, hd, retries=4):
     p = pv2_path(kind, hd)
     if os.path.exists(p):
         return True
-    # データ攻めの生データ（出走表CSV・preview/）を先に使い、無いときだけ外の v2 を取る（2026-12-02）
+    # SITENAMEJAの生データ（出走表CSV・preview/）を先に使い、無いときだけ外の v2 を取る（2026-12-02）
     try:
         import ownPrograms
         own = (ownPrograms.programs_for(hd, strict=True) if kind == "programs"

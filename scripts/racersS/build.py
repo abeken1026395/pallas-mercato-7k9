@@ -61,7 +61,7 @@ main=re.sub(r'(["\'(])\.\./',r'\1./',main)
 pre_scripts=re.findall(r'<script src="\.\./assets/[^"]+"[^>]*></script>',t[t.index('<body>'):s2])
 pre_scripts=[p.replace('"../','"./') for p in pre_scripts]
 page_css=open(os.path.join(HERE,'page.css'),encoding='utf-8').read()
-html=f'''<!-- データ攻め by 阿部 https://abeken1026395.github.io/pallas-mercato-7k9/ -->
+html=f'''<!-- SITENAMEJA by OWNERJB https://ownerhost0.github.io/pallas-mercato-7k9/ -->
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -70,9 +70,9 @@ html=f'''<!-- データ攻め by 阿部 https://abeken1026395.github.io/pallas-m
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <script src="./assets/guard.js"></script>
-<title>【実験場】出走表S｜データ攻め</title>
-<meta name="author" content="阿部（データ攻め）">
-<link rel="canonical" href="https://abeken1026395.github.io/pallas-mercato-7k9/racers/">
+<title>【実験場】出走表S｜SITENAMEJA</title>
+<meta name="author" content="OWNERJB（SITENAMEJA）">
+<link rel="canonical" href="https://ownerhost0.github.io/pallas-mercato-7k9/racers/">
 <link rel="manifest" href="./manifest.json?v=2">
 <link rel="apple-touch-icon" href="./icon180.png">
 <meta name="theme-color" content="#070b14">

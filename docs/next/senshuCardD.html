@@ -1,13 +1,13 @@
-<!-- データ攻め by 阿部 https://abeken1026395.github.io/pallas-mercato-7k9/ -->
+<!-- SITENAMEJA by OWNERJB https://ownerhost0.github.io/pallas-mercato-7k9/ -->
 <!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta name="robots" content="noindex, nofollow">
 <meta charset="UTF-8">
-<meta name="author" content="阿部（データ攻め）">
-<link rel="canonical" href="https://abeken1026395.github.io/pallas-mercato-7k9/next/senshuCardD.html">
+<meta name="author" content="OWNERJB（SITENAMEJA）">
+<link rel="canonical" href="https://ownerhost0.github.io/pallas-mercato-7k9/next/senshuCardD.html">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>選手カード 技名サンプル | データ攻め</title>
+<title>選手カード 技名サンプル | SITENAMEJA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Barlow+Condensed:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap">
 <style>
@@ -285,7 +285,7 @@ const KM=["逃げ","差し","まくり","まくり差し","抜き","恵まれ"];
 const KMC=["var(--needle)","#ffffff","#ff8a7a","#ffb3a8","#9fd9dc","#5ea6ac"];
 const TN={5:"上位10%",4:"上位30%",3:"そのほか"};
 const TC={5:"var(--t5)",4:"var(--t4)",3:"var(--t3)",2:"var(--t2)",1:"var(--t1)"};
-const SITE="https://abeken1026395.github.io/pallas-mercato-7k9/players/";
+const SITE="https://ownerhost0.github.io/pallas-mercato-7k9/players/";
 const tier=t=>t<=10?5:t<=30?4:3;
 const rl=t=>t<=50?`上位${t}%`:"";
 const RK=v=>(v[4]||3)<3?rl(v[3]):"";
@@ -399,7 +399,7 @@ function render(){if(window.drawShImgs)setTimeout(drawShImgs,0);
    <div class="km" style="margin-top:8px">${kmT?w.km.map((c,i)=>c?`<i style="width:${c/kmT*100}%;background:${KMC[i]}"></i>`:"").join(""):""}</div>
    <div class="kmKey" style="margin-top:6px">${KM.map((m,i)=>`<div><b style="background:${KMC[i]}"></b>${m} <span>${w.km[i]}</span></div>`).join("")}</div>
    <div class="key" style="margin-top:6px">前づけ（枠より内のコースに入った）${w.mae[0]}/${w.mae[1]}走（${pc(w.mae[0],w.mae[1])}）</div></div>
-  <div class="share"><a target="_blank" rel="noopener" href="https://x.com/intent/post?text=${encodeURIComponent(`【選手カード】${P.name}（${cur}）${wp?`／武器：${NM(wp[0],wp[1])} ${wp[1][1]}/${wp[1][2]}回（${wp[1][0].toFixed(1)}%${(wp[1][4]||3)<3&&tagAvg(wp[0],W)!=null?`・全体平均${tagAvg(wp[0],W).toFixed(1)}%`:""}）`:""}${ov&&ov[1]<=50?`／総合 ${rl(ov[1])}`:""}（${win.label}）　#ボートレース #${P.name} #データ攻め`)}&url=${encodeURIComponent(SITE+"?toban="+cur)}">Xに投稿</a><a target="_blank" rel="noopener" href="https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(SITE+"?toban="+cur)}">LINEで送る</a><button type="button" id="shImg">画像を保存</button></div>
+  <div class="share"><a target="_blank" rel="noopener" href="https://x.com/intent/post?text=${encodeURIComponent(`【選手カード】${P.name}（${cur}）${wp?`／武器：${NM(wp[0],wp[1])} ${wp[1][1]}/${wp[1][2]}回（${wp[1][0].toFixed(1)}%${(wp[1][4]||3)<3&&tagAvg(wp[0],W)!=null?`・全体平均${tagAvg(wp[0],W).toFixed(1)}%`:""}）`:""}${ov&&ov[1]<=50?`／総合 ${rl(ov[1])}`:""}（${win.label}）　#ボートレース #${P.name} #SITENAMEJA`)}&url=${encodeURIComponent(SITE+"?toban="+cur)}">Xに投稿</a><a target="_blank" rel="noopener" href="https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(SITE+"?toban="+cur)}">LINEで送る</a><button type="button" id="shImg">画像を保存</button></div>
   <div class="shareNote" id="shMsg"></div>
   <details class="foot"><summary>データの数え方・出典</summary><div>出典：公式レース結果と競走成績（${ymd(win.from)}〜${ymd(win.to)}）。出走の数え方は公式に合わせる（責任外の失格・出遅れ・欠場は数えず、責任のある欠場は数える）。平均STはFを除く全走。</div><div>優勝・優出：公式番組データで、副題が開催の優勝を決めるレース（「優勝戦」「優勝」「決勝戦」「賞金女王決定戦」「王将位決定戦」など。準優勝戦・順位決定戦は除く。男女W優勝戦は両方）。優勝はその1着、優出はその出走表に載った選手。グランプリとクイーンズクライマックス（2018年まで）のシリーズ戦は「シリーズ」に数える。大きな数字は${ymd(D.yc.from)}〜${ymd(D.yc.to)}（優勝戦${D.yc.finals.toLocaleString()}レース、うち中止の${D.yc.canceled}レースは数えない）。それより前の優勝は入っていない。公式番組データに中身が無い延べ${D.yc.empty}場日は、公式の競走成績にも結果が登録されていない（中止として優勝なし）。${win.label}の優勝戦は${win.finals}レース。</div><div>得意技：展示一番時計は体重や機力の影響が大きいので得意技に入れない。チルト跳ねとチルトダッシュが両方あるときはチルトダッシュだけ出す。回数の少ない選手は全選手の平均に寄せて順位を付ける（経験ベイズ）。出すのは上位20%以内で、回数が最低回数（${(D.tags||[]).map(t=>`${t[1]}${t[3]}回`).join("・")}）以上のとき。最低回数は、期間の前半で上位20%以内だった選手の7割以上が後半も上位20%以内に残る最小の回数（5回以上。回数で残る割合が変わらない得意技は5回）。回数と率は実数のまま出す。2コース差し・道中の抜きは、回数を増やしても7割に届かないので出さない。</div><div>順位は各項目の分母20走以上の選手の中での位置。偏差値＝50＋10×（値−平均）÷標準偏差（平均STは小さいほど高い）。総合＝6項目の偏差値の平均（4項目以上）。コース別成績の図は模式図で、場ごとの形とは違う。</div></details></div>`;
 }
@@ -535,7 +535,7 @@ function drawStory(no,kuro){
       if(i===14){c.strokeStyle="rgba(255,255,255,.59)";c.lineWidth=1;c.strokeRect(x+.5,y+6.5,13,20);}}
     if(v)scTxt(c,rl(v[2]),1040,y,26,col,"ra");else scTxt(c,"走数不足",1040,y,26,col,"ra");y+=40;}
   const yd=s=>`${s.slice(0,4)}/${+s.slice(4,6)}/${+s.slice(6)}`;
-  scTxt(c,`データ攻め｜選手カード　公式データ・直近1年（〜${yd(Wn.to)}）・優勝は2017年以降`,40,1350-48,24,SUB);
+  scTxt(c,`SITENAMEJA｜選手カード　公式データ・直近1年（〜${yd(Wn.to)}）・優勝は2017年以降`,40,1350-48,24,SUB);
   return cv;
 }
 
@@ -565,8 +565,8 @@ document.querySelectorAll("[data-w]").forEach(b=>b.addEventListener("click",()=>
 Promise.all([fetch("senshuCard/card2D.json").then(r=>r.json()),fetch("senshuCard/kgOutlineC.json").then(r=>r.json()).catch(()=>null)]).then(([j,k])=>{D=j;K=k;const WZ={nige:["鉄壁イン","④1マーク・逃げ","決まった割合"],makuri:["豪腕まくり","④1マーク・まくり","決まった割合"],maezuke:["イン強奪","②進入・位置取り","やった割合"],tiltDash:["チルトダッシュ","①展示・チルト","やった割合"],sashi:["針の穴","④1マーク・差し","決まった割合"],c4:["四ノ陣","④1マーク・4コース","入った割合"],nuki:["逆転の舟足","⑤道中・抜き","決まった割合"],outKeep:["大外の意地","⑥着順・粘り","入った割合"],p23:["食らいつき","⑥着順・2着3着","入った割合"],geko:["下剋上","⑥着順・着順上げ","上げた割合"],fut:["不退転","②進入・枠を守る","守った割合"],zst:["ゼロ台の牙","③スタート・好スタート","決めた割合"],kanso:["完全走破","⑥着順・完走","走り切った割合"]};D.tags=(D.tags||[]).map(t=>{const z=WZ[t[0]];return z?[t[0],z[0],`${z[1]}｜${z[0]===t[1]?"":t[1]+"："}${t[2]}（${z[2]}）`,t[3]]:t;});if(!D.players[cur])cur="4238";if(cmp===cur)cmp=cur==="4320"?"4238":"4320";render();renderVs();}).catch(()=>{document.getElementById("card").innerHTML='<div class="body">データを読み込めませんでした。再読み込みしてください。</div>';});
 </script>
 
-<footer style="margin:24px auto 8px;max-width:560px;padding:0 16px;text-align:center;font-size:10px;color:#8a94a3;line-height:1.7;">見出しの書体：キルゴU（作者 名残雪 様）をアウトライン化して加工（Cパターン）<br>© 2026 データ攻め ── 制作・運営 阿部</footer>
+<footer style="margin:24px auto 8px;max-width:560px;padding:0 16px;text-align:center;font-size:10px;color:#8a94a3;line-height:1.7;">見出しの書体：キルゴU（作者 名残雪 様）をアウトライン化して加工（Cパターン）<br>© 2026 SITENAMEJA ── 制作・運営 阿部</footer>
 <script src="../assets/guard.js" defer></script>
-<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "173925d64f4a495bac679b00505ea517"}'></script><!-- End Cloudflare Web Analytics --><script src=/assets/raihou.js defer></script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "beacontoken0"}'></script><!-- End Cloudflare Web Analytics --><script src=/assets/raihou.js defer></script>
 </body>
 </html>

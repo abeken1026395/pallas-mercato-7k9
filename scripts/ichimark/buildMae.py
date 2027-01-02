@@ -166,7 +166,7 @@ def load_json(p):
 
 
 def fetch_program(hd):
-    # データ攻めの出走表（pv2/ の控え → docs/racers/racers_today.csv）を先に使い、無いときだけ外の v2 を取る（2026-12-02）
+    # SITENAMEJAの出走表（pv2/ の控え → docs/racers/racers_today.csv）を先に使い、無いときだけ外の v2 を取る（2026-12-02）
     own = load_json(os.path.join(ROOT, "pv2", "programs", hd + ".json.gz"))
     if own and own.get("programs"):
         return own
