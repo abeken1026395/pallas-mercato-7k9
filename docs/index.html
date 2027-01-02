@@ -218,7 +218,7 @@ a[href]:active,button:not(:disabled):active,summary:active,[role=button]:active,
 .nag-t span{padding-right:56px}
 .nag-a:active .nag-t,.nag-a:focus-visible .nag-t{animation-play-state:paused}
 .nag-x{flex:none;width:44px;border:0;background:none;color:var(--dim);font-size:20px;line-height:1;padding:0}
-@keyframes nag{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes nag{from{transform:translateX(0)}to{transform:translateX(-16.6667%)}}
 @media (prefers-reduced-motion:reduce){.nag-t{animation:none;display:block;overflow:hidden;text-overflow:ellipsis}.nag-t span+span{display:none}}
 /* 重大なお知らせ（2026-11-13） */
 /* SNS（X・Instagram開設・2026-11-24 けん「上部のお知らせの下に並べて。メニューにも入れて」） */
@@ -408,7 +408,7 @@ nav.tb .ic{display:flex;align-items:center;justify-content:center;width:58px;hei
   <span class="sp"></span>
   <button type="button" class="sr" id="menuTop" aria-label="メニュー" aria-expanded="false" aria-controls="sheet"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 </div><div class="waku" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div></header>
-<div class="nag" id="nag" role="region" aria-label="お知らせ" hidden><a class="nag-a" href="./kensho/tanjobi/"><span class="nag-k">新しいコラム</span><span class="nag-w"><span class="nag-t"><span>誕生日の選手を買っていたら、1号艇だった　10年分の誕生日8,280走を数えました</span><span aria-hidden="true">誕生日の選手を買っていたら、1号艇だった　10年分の誕生日8,280走を数えました</span></span></span></a><button class="nag-x" id="nagX" type="button" aria-label="このお知らせを消す">×</button></div>
+<div class="nag" id="nag" role="region" aria-label="お知らせ" hidden><a class="nag-a" href="./kensho/tanjobi/"><span class="nag-k">新しいコラム</span><span class="nag-w"><span class="nag-t"><span>誕生日の選手を買っていたら、1号艇だった　10年分の誕生日8,280走を数えました</span><span aria-hidden="true">誕生日の選手を買っていたら、1号艇だった　10年分の誕生日8,280走を数えました</span><span aria-hidden="true">誕生日の選手を買っていたら、1号艇だった　10年分の誕生日8,280走を数えました</span><span aria-hidden="true">誕生日の選手を買っていたら、1号艇だった　10年分の誕生日8,280走を数えました</span><span aria-hidden="true">誕生日の選手を買っていたら、1号艇だった　10年分の誕生日8,280走を数えました</span><span aria-hidden="true">誕生日の選手を買っていたら、1号艇だった　10年分の誕生日8,280走を数えました</span></span></span></a><button class="nag-x" id="nagX" type="button" aria-label="このお知らせを消す">×</button></div>
 <script>/* 2027-01-09 0:00（日本時間）まで。描画の前に出す（後から出ると下がずれる）。次に出すときは印 K と文面・期限を変える */(function(){var K="tanjobi",E=Date.UTC(2027,0,8,15),n=document.getElementById("nag");try{if(Date.now()<E&&localStorage.getItem("dz_nag")!==K)n.hidden=false;}catch(e){if(Date.now()<E)n.hidden=false;}document.getElementById("nagX").onclick=function(){n.hidden=true;try{localStorage.setItem("dz_nag",K);}catch(e){}};})();</script>
 <div class="cap"><div class="cap-in"><span class="dt" id="capD"></span><span class="tg">材料はそろえた。決めるのは、あなた。</span></div></div>
 <script>/* 日付は最初の描画の前に入れる（後から入ると帯の高さが変わって下が全部ずれる・2026-11-10） */(function(){var d=new Date(Date.now()+9*3600e3);document.getElementById("capD").textContent=(d.getUTCMonth()+1)+"月"+d.getUTCDate()+"日（"+"日月火水木金土".charAt(d.getUTCDay())+"）";})();</script>
