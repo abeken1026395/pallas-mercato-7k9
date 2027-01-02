@@ -17,8 +17,12 @@ docs 配下の全HTMLを4分類のいずれかに割り当て、防御の抜け�
 """
 
 import glob
+import hashlib
+import html
 import io
+import json
 import os
+import re
 import sys
 
 GUARD_REF = "assets/guard.js"
@@ -205,6 +209,47 @@ def read(path):
         return f.read()
 
 
+# 検証記事の関門（2027-01-03）。下の一覧より後に足す docs/kensho/<名前>/ は、
+# notes/kenshoGate/<名前>.json の印が今の本文と図に一致しないと FAIL。印は関門に合格したときだけ書かれる。
+# 一覧は関門ができる前の記事。新しい記事をここに足して通さない。
+KENSHO_OLD = {"flow", "fmochi", "jimoto", "kado", "kisetsu", "ninki", "shobugake",
+              "taiju", "tilt", "tenji", "buhin", "sg", "slit", "tanjobi"}
+
+
+def kensho_sha(path):
+    """本文の文字と、同じ場所の js から印を作る。見た目の共通部品が変わっても印は変わらない。"""
+    with open(path, encoding="utf-8") as f:
+        s = f.read()
+    s = re.sub(r"(?s)<!--.*?-->|<(script|style)\b.*?</\1>", "", s)
+    m = re.search(r"(?s)<div class=\"article\">(.*?)(?=</main>|<footer|</body>)", s)
+    if not m:
+        return None
+    t = re.sub(r"\s+", "", html.unescape(re.sub(r"<[^>]+>", "", m.group(1))))
+    h = hashlib.sha256(t.encode("utf-8"))
+    for j in sorted(glob.glob(os.path.join(os.path.dirname(path), "*.js"))):
+        with open(j, "rb") as f:
+            h.update(os.path.basename(j).encode() + f.read())
+    return h.hexdigest()
+
+
+def kensho_gate():
+    out = []
+    for p in sorted(glob.glob("docs/kensho/*/index.html")):
+        name = os.path.basename(os.path.dirname(p))
+        if name in KENSHO_OLD:
+            continue
+        g = "notes/kenshoGate/%s.json" % name
+        try:
+            with open(g, encoding="utf-8") as f:
+                want = json.load(f).get("sha")
+        except (OSError, ValueError, AttributeError):
+            out.append("検証記事の関門の印が無い: %s（%s）" % (p, g))
+            continue
+        if not want or want != kensho_sha(p):
+            out.append("関門を通した後に本文か図が変わっている: " + p)
+    return out
+
+
 def main():
     fails = []
     all_html = sorted(glob.glob("docs/**/*.html", recursive=True))
@@ -258,6 +303,9 @@ def main():
             fails.append("canonical が無い: " + p)
         if fn and s.count(fn) < 2:
             fails.append("クレジット層の判定関数が消えている: %s（%s）" % (p, fn))
+
+    # 6) 新しい検証記事は関門の印が要る
+    fails += kensho_gate()
 
     if fails:
         print("FAIL %d 件" % len(fails))
