@@ -62,7 +62,7 @@ def fetch_programs(day):
                 return json.load(f)
         except Exception:
             pass
-    # データ攻めの出走表（pv2/ の控え → docs/racers/racers_today.csv）を先に使い、無いときだけ外の v2 を取る（2026-12-02）
+    # SITENAMEJAの出走表（pv2/ の控え → docs/racers/racers_today.csv）を先に使い、無いときだけ外の v2 を取る（2026-12-02）
     own = None
     try:
         import gzip

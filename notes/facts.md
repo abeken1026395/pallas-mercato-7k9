@@ -603,7 +603,7 @@ URL変更時に直すファイル（L2の生き残り分）：
 |`archiveMemo20260813.md`|アーカイブ部|サイトが止まった／URLを変える／勝負駆け・コース別10走・モーター整備を実装する|
 
 `dokusyaThinkingModelV1archive.md` は旧版。参照しない。
-検証まわりは `データ攻め\kensho\`（フォルダID `11LYJq60hI4-pUHfYrPcwJxC5C30m4kYQ`）。
+検証まわりは `本サイト\kensho\`（フォルダID `11LYJq60hI4-pUHfYrPcwJxC5C30m4kYQ`）。
 **プロジェクト常駐は保証されない。**無ければDriveから読む。**けんに添付を頼まない。**
 
 ---

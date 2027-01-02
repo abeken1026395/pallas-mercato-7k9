@@ -187,9 +187,9 @@ races_txt = f"約{round(D['レース数'] / 10000)}万" if D["レース数"] >= 
 season_note = "冬は1回分（試作の期間のため）。" if SHORT else ""
 NEXT = "/next/" in OUT.replace("\\", "/")
 _rel = OUT.replace("\\", "/").split("docs/", 1)[-1]
-CANON = "https://abeken1026395.github.io/pallas-mercato-7k9/" + (_rel[:-len("index.html")] if _rel.endswith("index.html") else _rel)
-TITLE = "24場番付 試作 | データ攻め" if NEXT else "24場番付｜データ攻め"
-CRUMB = '<a href="./">実験場</a>' if NEXT else '<a href="../">データ攻め</a>'
+CANON = "https://ownerhost0.github.io/pallas-mercato-7k9/" + (_rel[:-len("index.html")] if _rel.endswith("index.html") else _rel)
+TITLE = "24場番付 試作 | SITENAMEJA" if NEXT else "24場番付｜SITENAMEJA"
+CRUMB = '<a href="./">実験場</a>' if NEXT else '<a href="../">SITENAMEJA</a>'
 KATA_HEAD = "" if NEXT else """<!-- kata6:head -->
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&amp;family=Dela+Gothic+One&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/kata/kata.css?v=c853c8e7">
@@ -203,13 +203,13 @@ tail_note = "試作は直近16か月。本番は10年で、期の送りを年ご
 wind_html = ('<p class="kt">風向きと強さ別の1コース1着率</p><svg id="kW" role="img" aria-label="風向きと強さ別の1コース1着率"></svg>'
              '<p class="cap">弱＝2m以下か無風。追い・向かいは水面の向き（2マークから1マーク）との角度。</p>') if WB else ""
 
-page = f'''<!-- データ攻め by 阿部 https://abeken1026395.github.io/pallas-mercato-7k9/ -->
+page = f'''<!-- SITENAMEJA by OWNERJB https://ownerhost0.github.io/pallas-mercato-7k9/ -->
 <!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta name="robots" content="noindex, nofollow">
 <meta charset="UTF-8">
-<meta name="author" content="阿部（データ攻め）">
+<meta name="author" content="OWNERJB（SITENAMEJA）">
 <link rel="canonical" href="{CANON}">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{TITLE}</title>
@@ -426,7 +426,7 @@ Object.keys(rows).forEach(function(v){{rows[v].addEventListener('click',function
 }})();
 </script>
 <script src="../assets/guard.js" defer></script>
-{KATA_BODY}<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{{"token": "173925d64f4a495bac679b00505ea517"}}'></script><!-- End Cloudflare Web Analytics --><script src=/assets/raihou.js defer></script>
+{KATA_BODY}<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{{"token": "beacontoken0"}}'></script><!-- End Cloudflare Web Analytics --><script src=/assets/raihou.js defer></script>
 </body>
 </html>
 '''

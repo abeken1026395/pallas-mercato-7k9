@@ -1,4 +1,4 @@
-/* データ攻め ポータル Service Worker
+/* SITENAMEJA ポータル Service Worker
    方針: ネットワーク優先（オンライン時は常に最新の出走表/データ）＋オフライン時はキャッシュ。
    出走表・払戻などは日々更新されるため、stale を掴ませない network-first にする。 */
 var CACHE = "pallas-mercato-7k9-v1";
@@ -56,7 +56,7 @@ self.addEventListener("fetch", function (e) {
 self.addEventListener("push", function (e) {
   var d = {};
   try { d = e.data ? e.data.json() : {}; } catch (err) { d = {}; }
-  var t = typeof d.t === "string" && d.t ? d.t.slice(0, 80) : "データ攻め";
+  var t = typeof d.t === "string" && d.t ? d.t.slice(0, 80) : "SITENAMEJA";
   var u = typeof d.u === "string" && d.u.charAt(0) === "/" && d.u.charAt(1) !== "/" ? d.u : "/";
   e.waitUntil(self.registration.showNotification(t, {
     body: typeof d.b === "string" ? d.b.slice(0, 200) : "",

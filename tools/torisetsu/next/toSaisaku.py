@@ -13,10 +13,10 @@ SRC = "/home/claude/next"
 REPO = "/home/claude/pallas-mercato-7k9"
 PROD = REPO + "/docs/torisetsu/index.html"
 CF_TAG = ('<!-- Cloudflare Web Analytics --><script type=\'module\' src=\'https://static.cloudflareinsights.com/beacon.min.js\' '
-          'data-cf-beacon=\'{"token": "173925d64f4a495bac679b00505ea517"}\'></script><!-- End Cloudflare Web Analytics -->'
+          'data-cf-beacon=\'{"token": "beacontoken0"}\'></script><!-- End Cloudflare Web Analytics -->'
           '<script src=/assets/raihou.js defer></script>')
-URL = "https://abeken1026395.github.io/pallas-mercato-7k9/torisetsu/"
-DESC = ("データ攻めの取扱説明書です。はじめの3分の使い方、記号の意味、"
+URL = "https://ownerhost0.github.io/pallas-mercato-7k9/torisetsu/"
+DESC = ("SITENAMEJAの取扱説明書です。はじめの3分の使い方、記号の意味、"
         "おかしく見えるときの読み方、12の画面の見かたを、図と番号で引けます。")
 
 
@@ -31,26 +31,26 @@ def prod_html():
     kh, kb = block(cur, "head"), block(cur, "body")
     s = open(SRC + "/index.html", encoding="utf-8").read()
     head = (
-        '<!-- データ攻め by 阿部 https://abeken1026395.github.io/pallas-mercato-7k9/ -->\n'
+        '<!-- SITENAMEJA by OWNERJB https://ownerhost0.github.io/pallas-mercato-7k9/ -->\n'
         '<!DOCTYPE html>\n<html lang="ja">\n<head>\n'
         '<meta charset="UTF-8">\n'
         '<meta name="robots" content="noindex, nofollow">\n'
-        '<meta name="author" content="阿部（データ攻め）">\n'
+        '<meta name="author" content="OWNERJB（SITENAMEJA）">\n'
         '<link rel="canonical" href="' + URL + '">\n'
         '<meta name="description" content="' + DESC + '">\n'
         '<meta property="og:type" content="article">\n'
-        '<meta property="og:title" content="データ攻め トリセツ">\n'
+        '<meta property="og:title" content="SITENAMEJA トリセツ">\n'
         '<meta property="og:description" content="' + DESC + '">\n'
-        '<meta property="og:image" content="https://abeken1026395.github.io/pallas-mercato-7k9/ogp.png?v=3a8bd874">\n'
+        '<meta property="og:image" content="https://ownerhost0.github.io/pallas-mercato-7k9/ogp.png?v=3a8bd874">\n'
         '<meta property="og:image:width" content="1200">\n'
         '<meta property="og:image:height" content="630">\n'
-        '<meta property="og:image:alt" content="データ攻めのロゴ（競艇のボートと選手）、DATA ZEME の文字、枠番の6色の帯">\n'
+        '<meta property="og:image:alt" content="SITENAMEJAのロゴ（競艇のボートと選手）、SITENAMEEN の文字、枠番の6色の帯">\n'
         '<meta property="og:url" content="' + URL + '">\n'
-        '<meta property="og:site_name" content="データ攻め">\n'
+        '<meta property="og:site_name" content="SITENAMEJA">\n'
         '<meta name="twitter:card" content="summary_large_image">\n'
-        '<meta name="twitter:image:alt" content="データ攻めのロゴ（競艇のボートと選手）、DATA ZEME の文字、枠番の6色の帯">\n'
+        '<meta name="twitter:image:alt" content="SITENAMEJAのロゴ（競艇のボートと選手）、SITENAMEEN の文字、枠番の6色の帯">\n'
         '<meta name="viewport" content="width=device-width,initial-scale=1">\n'
-        '<title>トリセツ | データ攻め</title>\n'
+        '<title>トリセツ | SITENAMEJA</title>\n'
     )
     i = s.index('<meta name="description"')
     j = s.index("\n", i) + 1
@@ -96,8 +96,8 @@ def to_next():
     s = prod_html()
     used = used_imgs(s)
     s = s.replace('<link rel="canonical" href="' + URL + '">',
-                  '<link rel="canonical" href="https://abeken1026395.github.io/pallas-mercato-7k9/next/torisetsu.html">')
-    s = s.replace("<title>トリセツ | データ攻め</title>", "<title>トリセツ（実験場）| データ攻め</title>")
+                  '<link rel="canonical" href="https://ownerhost0.github.io/pallas-mercato-7k9/next/torisetsu.html">')
+    s = s.replace("<title>トリセツ | SITENAMEJA</title>", "<title>トリセツ（実験場）| SITENAMEJA</title>")
     s = s.replace('src="img/', 'src="torisetsuImg/')
     s = s.replace('href="delaSub.woff2"', 'href="torisetsuImg/delaSub.woff2"').replace("url(delaSub.woff2)", "url(torisetsuImg/delaSub.woff2)")
     s = s.replace("<!-- /kata6:head -->", "<!-- /kata6:head -->\n" + NEXT_CSS)

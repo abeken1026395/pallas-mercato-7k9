@@ -1,12 +1,12 @@
-<!-- データ攻め by 阿部 https://abeken1026395.github.io/pallas-mercato-7k9/ -->
+<!-- SITENAMEJA by OWNERJB https://ownerhost0.github.io/pallas-mercato-7k9/ -->
 <!DOCTYPE html>
 <html lang="ja">
 <head>
 <base href="../../uranai/">
 <meta name="robots" content="noindex, nofollow">
 <meta charset="UTF-8">
-<meta name="author" content="阿部（データ攻め）">
-<link rel="canonical" href="https://abeken1026395.github.io/pallas-mercato-7k9/uranai/">
+<meta name="author" content="OWNERJB（SITENAMEJA）">
+<link rel="canonical" href="https://ownerhost0.github.io/pallas-mercato-7k9/uranai/">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>選手占い ｜ 相性・勝負運</title>
 <script>(function(){var m=null;try{m=localStorage.getItem('uranai_motion')}catch(e){}if(m!=='on'&&m!=='off')m=(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)?'off':'on';document.documentElement.setAttribute('data-motion',m);})();</script>
@@ -225,7 +225,7 @@ thead th{font-size:13px;color:var(--sub);font-weight:500}
 .how .body .s{color:var(--sub)}
 .foot{margin-top:24px;font-size:13px;color:var(--sub)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-body::after{content:"データ攻め ／ 阿部";display:block;margin:18px 0 20px;font-size:11px;color:#8a8f98;letter-spacing:.02em;text-align:center}
+body::after{content:"SITENAMEJA ／ 阿部";display:block;margin:18px 0 20px;font-size:11px;color:#8a8f98;letter-spacing:.02em;text-align:center}
 html[data-vr] body::after{content:none;margin:0}
 .vr-note{display:block;margin:18px 0 20px;font-size:11px;color:#8a8f98;letter-spacing:.02em;text-align:center}
 
@@ -236,7 +236,7 @@ html[data-vr] body::after{content:none;margin:0}
 </head>
 <body>
 <div class="kataNote">実験場の試作（サイト共通の型 第6版＋動き）：占い（見た目は本番のまま）。<a href="./">本番のこのページ</a>　<a href="../next/kansei6/">試作の一覧</a></div>
-<nav class="top"><a class="siteback" href="../">← データ攻め トップ</a><a class="sitelink" href="../torisetsu/#g10">📘 トリセツ</a><button type="button" class="motionbtn" id="motionBtn" aria-pressed="true">✦ 動き：オン</button></nav>
+<nav class="top"><a class="siteback" href="../">← SITENAMEJA トップ</a><a class="sitelink" href="../torisetsu/#g10">📘 トリセツ</a><button type="button" class="motionbtn" id="motionBtn" aria-pressed="true">✦ 動き：オン</button></nav>
 <div class="wrap">
 <header class="hero">
  <div class="nebula" aria-hidden="true"></div>
@@ -331,7 +331,7 @@ html[data-vr] body::after{content:none;margin:0}
       var n = document.createElement("small");
       n.className = "vr-note";
       n.style.cssText = "display:block;margin:18px 0 20px;font-size:11px;color:#8a8f98;text-align:center";
-      n.textContent = "データ攻め ／ 阿部";
+      n.textContent = "SITENAMEJA ／ 阿部";
       document.body.appendChild(n);
     }
     return v;
@@ -513,7 +513,7 @@ function rowHTML(o){
  return `<button type="button" class="ent ${o.rank<=3?'top3':''} ${ANIM_LIST?'rv':''}" style="--d:${ANIM_LIST?((o._i%6)*.14).toFixed(2):0}s" data-no="${esc(p.no)}" aria-expanded="false" aria-controls="pf-${esc(p.no)}"><span class="rk">${o.rank}${o.tie?'<small>同点</small>':''}</span><span class="nm"><span class="kana">${esc(kana2hira(p.kana))}</span><span class="full">${esc(p.name)}</span>${metaHTML(p)}</span><span class="sc"><b>${o.sc}</b>${stackHTML(o.parts)}</span><span class="chev" aria-hidden="true">▶</span></button><div class="prof" id="pf-${esc(p.no)}" hidden></div>`;
 }
 /* あなたの今日の勝負運（選手と同じ式・同じ物差し）。一言は点の帯ごとの固定文 */
-const MYSAY=[[80,'星はあなたの味方のようです。財布の味方かは別です。'],[70,'星まわりは上々。ただし、星は舟券を買ってくれません。'],[60,'星はやや好意的。片想いくらいの距離感です。'],[50,'可もなく不可もなく。星もあなたも平常運転です。'],[40,'星はよそ見をしています。こっちを向くまで、データでも見ていてください。'],[30,'星は本日、定休日のようです。データ攻めは年中無休です。'],[0,'星があなたを避けています。悪いのは星です。あなたは悪くありません。']]; /* 計算上の最低は23点 */
+const MYSAY=[[80,'星はあなたの味方のようです。財布の味方かは別です。'],[70,'星まわりは上々。ただし、星は舟券を買ってくれません。'],[60,'星はやや好意的。片想いくらいの距離感です。'],[50,'可もなく不可もなく。星もあなたも平常運転です。'],[40,'星はよそ見をしています。こっちを向くまで、データでも見ていてください。'],[30,'星は本日、定休日のようです。SITENAMEJAは年中無休です。'],[0,'星があなたを避けています。悪いのは星です。あなたは悪くありません。']]; /* 計算上の最低は23点 */
 function renderMy(){
  const box=$('mycard');
  if(TAB!=='shobu'){box.hidden=true;box.dataset.key='';return;}
@@ -543,7 +543,7 @@ function legendHTML(){return LAB[TAB].map((l,i)=>`<span><i style="background:${C
 function render(){
  if(TAB==='aisho'){
   $('inputPanel').hidden=false;
-  $('lead').textContent='全国勝率もモーターも展示も、ぜんぶ見ません。データ攻めで唯一、データを捨てたページです。';
+  $('lead').textContent='全国勝率もモーターも展示も、ぜんぶ見ません。SITENAMEJAで唯一、データを捨てたページです。';
  }else{
   $('inputPanel').hidden=false;
   $('lead').textContent='今日の星まわりだけで選手を並べます。実力は別売りです。';
@@ -867,9 +867,9 @@ Promise.all([getJSON('../data/racerStatsCore.json'),getJSON('../data/racerStatsD
   $('list').innerHTML='<div class="hint">選手データを読み込めませんでした。時間をおいて開き直してください。</div>';
  });
 </script>
-<footer style="margin:24px auto 8px;max-width:900px;text-align:center;font-size:10px;color:#8a94a3;letter-spacing:.3px;line-height:1.7;">© 2026 データ攻め ── 制作・運営 阿部</footer>
+<footer style="margin:24px auto 8px;max-width:900px;text-align:center;font-size:10px;color:#8a94a3;letter-spacing:.3px;line-height:1.7;">© 2026 SITENAMEJA ── 制作・運営 阿部</footer>
 <script src="../assets/guard.js" defer></script>
-<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "173925d64f4a495bac679b00505ea517"}'></script><!-- End Cloudflare Web Analytics --><script src=/assets/raihou.js defer></script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "beacontoken0"}'></script><!-- End Cloudflare Web Analytics --><script src=/assets/raihou.js defer></script>
 <script src="../next/kata6.js?v=68e9ca82"></script>
 <script src="../next/ugoki2.js?v=2919587e"></script>
 </body>

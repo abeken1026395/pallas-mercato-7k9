@@ -67,7 +67,7 @@ function draw(R){
     scTxt(c,v.label,40,y,24,SUB);scKg(c,v.name,40,y+34,64,INK);scKg(c,v.roi+"%",1040,y+34,64,INK,{anchor:"ra"});scTxt(c,v.n+"レース",1040,y+100,22,SUB,"ra");
     y+=130;scLine(c,40,y-6,1040,y-6,"rgba(255,255,255,.094)");});
   scTxt(c,"本人がこの端末に残した記録から作成。"+R.m+"月の数字と通算を並べています。",40,1262,22,SUB);
-  scTxt(c,"データ攻め",1040,1296,26,INK,"ra");
+  scTxt(c,"SITENAMEJA",1040,1296,26,INK,"ra");
   return cv;
 }
 
@@ -106,7 +106,7 @@ function drawShogo(T){
   y+=10;scFitTxt0(c,"「"+T.title+"」は、"+SH_RULE[T.title]+"の人に付く称号です。",40,y,24,SUB,1000);
   scTxt(c,"着順のある買い目（単勝・2連単・3連単）を残したレースで判定。人気は締切前の単勝オッズの順位。",40,y+38,20,SUB);
   scTxt(c,"本人がこの端末に残した記録から作成。",40,1262,22,SUB);
-  scTxt(c,"データ攻め",1040,1296,26,INK,"ra");
+  scTxt(c,"SITENAMEJA",1040,1296,26,INK,"ra");
   return cv;
 }
 function scFitTxt0(c,s,x,y,px,fill,max){let z=px;while(z>14&&scTw(c,s,z)>max)z-=1;scTxt(c,s,x,y,z,fill);}

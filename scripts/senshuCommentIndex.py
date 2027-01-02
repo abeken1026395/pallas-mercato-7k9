@@ -169,7 +169,7 @@ def _header_texts(root, site, pub8, rows):
 
 
 def _entry_tobans(jcd, pub8, root):
-    """掲載日のその場の出走表の登録番号（集合）。データ攻めの出走表から読む。無ければ空。"""
+    """掲載日のその場の出走表の登録番号（集合）。SITENAMEJAの出走表から読む。無ければ空。"""
     here = os.path.dirname(os.path.abspath(__file__))
     for path in (os.path.join(root, "program", pub8 + ".csv"),
                  os.path.join(here, "..", "docs", "racers", "racers_today.csv")):

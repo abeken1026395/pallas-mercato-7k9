@@ -1,4 +1,4 @@
-/* サイト共通の枠（プロ化3・2026-11-07 けん「本番に反映してくれ」・第2弾「本番へ」・第3弾 全ページへ・第4弾 細部・第5弾 動き・第6弾 素人感の掃除）。トップと同じ上の帯（ロゴ・データ攻め・選手検索）と下の5つのタブを、どのページにも出す。
+/* サイト共通の枠（プロ化3・2026-11-07 けん「本番に反映してくれ」・第2弾「本番へ」・第3弾 全ページへ・第4弾 細部・第5弾 動き・第6弾 素人感の掃除）。トップと同じ上の帯（ロゴ・SITENAMEJA・選手検索）と下の5つのタブを、どのページにも出す。
    置き場所：assets/siteFrame.js。読み込む側は <script src="（ルートからの相対）assets/siteFrame.js" defer></script>。
    ルートはこのファイル自身の場所から割り出す（ページの深さに関係なく正しいリンクになる）。
    トップ（index.html）は自前の帯とタブを持つので何もしない。 */
@@ -114,7 +114,7 @@
   var path = here.slice(ROOT.length);
   var cur = /^racers\//.test(path) ? "racers" : /^highlights\//.test(path) ? "highlights" : /^results\//.test(path) ? "results" : "more";
   var bar = document.createElement("div"); bar.className = "dzf-bar";
-  bar.innerHTML = '<div class="dzf-in"><a class="dzf-brand" href="' + ROOT + '" aria-label="データ攻め トップ"><svg viewBox="49 676 1917 955" aria-hidden="true"><path fill="#e9b45a" fill-rule="evenodd" d="' + LOGO + '"/></svg><span class="dzf-wm"><b>データ攻め</b><i>DATA ZEME</i></span></a><span class="dzf-sp"></span><button type="button" class="dzf-sr" id="dzfMenuTop" aria-label="メニュー" aria-expanded="false" aria-controls="dzfSheet"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div><div class="dzf-waku" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>';
+  bar.innerHTML = '<div class="dzf-in"><a class="dzf-brand" href="' + ROOT + '" aria-label="SITENAMEJA トップ"><svg viewBox="49 676 1917 955" aria-hidden="true"><path fill="#e9b45a" fill-rule="evenodd" d="' + LOGO + '"/></svg><span class="dzf-wm"><b>SITENAMEJA</b><i>SITENAMEEN</i></span></a><span class="dzf-sp"></span><button type="button" class="dzf-sr" id="dzfMenuTop" aria-label="メニュー" aria-expanded="false" aria-controls="dzfSheet"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div><div class="dzf-waku" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>';
   document.body.insertBefore(bar, document.body.firstChild);
   // 題字の頭の「BOATRACE」を外す（題字の印が後から付くページがあるので、読み込み後にもう一度）
   var cutBR = function(){ Array.prototype.forEach.call(document.querySelectorAll(".kataTitle,h1"), function(h){ var w = document.createTreeWalker(h, NodeFilter.SHOW_TEXT, null), n; while ((n = w.nextNode())) { if (/^\s*BOATRACE\s+/.test(n.nodeValue)) { n.nodeValue = n.nodeValue.replace(/^\s*BOATRACE\s+/, ""); break; } } }); };
@@ -190,14 +190,14 @@
   // 本文の余白を打ち消して、帯を画面の端から端まで出す（ページごとに body の余白が違うため）
   var bs = getComputedStyle(document.body), px = function(k){ return (parseFloat(bs["padding" + k]) || 0) + (parseFloat(bs["margin" + k]) || 0); };
   bar.style.margin = "-" + px("Top") + "px -" + px("Right") + "px 4px -" + px("Left") + "px";
-  // ページに残っている「← データ攻め トップ」と、トップへ戻るだけの「データ攻め」のリンクは、上の帯と重なるので隠す
+  // ページに残っている「← SITENAMEJA トップ」と、トップへ戻るだけの「SITENAMEJA」のリンクは、上の帯と重なるので隠す
   Array.prototype.forEach.call(document.querySelectorAll("a"), function(a){
     if (a.closest(".dzf-bar,.dzf-tb,.dzf-sh")) return;
     var tx = (a.textContent || "").trim();
-    if (/^\u2190\s*データ攻め/.test(tx) || (tx === "データ攻め" && a.href.split(/[?#]/)[0] === ROOT)) a.style.display = "none";
+    if (/^\u2190\s*SITENAMEJA/.test(tx) || (tx === "SITENAMEJA" && a.href.split(/[?#]/)[0] === ROOT)) a.style.display = "none";
   });
   // メニューの中身：用途ごとに4つに分け、ページ名の下に何のページかを1行添える（2026-11-10 けん「並べてるだけで何のページか分からない」）
-  var G = [["よく使う",[["racers/","出走表","全レースの表"],["highlights/","見どころ","今日の注目"],["results/","結果","着順と払戻"],["#annH","お知らせ","告知と更新"]]],["今日のレースに使う",[["motor/","モーター","各場の成績"],["motor-maintenance/","モーター<wbr>整備","部品交換"],["ichimark/","1マーク<wbr>の見立て","展示前の図"],["slitban/","スリット盤","STの形と実績"],["note/","自分の<wbr>記録","買い目と収支"]]],["選手と場を調べる",[["players/","選手<wbr>図鑑","成績と経歴"],["players/card.html","選手<wbr>カード","全体の位置"],["stadium/","24場","水面と風"],["banzuke/","24場<wbr>番付","場の格"],["payouts/","万舟の<wbr>ツボ","荒れ率"]]],["読む・楽しむ",[["kensho/","検証","定説を確認"],["fan/","場の<wbr>文化","場の名物"],["announcers/","実況アナ<wbr>図鑑","24場の実況"],["uranai/","選手<wbr>占い","今日の勝負運"],["https://note.com/abeken2000","有料note","買い目販売"]]],["使い方と設定",[["torisetsu/","トリセツ","使い方"],["glossary/","用語<wbr>辞典","言葉の意味"],["updates/","更新<wbr>履歴","最近の変更"],["hikae/","フォローの<wbr>控え","記録の移行"]]]];
+  var G = [["よく使う",[["racers/","出走表","全レースの表"],["highlights/","見どころ","今日の注目"],["results/","結果","着順と払戻"],["#annH","お知らせ","告知と更新"]]],["今日のレースに使う",[["motor/","モーター","各場の成績"],["motor-maintenance/","モーター<wbr>整備","部品交換"],["ichimark/","1マーク<wbr>の見立て","展示前の図"],["slitban/","スリット盤","STの形と実績"],["note/","自分の<wbr>記録","買い目と収支"]]],["選手と場を調べる",[["players/","選手<wbr>図鑑","成績と経歴"],["players/card.html","選手<wbr>カード","全体の位置"],["stadium/","24場","水面と風"],["banzuke/","24場<wbr>番付","場の格"],["payouts/","万舟の<wbr>ツボ","荒れ率"]]],["読む・楽しむ",[["kensho/","検証","定説を確認"],["fan/","場の<wbr>文化","場の名物"],["announcers/","実況アナ<wbr>図鑑","24場の実況"],["uranai/","選手<wbr>占い","今日の勝負運"],["https://note.com/ownernoteid","有料note","買い目販売"]]],["使い方と設定",[["torisetsu/","トリセツ","使い方"],["glossary/","用語<wbr>辞典","言葉の意味"],["updates/","更新<wbr>履歴","最近の変更"],["hikae/","フォローの<wbr>控え","記録の移行"]]]];
   var sh = document.createElement("div"); sh.className = "dzf-sh"; sh.id = "dzfSheet"; sh.hidden = true;
   sh.innerHTML = '<div class="dzf-shi"><form class="dzf-q" role="search" action="' + ROOT + 'players/"><input type="search" name="toban" placeholder="選手名・登番で探す" aria-label="選手名・登番で探す" enterkeyhint="search" autocomplete="off"><button type="submit" aria-label="探す"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/></svg></button></form>' + G.map(function(g){ return '<div class="sh2">' + g[0] + '</div><div class="dzf-g2">' + g[1].map(function(x){ var ext = /^https?:/.test(x[0]); return '<a href="' + (ext ? x[0] : ROOT + x[0]) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '><b>' + x[1] + '</b><small>' + x[2] + '</small></a>'; }).join("") + '</div>'; }).join("") + '</div>';
   var tb = document.createElement("nav"); tb.className = "dzf-tb"; tb.setAttribute("aria-label", "ページ");

@@ -1,11 +1,11 @@
 # 単独ページの自動公開（2026-12-07 けん指示「HTMLファイル置いたら終わるところまで作れ」）
 #
-# tanpin/ に HTML を置く（GitHub の画面から Upload files）と、データ攻めとは別の Cloudflare Pages
-# プロジェクトに tanpin/ の中身をそのまま配る。データ攻めの配信（deployCloudflare.yml）とは別物で、
+# tanpin/ に HTML を置く（GitHub の画面から Upload files）と、本サイトとは別の Cloudflare Pages
+# プロジェクトに tanpin/ の中身をそのまま配る。本サイトの配信（deployCloudflare.yml）とは別物で、
 # 関門・海外拒否・利用規約のリンク・住所の書き換えは入らない。置いたファイルは1文字も変えない。
 #
 # 配信先の名前はリポジトリに書かない。アカウントIDから毎回同じ名前を作り、ログでは伏せる。
-# Secrets はデータ攻めの配信と同じもの（CLOUDFLARE_API_TOKEN・CLOUDFLARE_ACCOUNT_ID）を使う。
+# Secrets は本サイトの配信と同じもの（CLOUDFLARE_API_TOKEN・CLOUDFLARE_ACCOUNT_ID）を使う。
 name: 単独ページの自動公開（tanpin）
 
 on:
@@ -36,6 +36,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 1
+
+      - name: 仮の文字を本来の表記に戻す（ランナーの中だけ・仮の文字が無いファイルは1文字も変えない）
+        env:
+          PROJECT: ${{ secrets.CF_PAGES_PROJECT_SECRET }}
+        run: |
+          python3 scripts/lib/restoreNames.py tanpin
+          python3 scripts/lib/restoreNames.py --check tanpin
 
       - name: 起動前の確認（Secret・置いたファイル）
         id: pre

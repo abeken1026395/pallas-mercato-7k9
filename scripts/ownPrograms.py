@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""データ攻めが持っている生データから、BoatraceOpenAPI v2 と同じ形の番組表・直前情報を作る。
+"""SITENAMEJAが持っている生データから、BoatraceOpenAPI v2 と同じ形の番組表・直前情報を作る。
 
 BoatraceOpenAPI/programs・previews（v2）の配信が 2026-12-01 から止まったため、
 v2 を直接取っていた処理（1マークの見立て・M8・検証ページ）はここを先に通す。

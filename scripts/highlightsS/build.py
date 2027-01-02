@@ -69,7 +69,7 @@ post=[s.replace('"../','"./') for s in re.findall(r'<script src="\.\./assets/(?:
 # 当日の展示（本番の見どころと同じ部品と台本・12/14）
 _tj=re.search(r'<script src="\.\./assets/tenjiLive\.js[^"]*"></script>\s*<script>.*?</script>',t,re.S)
 if _tj: post.append(_tj.group(0).replace('../assets/','./assets/'))
-html=f'''<!-- データ攻め by 阿部 https://abeken1026395.github.io/pallas-mercato-7k9/ -->
+html=f'''<!-- SITENAMEJA by OWNERJB https://ownerhost0.github.io/pallas-mercato-7k9/ -->
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -78,9 +78,9 @@ html=f'''<!-- データ攻め by 阿部 https://abeken1026395.github.io/pallas-m
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <script src="./assets/guard.js"></script>
-<title>【実験場】見どころS｜データ攻め</title>
-<meta name="author" content="阿部（データ攻め）">
-<link rel="canonical" href="https://abeken1026395.github.io/pallas-mercato-7k9/highlights/">
+<title>【実験場】見どころS｜SITENAMEJA</title>
+<meta name="author" content="OWNERJB（SITENAMEJA）">
+<link rel="canonical" href="https://ownerhost0.github.io/pallas-mercato-7k9/highlights/">
 <meta name="theme-color" content="#070b14">
 <link rel="icon" href="./favicon.ico" sizes="any">
 <link rel="preconnect" href="https://fonts.googleapis.com">

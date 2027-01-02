@@ -228,9 +228,9 @@
     var m = box.querySelector(".dzt-m"); if (!m) { m = document.createElement("p"); m.className = "dzt-m"; m.setAttribute("role", "status"); box.appendChild(m); }
     m.textContent = "";
     if (k === "home") {
-      m.appendChild(document.createTextNode("iPhone では、ホーム画面に追加したデータ攻めから使えます。"));
+      m.appendChild(document.createTextNode("iPhone では、ホーム画面に追加したSITENAMEJAから使えます。"));
       var a = document.createElement("a"); a.href = "/note/#bets"; a.textContent = "追加のしかた"; m.appendChild(a);
-    } else m.textContent = k === "denied" ? "この端末で通知が止められています。設定アプリの通知から、データ攻めを許可してください。"
+    } else m.textContent = k === "denied" ? "この端末で通知が止められています。設定アプリの通知から、SITENAMEJAを許可してください。"
       : k === "dismiss" ? "通知の許可が出ませんでした。もう一度押すと聞き直します。"
       : k === "no" ? "このブラウザは通知に対応していません。"
       : "登録できませんでした。通信の良いところで、もう一度押してください。";
