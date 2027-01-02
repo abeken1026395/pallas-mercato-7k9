@@ -27,6 +27,21 @@
     if(t<=now&&now-t<2*864e5&&(+S.rs||0)<t) rsNew=true;
   });
   var hlNew=S.hl!==jd();
+  /* 新しい項目の知らせ（2027-01-03 けん「下部メニューに点・メニュー内のスリット盤へNEWを1週間」）。
+     2027-01-09（JST）まで。メニューの緑の点はメニューを一度開いたら消える（dz_seen.mn）。NEW は期間中ずっと出す */
+  var NEW_TO=Date.UTC(2027,0,9,15,0), NEW_KEY="slitban", newOn=now<NEW_TO, mnNew=newOn&&S.mn!==NEW_KEY;
+  function seenMenu(){ if(S.mn===NEW_KEY) return; S.mn=NEW_KEY; put(); mnNew=false;
+    Array.prototype.forEach.call(document.querySelectorAll(".dz-dot.dz-g"),function(d){ var b=d.parentNode; d.remove(); if(b&&b.dataset.dzLabel){ b.setAttribute("aria-label",b.dataset.dzLabel); } }); }
+  function markMenu(){
+    ["dzfMore","moreBtn"].forEach(function(id){ var b=document.getElementById(id); if(!b||!mnNew||b.querySelector(".dz-dot")) return;
+      var s=document.createElement("span"); s.className="dz-dot dz-g"; s.setAttribute("aria-hidden","true"); b.appendChild(s);
+      b.dataset.dzLabel=b.getAttribute("aria-label")||""; if(!b.dataset.dzLabel) b.removeAttribute("data-dz-label");
+      b.setAttribute("aria-label","メニュー（新しい項目あり）"); });
+    ["dzfMore","moreBtn","menuTop","dzfMenuTop"].forEach(function(id){ var b=document.getElementById(id); if(b&&!b.dataset.dzSeen){ b.dataset.dzSeen="1"; b.addEventListener("click",seenMenu); } });
+    if(!newOn) return;
+    Array.prototype.forEach.call(document.querySelectorAll('#dzfSheet a[href$="slitban/"] b, #sheet a[href$="slitban/"] b'),function(t){
+      if(t.querySelector(".dz-new")) return; var i=document.createElement("i"); i.className="dz-new"; i.textContent="NEW"; t.appendChild(i); });
+  }
 
   function mark(){
     var navs=document.querySelectorAll("nav.dzf-tb, nav.tb");
@@ -41,10 +56,11 @@
         }
       });
     });
+    markMenu();
     return true;
   }
   var st=document.createElement("style");
-  st.textContent="nav.dzf-tb a,nav.tb a{position:relative}.dz-dot{position:absolute;top:8px;left:calc(50% + 8px);width:8px;height:8px;border-radius:50%;background:#7fb4ff;box-shadow:0 0 0 2px #0e1d30;pointer-events:none}";
+  st.textContent="nav.dzf-tb a,nav.tb a,#dzfMore,#moreBtn{position:relative}.dz-dot{position:absolute;top:8px;left:calc(50% + 8px);width:8px;height:8px;border-radius:50%;background:#7fb4ff;box-shadow:0 0 0 2px #0e1d30;pointer-events:none}.dz-dot.dz-g{background:#3fd18a}.dz-new{display:inline-block;font-style:normal;font-size:12px;font-weight:800;line-height:1.5;padding:0 5px;margin-left:6px;color:#062015;background:#3fd18a;vertical-align:1px;letter-spacing:.02em}";
   document.head.appendChild(st);
   if(!mark()) document.addEventListener("DOMContentLoaded",mark);
 })();
