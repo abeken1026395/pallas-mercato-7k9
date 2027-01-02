@@ -1,20 +1,20 @@
-<!-- データ攻め by 阿部 https://abeken1026395.github.io/pallas-mercato-7k9/ -->
+<!-- SITENAMEJA by OWNERJB https://ownerhost0.github.io/pallas-mercato-7k9/ -->
 <!DOCTYPE html>
 <html lang="ja">
 <head>
 <base href="../../players/">
 <meta name="robots" content="noindex, nofollow">
 <meta charset="UTF-8">
-<meta name="author" content="阿部（データ攻め）">
-<link rel="canonical" href="https://abeken1026395.github.io/pallas-mercato-7k9/players/card.html">
+<meta name="author" content="OWNERJB（SITENAMEJA）">
+<link rel="canonical" href="https://ownerhost0.github.io/pallas-mercato-7k9/players/card.html">
 <meta property="og:type" content="website">
-<meta property="og:title" content="選手カード | データ攻め">
+<meta property="og:title" content="選手カード | SITENAMEJA">
 <meta property="og:description" content="全選手の中で、この選手はどこにいるか。1枚で、分母つきで。予想はしない、位置を見せる。">
-<meta property="og:url" content="https://abeken1026395.github.io/pallas-mercato-7k9/players/card.html">
-<meta property="og:image" content="https://abeken1026395.github.io/pallas-mercato-7k9/players/card/ogp.png">
+<meta property="og:url" content="https://ownerhost0.github.io/pallas-mercato-7k9/players/card.html">
+<meta property="og:image" content="https://ownerhost0.github.io/pallas-mercato-7k9/players/card/ogp.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>選手カード | データ攻め</title>
+<title>選手カード | SITENAMEJA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Barlow+Condensed:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap">
 <style>
@@ -322,8 +322,8 @@ const KM=["逃げ","差し","まくり","まくり差し","抜き","恵まれ"];
 const KMC=["var(--needle)","#ffffff","#ff8a7a","#ffb3a8","#9fd9dc","#5ea6ac"];
 const TN={5:"上位10%",4:"上位30%",3:"そのほか"};
 const TC={5:"var(--t5)",4:"var(--t4)",3:"var(--t3)",2:"var(--t2)",1:"var(--t1)"};
-const SITE="https://abeken1026395.github.io/pallas-mercato-7k9/players/card.html";
-const SHARE=n=>"https://abeken1026395.github.io/pallas-mercato-7k9/players/card/s/"+n+".html"; /* LINE・X 用の入口（選手ごとのサムネつき） */
+const SITE="https://ownerhost0.github.io/pallas-mercato-7k9/players/card.html";
+const SHARE=n=>"https://ownerhost0.github.io/pallas-mercato-7k9/players/card/s/"+n+".html"; /* LINE・X 用の入口（選手ごとのサムネつき） */
 const tier=t=>t<=10?5:t<=30?4:3;
 const rl=t=>t<=50?`上位${t}%`:"";
 const RK=v=>(v[4]||3)<3?rl(v[3]):"";
@@ -460,7 +460,7 @@ function render(){if(window.drawShImgs)setTimeout(drawShImgs,0);
    <div class="kmKey" style="margin-top:6px">${KM.map((m,i)=>`<div><b style="background:${KMC[i]}"></b>${m} <span>${w.km[i]}</span></div>`).join("")}</div>
 </div>`:""}
   ${snBlock(w,win,W)}
-  <div class="share"><a target="_blank" rel="noopener" href="https://x.com/intent/post?text=${encodeURIComponent(`【選手カード】${P.name}（${cur}）${wp&&isF(wp[0])?`／${NM(wp[0],wp[1])}：${wp[1][6]}`:""}${wp&&!isF(wp[0])?`／武器：${NM(wp[0],wp[1])} ${wp[1][1]}/${wp[1][2]}回（${wp[1][0].toFixed(1)}%${(wp[1][4]||3)<3&&tagAvg(wp[0],W)!=null?`・全体平均${tagAvg(wp[0],W).toFixed(1)}%`:""}）`:""}${ov&&ov[1]<=50?`／総合 ${rl(ov[1])}`:""}（${win.label}）　#ボートレース #${P.name} #データ攻め`)}&url=${encodeURIComponent(SHARE(cur))}">Xに投稿</a><a target="_blank" rel="noopener" href="https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(SHARE(cur))}">LINEで送る</a><button type="button" id="shImg">画像を保存</button></div>
+  <div class="share"><a target="_blank" rel="noopener" href="https://x.com/intent/post?text=${encodeURIComponent(`【選手カード】${P.name}（${cur}）${wp&&isF(wp[0])?`／${NM(wp[0],wp[1])}：${wp[1][6]}`:""}${wp&&!isF(wp[0])?`／武器：${NM(wp[0],wp[1])} ${wp[1][1]}/${wp[1][2]}回（${wp[1][0].toFixed(1)}%${(wp[1][4]||3)<3&&tagAvg(wp[0],W)!=null?`・全体平均${tagAvg(wp[0],W).toFixed(1)}%`:""}）`:""}${ov&&ov[1]<=50?`／総合 ${rl(ov[1])}`:""}（${win.label}）　#ボートレース #${P.name} #SITENAMEJA`)}&url=${encodeURIComponent(SHARE(cur))}">Xに投稿</a><a target="_blank" rel="noopener" href="https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(SHARE(cur))}">LINEで送る</a><button type="button" id="shImg">画像を保存</button></div>
   <div class="shareNote" id="shMsg"></div>
   <details class="foot"><summary>データの数え方・出典</summary><div>出典：公式レース結果と競走成績（${ymd(win.from)}〜${ymd(win.to)}）。出走の数え方は公式に合わせる（責任外の失格・出遅れ・欠場は数えず、責任のある欠場は数える）。平均STはFを除く全走。技の回数と分母も、出走と同じ公式の数え方で数える。</div><div>優勝・優出：公式番組データで、副題が開催の優勝を決めるレース（「優勝戦」「優勝」「決勝戦」「賞金女王決定戦」「王将位決定戦」など。準優勝戦・順位決定戦は除く。男女W優勝戦は両方）。優勝はその1着、優出はその出走表に載った選手。グランプリとクイーンズクライマックス（2018年まで）のシリーズ戦は「シリーズ」に数える。大きな数字は${ymd(D.yc.from)}〜${ymd(D.yc.to)}（優勝戦${D.yc.finals.toLocaleString()}レース、うち中止の${D.yc.canceled}レースは数えない）。それより前の優勝は入っていない。公式番組データに中身が無い延べ${D.yc.empty}場日は、公式の競走成績にも結果が登録されていない（中止として優勝なし）。${win.label}の優勝戦は${win.finals}レース。</div><div>技：10種類の技を、全選手の中の順位で3段に分ける。順位は、回数の少ない選手を全選手の平均に寄せてから付ける（経験ベイズ）。【得意技】は、期間の前半で上位20%だった選手の7割以上が後半も上位20%に残る技（豪腕まくり・内角強奪・チルトダッシュ）で、上位20%以内かつ最低回数以上のとき。【持ち味】は、それ以外の技で上位20%以内かつ最低回数以上のとき。札の無い技は、全選手の平均以上で、分母20以上・回数3以上（半年は分母10以上・回数2以上）のときだけ出す。最低回数（直近1年。半年はその半分、2025年7月以降は1.25倍）：まくり 得意技26回・持ち味13回／前づけ 8回・4回／チルト 10回・5回／差し14回／抜き5回／2着3着60回。コースの【持ち味】は順位ではなく、その選手の6つのコースの中で全国平均をいちばん上回るコースを1つだけ出す（1コースは1着率、2〜6コースは3着内率。全国平均は期間内の全レースの合計。走数の少ないコースは全国平均に寄せてから差で比べ、全国平均より上のときだけ。そのコースで10走以上、半年は5走以上、2025年7月以降は12走以上）。展示一番時計は体重や機力の影響が大きいので技に入れない。</div><div>積み上げ：技が4つに足りないときは、2017年以降の優勝・優出、デビュー後はじめての1着（デビューが2025年7月15日以降の選手だけ）、級別が最後に上がったとき、期間内の1着、デビュー日と養成期、期間内でいちばん速いスタート（0.10以下のとき）、期間内にいちばん多く走った場、期間内の出走数の順で埋める。</div><div>順位は各項目の分母20走以上の選手の中での位置。偏差値＝50＋10×（値−平均）÷標準偏差（平均STは小さいほど高い）。総合＝6項目の偏差値の平均（4項目以上）。コース別成績の図は模式図で、場ごとの形とは違う。</div><div>進入：公式の出走のうち本番の進入コースが分かる走を、枠（欠場があれば繰り上げる）と本番の進入コースで数える。展示の進入は直前情報（2026/1/1から）で、展示と本番の両方が分かる走だけを数える。全選手は期間内の全員の合計。</div></details></div>`;
 }
@@ -622,7 +622,7 @@ function drawStory(no,kuro){
       if(i===14){c.strokeStyle="rgba(255,255,255,.59)";c.lineWidth=1;c.strokeRect(x+.5,y+5.5,13,17);}}
     if(v)scTxt(c,rl(v[2]),1040,y,24,col,"ra");else{const f=frac(k,w),n=k==="st"?w.st[1]:(f?f[1]:0);scTxt(c,n?`${n}走`:"出走なし",1040,y,24,SUB,"ra");}y+=32;}
   const yd=s=>`${s.slice(0,4)}/${+s.slice(4,6)}/${+s.slice(6)}`;
-  scTxt(c,`データ攻め｜選手カード　公式データ・直近1年（〜${yd(Wn.to)}）・優勝は2017年以降`,40,1350-48,24,SUB);
+  scTxt(c,`SITENAMEJA｜選手カード　公式データ・直近1年（〜${yd(Wn.to)}）・優勝は2017年以降`,40,1350-48,24,SUB);
   return cv;
 }
 
@@ -652,10 +652,10 @@ document.querySelectorAll("[data-w]").forEach(b=>b.addEventListener("click",()=>
 Promise.all([fetch("card/common.json").then(r=>r.json()),fetch("card/index.json").then(r=>r.json()),fetch("card/kgOutline.json").then(r=>r.json()).catch(()=>null)]).then(async([j,ix,k])=>{D=j;D.players={};IDX=ix;K=k;if(!IDX[cur])cur="4238";await loadP(cur);D.tags=(D.tags||[]).map(t=>DS[t[0]]?[t[0],t[1],DS[t[0]],t[3]]:t);if(cmp===cur)cmp=cur==="4320"?"4238":"4320";render();renderVs();if(location.hash==="#snSec"){const e=document.getElementById("snSec");if(e)e.scrollIntoView();}}).catch(()=>{document.getElementById("card").innerHTML='<div class="body">データを読み込めませんでした。再読み込みしてください。</div>';});
 </script>
 
-<footer style="margin:24px auto 8px;max-width:560px;padding:0 16px;text-align:center;font-size:10px;color:#8a94a3;line-height:1.7;">見出しの書体：キルゴU（作者 名残雪 様）をアウトライン化して加工（Cパターン）<br>© 2026 データ攻め ── 制作・運営 阿部</footer>
+<footer style="margin:24px auto 8px;max-width:560px;padding:0 16px;text-align:center;font-size:10px;color:#8a94a3;line-height:1.7;">見出しの書体：キルゴU（作者 名残雪 様）をアウトライン化して加工（Cパターン）<br>© 2026 SITENAMEJA ── 制作・運営 阿部</footer>
 <script src="../assets/guard.js" defer></script>
 <script src="../next/kata6.js?v=68e9ca82"></script>
 <script src="../next/ugoki2.js?v=2919587e"></script>
-<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "173925d64f4a495bac679b00505ea517"}'></script><!-- End Cloudflare Web Analytics --><script src=/assets/raihou.js defer></script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "beacontoken0"}'></script><!-- End Cloudflare Web Analytics --><script src=/assets/raihou.js defer></script>
 </body>
 </html>

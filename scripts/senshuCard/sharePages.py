@@ -29,7 +29,7 @@ import tempfile
 
 from PIL import Image
 
-SITE = "https://abeken1026395.github.io/pallas-mercato-7k9/players/card"
+SITE = "https://ownerhost0.github.io/pallas-mercato-7k9/players/card"
 W, H = 1200, 630
 KEYS = "data/senshuCard/ogKeys.json"
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -88,10 +88,10 @@ def page_html(p, toban, ver):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>{e(name)}（{toban}）｜選手カード｜データ攻め</title>
+<title>{e(name)}（{toban}）｜選手カード｜SITENAMEJA</title>
 <meta name="description" content="{e(desc)}">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="データ攻め">
+<meta property="og:site_name" content="SITENAMEJA">
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{SITE}/s/{toban}.html">

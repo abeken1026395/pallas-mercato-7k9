@@ -1,6 +1,6 @@
 """next/index.html を実験場（docs/next/torisetsu.html）用に整えて書き出す。"""
 import os, re, shutil
-CF_TAG = '<!-- Cloudflare Web Analytics --><script type=\'module\' src=\'https://static.cloudflareinsights.com/beacon.min.js\' data-cf-beacon=\'{"token": "173925d64f4a495bac679b00505ea517"}\'></script><!-- End Cloudflare Web Analytics --><script src=/assets/raihou.js defer></script>'
+CF_TAG = '<!-- Cloudflare Web Analytics --><script type=\'module\' src=\'https://static.cloudflareinsights.com/beacon.min.js\' data-cf-beacon=\'{"token": "beacontoken0"}\'></script><!-- End Cloudflare Web Analytics --><script src=/assets/raihou.js defer></script>'
 
 SRC = "/home/claude/next"
 REPO = "/home/claude/pallas-mercato-7k9"
@@ -17,14 +17,14 @@ for f in sorted(os.listdir(SRC + "/img")):
 s = open(SRC + "/index.html", encoding="utf-8").read()
 
 head = (
-    '<!-- データ攻め by 阿部 https://abeken1026395.github.io/pallas-mercato-7k9/ -->\n'
+    '<!-- SITENAMEJA by OWNERJB https://ownerhost0.github.io/pallas-mercato-7k9/ -->\n'
     '<!DOCTYPE html>\n<html lang="ja">\n<head>\n'
     '<meta name="robots" content="noindex, nofollow">\n'
     '<meta charset="utf-8">\n'
-    '<meta name="author" content="阿部（データ攻め）">\n'
-    '<link rel="canonical" href="https://abeken1026395.github.io/pallas-mercato-7k9/next/torisetsu.html">\n'
+    '<meta name="author" content="OWNERJB（SITENAMEJA）">\n'
+    '<link rel="canonical" href="https://ownerhost0.github.io/pallas-mercato-7k9/next/torisetsu.html">\n'
     '<meta name="viewport" content="width=device-width,initial-scale=1">\n'
-    '<title>トリセツ（実験場）| データ攻め</title>\n'
+    '<title>トリセツ（実験場）| SITENAMEJA</title>\n'
 )
 old_head = s[:s.index("<meta name=\"description\"")]
 assert "<!DOCTYPE html>" in old_head

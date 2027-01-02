@@ -23,8 +23,7 @@ param([string]$Workflow = 'nightlyPipeline.yml')
 
 $ErrorActionPreference = 'Stop'
 
-$Owner   = 'abeken1026395'
-$RepoNm  = 'pallas-mercato-7k9'
+$Repo    = 'C:\Users\USER\boatrace'
 $Git     = 'C:\Program Files\Git\cmd\git.exe'
 $TokFile = 'C:\Users\USER\.boatrace\dispatchToken.txt'
 $LogDir  = 'C:\Users\USER\boatrace\scripts\logs'
@@ -58,7 +57,12 @@ try {
     $tk = Get-Token
     if (-not $tk) { throw '認証が見つからない（dispatchToken.txt も Git Credential Manager も無い）' }
 
-    $uri  = "https://api.github.com/repos/$Owner/$RepoNm/actions/workflows/$Workflow/dispatches"
+    # 持ち主とリポジトリ名は origin の住所から読む（名前を変えても直さずに済む）
+    $origin = (& $Git -C $Repo remote get-url origin | Out-String).Trim()
+    if ($origin -notmatch 'github\.com[/:]([^/]+)/([^/]+?)(\.git)?/?$') { throw 'origin の住所から持ち主とリポジトリ名を読めない' }
+    $Slug = $Matches[1] + '/' + $Matches[2]
+
+    $uri  = "https://api.github.com/repos/$Slug/actions/workflows/$Workflow/dispatches"
     $hdr  = @{
         'Authorization'        = 'Bearer ' + $tk.Token
         'Accept'               = 'application/vnd.github+json'

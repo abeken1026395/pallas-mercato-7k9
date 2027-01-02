@@ -5,7 +5,7 @@ from reportlab.pdfgen import canvas
 from reportlab.lib.colors import HexColor
 
 SRC = "raw.pdf"
-DST = "/home/claude/データ攻めトリセツ.pdf"
+DST = "/home/claude/SITENAMEJAトリセツ.pdf"
 
 txt = subprocess.run(["pdftotext", SRC, "-"], capture_output=True, text=True).stdout
 anchor = {}
@@ -88,6 +88,6 @@ for i, pg in enumerate(w.pages):
     c.save(); b.seek(0)
     pg.merge_page(PdfReader(b).pages[0])
 
-w.add_metadata({"/Title": "データ攻めトリセツ 2026年9月30日版", "/Author": "阿部"})
+w.add_metadata({"/Title": "SITENAMEJAトリセツ 2026年9月30日版", "/Author": "阿部"})
 w.write(DST)
 print("pages:", n)

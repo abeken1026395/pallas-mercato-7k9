@@ -25,8 +25,22 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 
 JST = timezone(timedelta(hours=9))
-REPO = "abeken1026395/pallas-mercato-7k9"
 ROOT = os.environ.get("HEALTH_ROOT") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def _repo_slug(where):
+    """持ち主/リポジトリ名。Actions では環境変数、PC では origin の住所から読む（名前を変えても直さずに済む）。"""
+    env = os.environ.get("GITHUB_REPOSITORY")
+    if env:
+        return env
+    r = subprocess.run(["git", "remote", "get-url", "origin"], cwd=where, capture_output=True, text=True, encoding="utf-8")
+    m = re.search(r"github\.com[/:]([^/]+/[^/]+?)(?:\.git)?/?$", r.stdout.strip())
+    if not m:
+        raise SystemExit("origin の住所から持ち主とリポジトリ名を読めない")
+    return m.group(1)
+
+
+REPO = _repo_slug(ROOT)
 OUT = os.path.join(ROOT, "health", "status.json")
 # HEALTH_OUT があれば作業フォルダの外へ書き、前回分は origin/main から読む
 # （writeHealthStatusLocal.ps1 が作業フォルダのブランチに触らずに push するため）。
@@ -229,7 +243,9 @@ def actions_failures():
 # 12/13〜12/18 は、ログを取るたびにけんの承認を待つ作りだったため、失敗の原因が4日間調べられなかった。
 # ここで毎回ひとりでに保存し、朝の切り分け役（クラウド）が Drive から読めるようにする。
 # 保存先は公開リポジトリの外（Drive）。status.json には件数と取れなかった理由だけを書く。
-LOG_DIR = os.environ.get("HEALTH_LOG_DIR", r"G:\マイドライブ\データ攻め\codeShikyu\healthLogs")
+# 支給フォルダ（codeShikyu）はマイドライブ直下のどれか1つの中にある。親の名前は書かずに探す。
+_SHIKYU = sorted(glob.glob(r"G:\マイドライブ\*\codeShikyu"))
+LOG_DIR = os.environ.get("HEALTH_LOG_DIR") or (os.path.join(_SHIKYU[0], "healthLogs") if len(_SHIKYU) == 1 else "")
 GH_CANDIDATES = ("gh", r"C:\Program Files\GitHub CLI\gh.exe")
 
 
@@ -258,13 +274,16 @@ def _gh_log(gh, rid):
 def save_failed_logs(failures, keep_lines=60):
     """一覧の run ごとに gh run view --log-failed を取り、::error:: の行と末尾を LOG_DIR/<run>.log に書く。
     すでに保存済みの run は取り直さない。取れなかった run は理由を返す（黙って飛ばさない）。"""
-    out = {"保存先": LOG_DIR, "新規": 0, "既存": 0, "取れない": []}
+    out = {"保存先": "Drive の codeShikyu/healthLogs", "新規": 0, "既存": 0, "取れない": []}
     if not failures.get("取得"):
         out["取れない"].append("Actions失敗の一覧が取れていない")
         return out
     gh = _gh()
     if not gh:
         out["取れない"].append("gh が見つからない")
+        return out
+    if not LOG_DIR:
+        out["取れない"].append("支給フォルダが %d 個見つかった（1個のはず）" % len(_SHIKYU))
         return out
     if not os.path.isdir(LOG_DIR):
         try:

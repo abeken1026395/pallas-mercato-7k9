@@ -1,6 +1,6 @@
 # tanpin/
 
-ここに置いた HTML は、データ攻めとは別の住所で、そのまま1ページとして公開される（`.github/workflows/tanpinDeploy.yml`）。
+ここに置いた HTML は、本サイトとは別の住所で、そのまま1ページとして公開される（`.github/workflows/tanpinDeploy.yml`）。
 
 - ファイル名は英数字と `. _ -` だけ
 - 置いたファイルは書き換えない

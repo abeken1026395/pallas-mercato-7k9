@@ -67,7 +67,7 @@ function draw(R){
     scTxt(c,v.label,40,y,24,SUB);scKg(c,v.name,40,y+34,64,INK);scKg(c,v.roi+"%",1040,y+34,64,INK,{anchor:"ra"});scTxt(c,v.n+"レース",1040,y+100,22,SUB,"ra");
     y+=130;scLine(c,40,y-6,1040,y-6,"rgba(255,255,255,.094)");});
   scTxt(c,"本人がこの端末に残した記録から作成。"+R.m+"月の数字と通算を並べています。",40,1262,22,SUB);
-  scTxt(c,"データ攻め",1040,1296,26,INK,"ra");
+  scTxt(c,"SITENAMEJA",1040,1296,26,INK,"ra");
   return cv;
 }
 
@@ -106,7 +106,7 @@ function drawShogo(T){
   y+=10;if(T.rule)y=scWrap(c,"「"+T.title+"」は、"+T.rule+"の人に付く称号です。",40,y,24,SUB,1000,36);
   if(T.basis)scWrap(c,T.basis,40,y+4,20,SUB,1000,30);
   scTxt(c,"本人がこの端末に残した記録から作成。",40,1262,22,SUB);
-  scTxt(c,"データ攻め",1040,1296,26,INK,"ra");
+  scTxt(c,"SITENAMEJA",1040,1296,26,INK,"ra");
   return cv;
 }
 /* 幅 max で折り返して書く。返すのは次の行の y */

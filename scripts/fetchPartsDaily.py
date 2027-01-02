@@ -12,6 +12,7 @@
 # 使い方:  python fetchPartsDaily.py [開催日YYYYMMDD]   （省略時は JST の前日）
 # 終了コード: 0=置いた／既にある  2=止めた（403・取得0・検査落ち）  3=前提の不備
 import os
+import re
 import sys
 import json
 import time
@@ -21,7 +22,18 @@ import subprocess
 import importlib.util
 
 REPO_DIR = os.environ.get("PARTS_REPO_DIR", r"C:\Users\USER\boatrace")
-GH_REPO = "abeken1026395/pallas-mercato-7k9"
+
+
+def _repo_slug(where):
+    """持ち主/リポジトリ名を origin の住所から読む（名前を変えても直さずに済む）。"""
+    r = subprocess.run(["git", "remote", "get-url", "origin"], cwd=where, capture_output=True, text=True, encoding="utf-8")
+    m = re.search(r"github\.com[/:]([^/]+/[^/]+?)(?:\.git)?/?$", r.stdout.strip())
+    if not m:
+        raise SystemExit("origin の住所から持ち主とリポジトリ名を読めない")
+    return m.group(1)
+
+
+GH_REPO = _repo_slug(REPO_DIR)
 WORK = os.path.join(os.path.dirname(os.path.abspath(__file__)), "work")
 JST = datetime.timezone(datetime.timedelta(hours=9))
 KEYS = ["jcd", "場名", "開催日", "rno", "枠", "登番", "氏名", "モーターNo", "節名",

@@ -24,7 +24,13 @@ param([string]$Job = '')
 $ErrorActionPreference = 'Stop'
 
 $Repo    = 'C:\Users\USER\boatrace'
-$Shikyu  = 'G:\マイドライブ\データ攻め\codeShikyu'
+# 支給フォルダ（codeShikyu）はマイドライブ直下のどれか1つの中にある。親の名前は書かずに探す。
+$Drive   = 'G:\マイドライブ'
+$Shikyu  = ''
+if (Test-Path $Drive) {
+    $found = @(Get-ChildItem -Path $Drive -Directory | ForEach-Object { Join-Path $_.FullName 'codeShikyu' } | Where-Object { Test-Path $_ })
+    if ($found.Count -eq 1) { $Shikyu = $found[0] }
+}
 $Py      = 'C:\Users\USER\AppData\Local\Python\pythoncore-3.14-64\python.exe'
 $Claude  = 'C:\Users\USER\.local\bin\claude.exe'
 $PyDir   = Split-Path $Py
@@ -55,7 +61,7 @@ if (Test-Path $Lock) {
 }
 if ($IsParallelJob -and $LockBusy) { exit 0 }
 
-if (-not (Test-Path $Shikyu)) { Log "codeShikyu が見えない（Drive 未起動か未同期）: $Shikyu"; exit 0 }
+if (-not $Shikyu) { Log "codeShikyu が1つに決まらない（Drive 未起動か未同期、または同じ名前が複数）"; exit 0 }
 
 # --- 候補を探す（kick.txt の古い順に1件だけ） -------------------------------
 $cands = @(Get-ChildItem -Path $Shikyu -Directory | Where-Object {
